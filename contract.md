@@ -1,6 +1,6 @@
 Group:
 | zID      | Name    |
-| -------- | ------- |
+| -------- | ------- 
 |          |         |
 |          |         |
 |          |         |
@@ -8,6 +8,8 @@ Group:
 |          |         |
 
 1. When and where will we schedule meetings (e.g. 11am Wednesdays and 2pm Fridays: in-person at X location, on Teams video call, on Discord)?
+Hello this is franx typing
+
 
 2. Where will we record our meeting minutes (e.g. Teams documents, Gitlab Wiki, Gitlab markdown file)?
 
