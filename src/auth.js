@@ -73,3 +73,17 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
 
   return {};
 }
+
+/** 
+  * Given details relating to a password change, 
+  * update the password of a logged in user.
+  * 
+  * @param {integer} userId - Unique identifier for user
+  * @param {string} oldPassword - oldPassword of the user
+  * @param {string} newPassword - newPassword of the user
+  * 
+  * @returns {Object}
+*/
+function adminUserPasswordUpdate(userId, oldPassword, newPassword){
+  return {};
+}

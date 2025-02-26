@@ -60,3 +60,24 @@ function adminQuizNameUpdate(userId, quizId, name) {
 function adminQuizDescriptionUpdate(userId, quizId, description) {
   return {}
 }
+
+/**
+ * 
+ * @param {integer} userId 
+ * @returns {Object} - Object that stores info of all quizzes that are owned 
+ * by the currently logged in user.
+ * 
+ * {integer} quizId - Unique identifier for user (same as Id passed to function)
+ * {string} name - Quiz name
+ * 
+ */
+
+function adminQuizList(userId){
+  return { quizzes: [
+    {
+      quizId: 1,
+      name: 'My Quiz',
+    }
+  ]
+}
+}
