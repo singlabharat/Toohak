@@ -74,10 +74,11 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
 
 function adminQuizList(userId){
   return { quizzes: [
-    {
-      quizId: 1,
-      name: 'My Quiz',
-    }
-  ]
+      {
+        quizId: 1,
+        name: 'My Quiz',
+      }
+    ]
+  }
 }
-}
+
