@@ -61,7 +61,7 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
   return {}
 }
 
-/**
+/** Provide a list of all quizzes that are owned by the currently logged in user.
  * 
  * @param {integer} userId 
  * @returns {Object} - Object that stores info of all quizzes that are owned 
@@ -82,3 +82,22 @@ function adminQuizList(userId){
   }
 }
 
+/** Given basic details about a new quiz, create one for the logged in user.
+ * 
+ * @param {integer} userId 
+ * @param {string} name
+ * @param {string} description
+ * 
+ * @returns {Object} - Object that stores info of all quizzes that are owned 
+ * by the currently logged in user.
+ * 
+ * {integer} quizId - Unique identifier for user (same as Id passed to function)
+ * 
+ * 
+ */
+function adminQuizCreate(userId, name, description){
+
+  return {
+    quizId : 2
+  }
+}
