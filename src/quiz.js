@@ -33,3 +33,17 @@ function adminQuizInfo(userId, quizId) {
     description: 'This is my quiz',
   }
 }
+
+/**
+  * Update the description of the relevant quiz.
+  * 
+  * @param {integer} userId - Unique identifier for user
+  * @param {integer} quizId - Unique identifier for quiz
+  * @param {string} description - Description of current quiz
+  * 
+  * @returns {Object}
+*/
+
+function adminQuizDescriptionUpdate(userId, quizId, description) {
+  return {}
+}
