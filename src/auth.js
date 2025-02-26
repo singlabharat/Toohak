@@ -19,7 +19,7 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
 
 /**
  * Given a registered user's email and password, return their userId value.
- * 
+ *
  * @param {string} email
  * @param {string} password
  * 
@@ -32,7 +32,6 @@ function adminAuthLogin (email, password) {
     userId: 1
   }
 }
-
 
 
 /**
