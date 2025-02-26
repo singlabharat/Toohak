@@ -67,7 +67,7 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
  * @returns {Object} - Object that stores info of all quizzes that are owned 
  * by the currently logged in user.
  * 
- * {integer} quizId - Unique identifier for user (same as Id passed to function)
+ * {integer} quizId - Unique identifier for quiz
  * {string} name - Quiz name
  * 
  */
@@ -91,7 +91,7 @@ function adminQuizList(userId){
  * @returns {Object} - Object that stores info of all quizzes that are owned 
  * by the currently logged in user.
  * 
- * {integer} quizId - Unique identifier for user (same as Id passed to function)
+ * {integer} quizId - Unique identifier for quiz 
  * 
  * 
  */
