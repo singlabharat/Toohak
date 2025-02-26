@@ -10,3 +10,26 @@
 function adminQuizRemove(userId, quizId) {
   return {}
 }
+
+/**
+  * Get all of the relevant information about the current quiz
+  * 
+  * @param {integer} userId - Unique identifier for user
+  * @param {integer} quizId - Unique identifier for quiz
+  * 
+  * @returns {Object} - Object that holds current quiz's information
+  *   {integer} quizId - Unique identifier for user (same as Id passed to function)
+  *   {string} name - Quiz name
+  *   {integer} timeCreated - Time when quiz was created
+  *   {integer} timeLastEdited - Time when quiz was last edited
+  *   {string} description - Description of quiz
+*/
+function adminQuizInfo(userId, quizId) {
+  return {
+    quizId: 1,
+    name: 'My Quiz',
+    timeCreated: 1683125870,
+    timeLastEdited: 1683125871,
+    description: 'This is my quiz',
+  }
+}
