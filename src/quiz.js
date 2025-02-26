@@ -62,7 +62,7 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
 }
 
 /**
- * 
+ * Provide a list of all quizzes that are owned by the currently logged in user.
  * @param {integer} userId 
  * @returns {Object} - Object that stores info of all quizzes that are owned 
  * by the currently logged in user.
@@ -74,10 +74,11 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
 
 function adminQuizList(userId){
   return { quizzes: [
-    {
-      quizId: 1,
-      name: 'My Quiz',
-    }
-  ]
+      {
+        quizId: 1,
+        name: 'My Quiz',
+      }
+    ]
+  }
 }
-}
+
