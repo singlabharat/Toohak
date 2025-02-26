@@ -4,11 +4,11 @@
   * @param {integer} userId - Unique identifier for user
   * 
   * @returns {object} user - Object that holds user's information
-  * @returns {integer} userId - Unique identifier for user (same as Id passed to function)
-  * @returns {string} name - User's full name, made by nameFirst + nameLast
-  * @returns {string} email - User's email
-  * @returns {integer} numSuccessfulLogins - Number of successful logins into specific user's Toohak account
-  * @returns {integer} numFailedPasswordsSinceLastLogin - Number of failed passwords before successfully logging in
+  *   userId - Unique identifier for user (same as Id passed to function)
+  *   name - User's full name, made by nameFirst + nameLast
+  *   email - User's email
+  *   numSuccessfulLogins - Number of successful logins into specific user's Toohak account
+  *   numFailedPasswordsSinceLastLogin - Number of failed passwords before successfully logging in
 */
 function adminUserDetails(userId) {
   return { 
