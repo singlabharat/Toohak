@@ -49,11 +49,11 @@ function adminAuthLogin (email, password) {
 function adminUserDetails(userId) {
   return { 
     user: {
-      userId: userId,
-      name: 'Franz Goseco',
-      email: 'z5591880@ad.unsw.edu.au',
+      userId: 1,
+      name: 'Hayden Smith',
+      email: 'hayden.smith@unsw.edu.au',
       numSuccessfulLogins: 3,
-      numFailedPasswordsSinceLastLogin: 4,
+      numFailedPasswordsSinceLastLogin: 1,
     }
   };
 }
