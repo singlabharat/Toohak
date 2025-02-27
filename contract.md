@@ -11,10 +11,10 @@ Group:
 **4:30pm-5:30pm Tuesdays on Microsoft Teams video call and 8pm - 9pm Sunday on Microsoft Teams.**
 
 2. Where will we record our meeting minutes (e.g. Teams documents, Gitlab Wiki, Gitlab markdown file)?
-**Regularly updated Googledoc.**
+**Gitlab Wiki**
 
 3. Where will we communicate (e.g. Teams channel, Discord, Messenger)?
-**Instagram for text-based communcation and Microsoft Teams for video communcation.**
+**Microsoft Teams for video communcation and text-based communcation.**
 
 4. What is a reasonable response time for messages/posts when communicating?
 **Within 24 hours.**
