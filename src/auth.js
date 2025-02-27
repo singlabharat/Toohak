@@ -49,7 +49,7 @@ function adminAuthLogin (email, password) {
 function adminUserDetails(userId) {
   return { 
     user: {
-      userId: 1,
+      userId: userId,
       name: 'Franz Goseco',
       email: 'z5591880@ad.unsw.edu.au',
       numSuccessfulLogins: 3,
