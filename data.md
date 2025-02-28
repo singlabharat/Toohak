@@ -3,15 +3,21 @@ let data = {
     // TODO: insert your data structure that contains 
     // users + quizzes here
     user: {
-        uID: 
+        userId: 
         email:
         password:
         nameFirst:
         nameLast:
+        numSuccessfulLogins:
+        numFailedPasswordsSinceLastLogin:
+
     }, 
     quiz: {
-        qID:
+        name:
+        quizId:
         description:
+        timeCreated:
+        timeLastEdited:
     }
 };
 ```
