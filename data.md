@@ -10,6 +10,7 @@ let data = {
         nameLast:
         numSuccessfulLogins:
         numFailedPasswordsSinceLastLogin:
+        ownedQuizzes:
 
     }, 
     quiz: {
@@ -23,3 +24,4 @@ let data = {
 ```
 
 [Optional] short description: 
+//ownedQuizzes is an arrary of quizIds
