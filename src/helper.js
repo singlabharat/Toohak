@@ -1,131 +1,166 @@
 /** Importing Packages!
- * importing getData function from dataStore.js file.
- * importing isEmail function from validator package (npm).
+ * Importing getData function from dataStore.js file.
+ * Importing isEmail function from validator package (npm).
  */
 
 import { getData } from "./dataStore";
-import isEmail from 'validator/lib/isEmail';
-
-/** Checks for already existing email address.
- * 
- * This function returns -1 if the email address already exists. If not, it 
- * returns 1.
- * 
- * @param {String} email 
- * @returns {Number}
+const data = getData();
+/** Checks if an email address already exists.
+ *
+ * @param {string} email - The email to check.
+ * @returns {boolean} True if email exists, false otherwise.
  */
-
-export function ifEmailAddressExists(email){
-  const data = getData();
-  const userExists = data.users.find((user) => user.email === email);
-  if (userExists){
-    return -1;
-  }
-  else {
-    return 1;
-  }
+function isEmailExists(email) {
+  return data.users.find((user) => user.email === email) != undefined;
 }
 
-/** Checks if email address is valid.
- * 
- * This function uses isEmail function from npm package validator.
- * If the email is correct according to that, it return 1 else -1.
- * 
- * @param {String} email 
- * @returns {Number}
+/** Checks if a name is valid.
+ *
+ * @param {string} name - The name to validate.
+ * @returns {boolean} True if the name is valid, false otherwise.
  */
+function isAuthNameValid(name) {
 
-export function ifEmailAddressValid(email){
-  if (!isEmail(email)){
-    return -1;
-  }
-  else {
-    return 1;
-  }
-}
-
-/** Checks if Name has valid characters.
- * 
- * I have a string called ok_str which contains all the lower case letters,
- * upper case letters, space, hyphen, apostrophes.
- * Using find function, I return the validity of the characters.
- * 
- * @param {String} name
- * @returns {Number}
- */
-
-export function ifNameCharactersValid(name){
-
-  const ok_str = "QWERTYUIOPASDFGHJKLZXCVBNMqwertyuiopasdfghjklzxcvbnm -'";
-
-  for (let index = 0; index < name.length; index++) {
-    const element = name[index];
-    
-    if (!ok_str.includes(element)) {
-      return -1;
-    }
-  }
-  return 1;
-}
-
-/** Checks if length of Name is valid.
- * 
- * If length of Name is less than 2 or greater than 20, 
- * this function returns -1, else 1.
- * @param {String} name
- * @returns {Number}
- */
-
-export function ifNameLengthIsValid(name){
   if (name.length < 2 || name.length > 20) {
-    return -1;
+    return false;
   }
-  return 1;
+
+  for (const char of name.toLowerCase()) {
+
+    if (char >= 'a' && char <= 'z') {
+      continue;
+    }
+    else if (" '-".includes(char)) {
+      continue;
+    }
+    else {
+      return false;
+    }
+  }
+  return true;
 }
 
-/** Checks if length of password is valid.
- * If length of password is less than 8, 
- * this function returns -1, else 1.
- * 
- * @param {String} password 
- * @returns {Number}
+/** Checks if a password meets security requirements.
+ *
+ * @param {string} password - The password to validate.
+ * @returns {boolean} True if the password is valid, false otherwise.
  */
-
-export function ifPasswordLengthIsValid(password){
+function isPasswordValid(password) {
   if (password.length < 8) {
-    return -1;
+    return false;
   }
-  return 1;
+  let hasNumber = false;
+
+  let hasLetter = false;
+
+  for (const char of password.toLowerCase()) {
+
+    if (char >= 'a' && char <= 'z') {
+      hasLetter = true;
+    }
+    else if (char >= '0' && char <= '9') {
+      hasNumber = true;
+    }
+  }
+
+  return (hasLetter && hasNumber);
 }
 
-/** Checks if characters of password are valid.
- * 
- * I have created a check_str string which contain all the letters.
- * I also use a string which contains all the numbers.
- * If no character is found in these strings, the function returns -1,
- * else 1.
- * @param {String} password
- * @returns {Number}
+/** Checks if the provided password is correct for the given email.
+ *
+ * @param {string} email - The user's email.
+ * @param {string} password - The password to check.
+ * @returns {boolean} True if the password is correct, false otherwise.
  */
+function isPasswordCorrect(email, password) {
 
-export function ifPasswordCharactersValid(password){
-  let count_number = 0;
-  let count_letter = 0;
-  const check_str = "qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM";
-  for (let index = 0; index < password.length; index++) {
-    const element = password[index];
-
-    if (check_str.includes(element)) {
-      count_letter += 1;
-    }
-    else if ("1234567890".includes(element)) {
-      count_number += 1;
-    }
-  }
-
-  if (count_letter === 0 || count_number === 0) {
-    return -1;
-  }
-  return 1;
+  const user = data.users.find((user) => user.email === email);
+  return user.password === password;
 }
 
+/** Checks if a userId is valid.
+ *
+ * @param {number} userId - The user ID to validate.
+ * @returns {boolean} True if the userId is valid, false otherwise.
+ */
+function isUserIdValid(userId) {
+  return data.users.find((user) => user.userId === userId) != undefined;
+}
+
+/** Checks password update conditions.
+ *  - Ensures old password is correct.
+ *  - Ensures new password is not the same as old.
+ *  - Ensures new password was not used before.
+ *  - Ensures new password meets security requirements.
+ * 
+ * @param {number} userId - The userId
+ * @param {string} oldPassword - The current password.
+ * @param {string} newPassword - The new password.
+ * @returns {boolean} True if the new password can be updated, false otherwise.
+ */
+function isPasswordUpdatePossible(userId, oldPassword, newPassword) {
+
+  const user = data.users.find((user) => user.userId === userId);
+  
+  if (user.password !== oldPassword) {
+    return false;
+  }
+
+  // To-Do :- Check if newPassword has been used before!
+  return true;
+}
+
+/** Checks if a quiz name is valid.
+ * 
+ * @param {string} quizName - The quiz name to validate.
+ * @returns {boolean} True if the quiz name is valid, false otherwise.
+ */
+function isQuizNameValid(quizName) {
+  
+  if (quizName.length < 3 || quizName.length > 30) {
+    return false;
+  }
+
+  const quiz = data.quizzes.find((quiz) => quiz.quizName === quizName);
+
+  if (quiz) {
+    return false;
+  }
+
+  for (const char of quizName.toLowerCase()) {
+
+    if (char >= 'a' && char <= 'z') {
+      continue;
+    }
+    else if (char === " ") {
+      continue;
+    }
+    else if (char >= '0' && char <= '9'){
+      continue;
+    }
+    else {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** Checks if a quizId is valid.
+ * 
+ * @param {number} quizId - The quiz ID to validate.
+ * @returns {boolean} True if the quiz ID is valid, false otherwise.
+ */
+function isQuizIdValid(quizId) {
+  return data.quizzes.find((quiz) => quiz.quizId === quizId) != undefined;
+}
+
+export {
+  isEmailExists,
+  isAuthNameValid,
+  isPasswordValid,
+  isPasswordCorrect,
+  isUserIdValid,
+  isPasswordUpdatePossible,
+  isQuizNameValid,
+  isQuizIdValid
+};
