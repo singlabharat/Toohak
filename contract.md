@@ -8,7 +8,7 @@ Group:
 | 5595825  | Bharat Singla        |
 
 1. When and where will we schedule meetings (e.g. 11am Wednesdays and 2pm Fridays: in-person at X location, on Teams video call, on Discord)?
-**4:30pm-5:30pm Tuesdays on Microsoft Teams video call and 8pm - 9pm Sunday on Microsoft Teams.**
+**4:30pm-5:30pm Tuesdays on Microsoft Teams video call and 5pm - 6pm Sunday on Microsoft Teams.**
 
 2. Where will we record our meeting minutes (e.g. Teams documents, Gitlab Wiki, Gitlab markdown file)?
 **Gitlab Wiki**
