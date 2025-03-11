@@ -13,7 +13,7 @@ test('adminUserDetails: successful returning of user information', () => {
       name: 'Franz Goseco',
       email: 'email@sample.com',
       numSuccessfulLogins: expect.any(Number),
-      numFailedPasswordsSinceLastLogin: expect.any,
+      numFailedPasswordsSinceLastLogin: expect.any(Number)
     }
   })
 })
