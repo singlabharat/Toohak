@@ -1,3 +1,7 @@
+import {
+  getData
+} from './dataStore.js';
+
 /**
  * Register a user with an email, password, and names, then return their userId value.
  * 
@@ -11,9 +15,7 @@
  */
 
 function adminAuthRegister(email, password, nameFirst, nameLast) {
-  return {
-    userId: 1
-  }
+  
 }
 
 
@@ -47,15 +49,16 @@ function adminAuthLogin (email, password) {
   *   {integer} numFailedPasswordsSinceLastLogin - Number of failed passwords before successfully logging in
 */
 function adminUserDetails(userId) {
-  return { 
-    user: {
-      userId: 1,
-      name: 'Hayden Smith',
-      email: 'hayden.smith@unsw.edu.au',
-      numSuccessfulLogins: 3,
-      numFailedPasswordsSinceLastLogin: 1,
+  let store = getData();
+  if (!store.users.some(user => user.userId === userId)) {
+    return { error: 'User does not exist' };
+  } else {
+    for (let user of store.users) {
+      if (user.userId === userId) {
+        return {user};
+      }
     }
-  };
+  }
 }
 
 /**
@@ -86,4 +89,9 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
 */
 function adminUserPasswordUpdate(userId, oldPassword, newPassword){
   return {};
+}
+
+export {
+  adminAuthRegister,
+  adminUserDetails,
 }
