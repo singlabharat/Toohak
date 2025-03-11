@@ -2,6 +2,10 @@ import {
   getData
 } from './dataStore.js';
 
+import {
+  isUserIdValid
+} from './helper.js';
+
 /**
  * Register a user with an email, password, and names, then return their userId value.
  * 
@@ -15,7 +19,6 @@ import {
  */
 
 function adminAuthRegister(email, password, nameFirst, nameLast) {
-
   return {
     userId: 1
   }
@@ -53,7 +56,7 @@ function adminAuthLogin (email, password) {
 */
 function adminUserDetails(userId) {
   let store = getData();
-  if (!store.users.some(user => user.userId === userId)) {
+  if (!isUserIdValid(userId)) {
     return { error: 'User does not exist' };
   } else {
     for (let user of store.users) {
@@ -97,4 +100,5 @@ function adminUserPasswordUpdate(userId, oldPassword, newPassword){
 export {
   adminAuthRegister,
   adminUserDetails,
+  adminUserDetailsUpdate
 }
