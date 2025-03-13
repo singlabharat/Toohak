@@ -1,19 +1,12 @@
 import { clear } from "./other";
-import { getData } from "./dataStore";
-
+import { adminAuthRegister } from "./auth";
+import { adminQuizCreate } from "./quiz";
 describe('clear', () => {
   test('Resets users and quizzes to empty arrays', () => {
-    const data = getData();
-    data.users = [
-      {userId : 1, email : "maanit@gmail.com", password : "Apple@123"},
-      {userId : 2, email : "maanit.clone@gmail.com", password : "Aple@123"}
-    ]
-
-    data.quizzes = [
-      {name : "quiz1", quizId : 1, description : "mock quiz"},
-      {name : "quiz2", quizId : 2, description : "mock quiz 2"}
-    ]
-    
+    const id1 = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+    const id2 = adminAuthRegister("maanit2@gmail.com", "Applee@1231100", "Maruthi", "Goyal");
+    adminQuizCreate(id1.userId, "quiz1", "created quiz1");
+    adminQuizCreate(id2.userId, "quiz2", "created quiz2");
     expect(clear()).toStrictEqual({});
   })
 })
