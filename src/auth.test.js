@@ -1,7 +1,34 @@
 import {
   adminAuthRegister,
   adminUserDetails,
+  adminAuthLogin,
 } from './auth.js';
+
+
+
+/*
+----------------------------------
+Testing for adminAuthLogin
+----------------------------------
+**/
+describe('adminAuthLogin', () => {
+
+  //test case one: successful login (valid email address and password)
+  test('should login in if given valid email and password', () => {
+    //registering a user
+    const registeredUser = adminAuthRegister('validemail@gmail.com', 'A1b2c3@!', 'Yumna', 'Zaheed');
+    const login = adminAuthLogin('validemail@gmail.com', 'A1b2c3@!');
+    expect(login).toEqual ({userId: expect.any(Number)})
+  });
+});
+
+/*
+----------------------------------
+Testing for adminAuthLogin
+----------------------------------
+**/
+
+
 
 /*
 ----------------------------
