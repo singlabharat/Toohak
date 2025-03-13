@@ -33,6 +33,13 @@ describe('adminAuthLogin', () => {
     expect(login).toEqual ({error : 'Email address is non-existent'})
   });
 
+  //test case three: case-sensitive email entered
+  test('should throw error if nothing is entered for email', () => {
+    const login = adminAuthLogin('VALIDEMAIL@yahoo.com', 'A1b2c3@!#');
+    expect(login).toEqual ({error : 'Email address is non-existent'})
+  });
+
+
 
 });
 
