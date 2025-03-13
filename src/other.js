@@ -1,9 +1,11 @@
 /**
-  * Reset the state of the application back to the start.
-  * 
-  * @returns {Object}
-*/
+ * Reset the state of the application back to the start.
+ *
+ * @returns {Object}
+ */
 
 function clear() {
-  return {}
+	return {};
 }
+
+export { clear };
