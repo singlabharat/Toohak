@@ -20,6 +20,15 @@ describe('adminAuthLogin', () => {
     const login = adminAuthLogin('validemail@gmail.com', 'A1b2c3@!');
     expect(login).toEqual ({userId: expect.any(Number)})
   });
+
+  //test case two: email doesn't exist
+  test('should give error if email does not exist', () => {
+    const login = adminAuthLogin('nonexistentvalidemail@gmail.com', 'A1b2c3@!#');
+    expect(login).toEqual ({error : 'Email address is non-existent'})
+  });
+
+
+  
 });
 
 /*
