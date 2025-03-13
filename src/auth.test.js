@@ -27,8 +27,13 @@ describe('adminAuthLogin', () => {
     expect(login).toEqual ({error : 'Email address is non-existent'})
   });
 
+  //test case three: empty email field
+  test('should throw error if nothing is entered for email', () => {
+    const login = adminAuthLogin('', 'A1b2c3@!#');
+    expect(login).toEqual ({error : 'Email address is non-existent'})
+  });
 
-  
+
 });
 
 /*
