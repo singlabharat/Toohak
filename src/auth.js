@@ -3,7 +3,9 @@ import {
 } from './dataStore.js';
 
 import {
-  isUserIdValid
+  isUserIdValid, 
+  isEmailExists,
+  isPasswordCorrect
 } from './helper.js';
 
 /**
@@ -25,6 +27,7 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
 }
 
 
+
 /**
  * Given a registered user's email and password, return their userId value.
  *
@@ -36,9 +39,20 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
  */
 
 function adminAuthLogin (email, password) {
-  return {
-    userId: 1
+  const data = getData();
+  //check if email exists
+  if (!isEmailExists(email)) {
+    return {error : 'Email address is non-existent'};
   }
+
+  //check if password correct for the email provided
+  if (!isPasswordCorrect(email, password)) {
+    return {error : 'Incorrect password entered'};
+  }
+
+  //for valid entries
+  const user = data.users.find((user) => user.email === email);
+  return { userId: user.id};
 }
 
 
@@ -100,5 +114,6 @@ function adminUserPasswordUpdate(userId, oldPassword, newPassword){
 export {
   adminAuthRegister,
   adminUserDetails,
-  adminUserDetailsUpdate
+  adminUserDetailsUpdate,
+  adminAuthLogin
 }

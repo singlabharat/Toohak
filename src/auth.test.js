@@ -4,6 +4,7 @@ import {
   adminAuthLogin,
 } from './auth.js';
 
+import {clear} from './other.js'
 
 
 /*
@@ -13,33 +14,54 @@ Testing for adminAuthLogin
 **/
 describe('adminAuthLogin', () => {
 
+  //resert data store before each test
+  beforeEach(() => {
+    clear;
+  })
+
   //test case one: successful login (valid email address and password)
   test('should login in if given valid email and password', () => {
     //registering a user
     const registeredUser = adminAuthRegister('validemail@gmail.com', 'A1b2c3@!', 'Yumna', 'Zaheed');
     const login = adminAuthLogin('validemail@gmail.com', 'A1b2c3@!');
-    expect(login).toEqual ({userId: expect.any(Number)})
+    expect(login).toEqual ({userId: expect.any(Number)});
   });
 
   //test case two: email doesn't exist
   test('should give error if email does not exist', () => {
     const login = adminAuthLogin('nonexistentvalidemail@gmail.com', 'A1b2c3@!#');
-    expect(login).toEqual ({error : 'Email address is non-existent'})
+    expect(login).toEqual ({error : 'Email address is non-existent'});
   });
 
   //test case three: empty email field
   test('should throw error if nothing is entered for email', () => {
     const login = adminAuthLogin('', 'A1b2c3@!#');
-    expect(login).toEqual ({error : 'Email address is non-existent'})
+    expect(login).toEqual ({error : 'Email address is non-existent'});
   });
 
   //test case four: case-sensitive email entered
   test('should throw error if case-sensitive email entered', () => {
-    const login = adminAuthLogin('VALIDEMAIL@yahoo.com', 'A1b2c3@!#');
-    expect(login).toEqual ({error : 'Email address is non-existent'})
+    const login = adminAuthLogin('VALIDEMAIL@gmail.com', 'A1b2c3@!#');
+    expect(login).toEqual ({error : 'Email address is non-existent'});
   });
 
+  //test case five: incorrect password
+  test('should throw error if incorrect password entered', () => {
+    const login = adminAuthLogin('validemail@gmail.com', 'incorrectPassword');
+    expect(login).toEqual ({error : 'Incorrect password entered'});
+  });
 
+  //test case six: case-sensitive password entered
+  test('should throw error if case-sensitive password entered', () => {
+    const login = adminAuthLogin('validemail@gmail.com', 'A1B2C3@!#');
+    expect(login).toEqual ({error : 'Incorrect password entered'});
+  });
+
+  //test case seven: empty password entered
+  test('should throw error if nothing entered for password', () => {
+    const login = adminAuthLogin('validemail@gmail.com', '');
+    expect(login).toEqual ({error : 'Incorrect password entered'});
+  });
 
 });
 
