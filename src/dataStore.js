@@ -1,7 +1,7 @@
 // YOU MAY MODIFY THIS OBJECT BELOW
 let data = {
-  users : [],
-  quizzes : []
+	users: [],
+	quizzes: [],
 };
 
 // YOU MAY MODIFY THIS OBJECT ABOVE
@@ -21,7 +21,7 @@ Example usage
 
 // Use getData() to access the data
 function getData() {
-  return data;
+	return data;
 }
 
 export { getData };
