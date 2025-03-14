@@ -403,5 +403,10 @@ describe('adminUserPasswordUpdate', () => {
       const updatePassword = adminUserPasswordUpdate(1000000000, 'previousPassword@123', 'newPassword@123');
       expect(updatePassword).toEqual({ error: expect.any(String) });
     });
+    //test case three: incorrect previous password entered
+    test('should throw error for incorrect old password entered', () => {
+      const updatePassword = adminUserPasswordUpdate(123, 'incorrectPassword', 'newPassword@123');
+      expect(updatePassword).toEqual({ error: expect.any(String) });
+    });
   });
 });
