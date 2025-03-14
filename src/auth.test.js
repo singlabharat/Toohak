@@ -8,7 +8,7 @@ Testing for adminUserDetails
 **/
 beforeEach(() => {
   clear();
-});
+})
 
 describe('Testing adminUserDetails', () => {
   test('adminUserDetails: successful returning of user information', () => {
