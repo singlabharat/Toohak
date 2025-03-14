@@ -414,5 +414,13 @@ describe('adminUserPasswordUpdate', () => {
       const updatePassword = adminUserPasswordUpdate(123, 'previousPassword@123', 'previousPassword@123');
       expect(updatePassword).toEqual({ error: expect.any(String) });
     });
+
+    //test case five: new password has been used in the past
+    test('should throw error if new password has been used before', () => {
+      data.users[0].passwordsUsed.push('newPassword@123');
+      const updatePassword = adminUserPasswordUpdate(123, 'previousPassword@123', 'newPassword@123');
+      expect(updatePassword).toEqual({ error: expect.any(String) });
+    });
+
   });
 });
