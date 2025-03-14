@@ -47,13 +47,15 @@ function adminQuizRemove(userId, quizId) {
  *   {string} description - Description of quiz
  */
 function adminQuizInfo(userId, quizId) {
-	return {
-		quizId: 1,
-		name: 'My Quiz',
-		timeCreated: 1683125870,
-		timeLastEdited: 1683125871,
-		description: 'This is my quiz',
-	};
+	const data = getData();
+
+	if (!isUserIdValid(userId)) return { error: 'User does not exist' };
+
+	const user = data.users.find((user) => user.userId === userId);
+
+	if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz does not exist' };
+
+	return data.quizzes.find((quiz) => quiz.quizId === quizId);
 }
 
 /**
@@ -125,17 +127,18 @@ function adminQuizCreate(userId, name, description) {
 	if (!isQuizNameValid(name)) {
 		return { error: 'Quiz name is not valid'};
 	};
-
-	for (const i of data.users.ownedQuizzes) {
-		if (data.quizzes.includes(quiz => quiz.name === name)) {
-			return { error: 'Quiz name already exists'};
-		};
-	};
-
+	
 	if (description.length > 100) {
 		return { error: 'Description too long'};
 	};
 
+	// for (const i of data.users.ownedQuizzes) {
+	// 	if (data.quizzes.includes(quiz => quiz.name === name)) {
+	// 		return { error: 'Quiz name already exists'};
+	// 	};
+	// };
+
+	
 	const quizId = data.quizzes.length + 1;
 	const timeCreated = Math.floor(Date.now() / 1000);
 
@@ -156,4 +159,4 @@ function adminQuizCreate(userId, name, description) {
 	return { quizId: quizId};
 };
 
-export { adminQuizCreate, adminQuizRemove, adminQuizList };
+export { adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizInfo };
