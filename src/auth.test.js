@@ -8,11 +8,11 @@ Testing for adminUserDetails
 **/
 beforeEach(() => {
   clear();
-})
+});
 
 describe('Testing adminUserDetails', () => {
   test('adminUserDetails: successful returning of user information', () => {
-    let sampleUser = {}
+    let sampleUser = {};
     sampleUser = adminAuthRegister('email@sample.com', 
       'samplePassword', 'Franz', 'Goseco');
     expect(adminUserDetails(sampleUser.userId)).toStrictEqual({
@@ -23,15 +23,15 @@ describe('Testing adminUserDetails', () => {
         numSuccessfulLogins: expect.any(Number),
         numFailedPasswordsSinceLastLogin: expect.any(Number)
       }
-    })
-  })
+    });
+  });
   
   test('adminUserDetails: return error message for invalid userId', () => {
-    let sampleUser = {}
+    let sampleUser = {};
     sampleUser = adminAuthRegister('email@sample.com', 
       'samplePassword', 'Franz', 'Goseco');
     expect(adminUserDetails(sampleUser.userId + 1)).toStrictEqual({error: expect.any(String)});
-  })
+  });
   
   test('adminUserDetails: successful returning of information of multiple users', () => {
     let sampleUser1 = {};
@@ -48,7 +48,7 @@ describe('Testing adminUserDetails', () => {
         numSuccessfulLogins: expect.any(Number),
         numFailedPasswordsSinceLastLogin: expect.any(Number)
       }
-    })
+    });
     expect(adminUserDetails(sampleUser2.userId)).toStrictEqual({
       user: {
         userId: sampleUser2.userId,
@@ -57,6 +57,6 @@ describe('Testing adminUserDetails', () => {
         numSuccessfulLogins: expect.any(Number),
         numFailedPasswordsSinceLastLogin: expect.any(Number)
       }
-    })
-  })
+    });
+  });
 })

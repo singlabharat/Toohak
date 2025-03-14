@@ -64,7 +64,7 @@ function adminUserDetails(userId) {
       numSuccessfulLogins: user.numSuccessfulLogins,
       numFailedPasswordsSinceLastLogin: user.numFailedPasswordsSinceLastLogin
     } 
-  }
+  };
 }
 
 /**
