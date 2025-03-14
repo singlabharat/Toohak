@@ -172,6 +172,12 @@ describe('adminQuizDescriptionUpdate', () => {
       const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
       expect(adminQuizDescriptionUpdate(user.userId, quiz.quizId, 'New Description')).toEqual({});
     });
+		
+		test('updates quiz description with empty string', () => {
+      const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
+      const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
+      expect(adminQuizDescriptionUpdate(user.userId, quiz.quizId, '')).toEqual({});
+    });
 	});
 
 });
