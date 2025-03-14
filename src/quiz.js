@@ -133,13 +133,6 @@ function adminQuizCreate(userId, name, description) {
 	};
 
 	const user = data.users.find(user => user.userId === userId);
-
-	console.log("Current quizzes")
-	console.log(data.quizzes);
-
-	console.log("Owned quizzes");
-	console.log(user.ownedQuizzes);
-
 	for (let i of user.ownedQuizzes) {
 		const quiz = data.quizzes.find(q => q.quizId === i);
 		if (quiz.name === name) {
