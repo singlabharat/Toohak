@@ -32,3 +32,48 @@ describe('adminQuizRemove', () => {
 		});
 	});
 });
+
+
+/*
+----------------------------
+Testing for adminQuizCreate
+----------------------------
+*/
+
+beforeEach(() => {
+	clear();
+});
+
+describe('adminQuizCreate', () => {
+	describe('error cases', () => {
+		const invalidId = 999999;
+		const invalidName = 'badName$$';
+		const shortName = 'no';
+		const longName = 'super long quiz name that is way too long and not allowed';
+		const longDescription = 'super long quiz description aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+		test('invalid userId', () => {
+			expect(adminQuizCreate(invalidId, 'name', 'description')).toEqual({ error: expect.any(String) });
+		});
+
+		test('invalid characters in quiz name', () => {
+			expect(adminQuizCreate(user.userId, invalidName, 'description')).toEqual({ error: expect.any(String) });
+		});
+
+		test('quiz name length too short', () => {
+			expect(adminQuizCreate(user.userId, shortName, 'description')).toEqual({ error: expect.any(String) });
+		});
+
+		test('quiz name length too long', () => {
+			expect(adminQuizCreate(user.userId, longName, 'description')).toEqual({ error: expect.any(String) });
+		});
+
+		test('quiz name already in-use', () => {
+			// const quiz1 = adminQuizCreate(user.userId, 'Quiz name', 'quiz description');
+			// const newQuiz = adminQuizCreate(user.userId, 'Quiz name', 'quiz description2');
+		});
+
+		test('description length too long', () => {
+			expect(adminQuizCreate(user.userId, 'name', longDescription)).toEqual({ error: expect.any(String) });
+		});
+	});
+});
