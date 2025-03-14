@@ -132,11 +132,20 @@ function adminQuizCreate(userId, name, description) {
 		return { error: 'Description too long'};
 	};
 
-	// for (const i of data.users.ownedQuizzes) {
-	// 	if (data.quizzes.includes(quiz => quiz.name === name)) {
-	// 		return { error: 'Quiz name already exists'};
-	// 	};
-	// };
+	const user = data.users.find(user => user.userId === userId);
+
+	console.log("Current quizzes")
+	console.log(data.quizzes);
+
+	console.log("Owned quizzes");
+	console.log(user.ownedQuizzes);
+
+	for (let i of user.ownedQuizzes) {
+		const quiz = data.quizzes.find(q => q.quizId === i);
+		if (quiz.name === name) {
+			return { error: 'Quiz name already exists'};
+		};
+	};
 
 	
 	const quizId = data.quizzes.length + 1;
@@ -150,7 +159,6 @@ function adminQuizCreate(userId, name, description) {
 		timeLastEdited: timeCreated
 	}; 
 	// Pushes quizId to user's ownedQuizzes array
-	const user = data.users.find(user => user.userId === userId);
 	user.ownedQuizzes.push(quizId);
 
 	// Pushes quiz to quizzes array

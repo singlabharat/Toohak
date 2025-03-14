@@ -40,17 +40,13 @@ Testing for adminQuizCreate
 ----------------------------
 */
 
-beforeEach(() => {
-	clear();
-});
-
 describe('adminQuizCreate', () => {
 	describe('Error cases', () => {
 		const invalidId = 999999;
 		const invalidName = 'badName$$';
 		const shortName = 'no';
 		const longName = 'super long quiz name that is way too long and not allowed';
-		const longDescription = 'super long quiz description aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+		const longDescription = 'super long quiz description aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 		test('invalid userId', () => {
 			const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
 			expect(adminQuizCreate(invalidId, 'name', 'description')).toEqual({ error: expect.any(String) });
