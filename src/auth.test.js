@@ -1,5 +1,5 @@
-import { adminAuthRegister, adminUserDetails } from './auth.js';
-import { clear } from './other.js';
+import { adminAuthRegister, adminUserDetails } from "./auth.js";
+import { clear } from "./other.js";
 
 /*
 ----------------------------
@@ -7,184 +7,200 @@ Testing for adminAuthRegister
 ----------------------------
 **/
 
-describe('adminAuthRegister', () => {
-	
-	beforeEach(() => {
-		clear();
-	})
+describe("adminAuthRegister", () => {
+  beforeEach(() => {
+    clear();
+  });
 
-	describe('Successful Cases', () => {
-			test('Registers a user with valid details and returns userId', () => {
-					expect(adminAuthRegister(
-							"maanit@example.com",
-							"Apple@12345",
-							"Maanit",
-							"Goyal"
-					)).toStrictEqual({userId : expect.any(Number)});
-			});
-	});
+  describe("Successful Cases", () => {
+    test("Registers a user with valid details and returns userId", () => {
+      expect(
+        adminAuthRegister(
+          "maanit@example.com",
+          "Apple@12345",
+          "Maanit",
+          "Goyal"
+        )
+      ).toStrictEqual({ userId: expect.any(Number) });
+    });
+  });
 
-	describe('Failure Cases', () => {
-			test('Returns error when email is already in use', () => {
-					expect(adminAuthRegister(
-							"duplicate@example.com",
-							"AnotherPass123!",
-							"Maanit",
-							"Goyal"
-					)).toStrictEqual({error : expect.any(String)});
-			});
+  describe("Failure Cases", () => {
+    test("Returns error when email is already in use", () => {
+      adminAuthRegister(
+        "duplicate@example.com",
+        "AnotherPass123!",
+        "Maanit",
+        "Goyal"
+      );
+      expect(
+        adminAuthRegister(
+          "duplicate@example.com",
+          "AnotherPass12345!",
+          "Maruthi",
+          "Goyal"
+        )
+      ).toStrictEqual({ error: expect.any(String) });
+    });
 
-			test('Returns error when email format is invalid', () => {
-					expect(adminAuthRegister(
-							"invalid-email",
-							"ValidPass123!",
-							"Maanit",
-							"Goyal"
-					)).toStrictEqual({error : expect.any(String)});
-			});
+    test("Returns error when email format is invalid", () => {
+      expect(
+        adminAuthRegister("invalid-email", "ValidPass123!", "Maanit", "Goyal")
+      ).toStrictEqual({ error: expect.any(String) });
+    });
 
-			test('Returns error when first name contains invalid characters', () => {
-					expect(adminAuthRegister(
-							"maanit@example.com",
-							"ValidPass123!",
-							"Maanit@123",
-							"Goyal"
-					)).toStrictEqual({error : expect.any(String)});
-			});
+    test("Returns error when first name contains invalid characters", () => {
+      expect(
+        adminAuthRegister(
+          "maanit@example.com",
+          "ValidPass123!",
+          "Maanit@123",
+          "Goyal"
+        )
+      ).toStrictEqual({ error: expect.any(String) });
+    });
 
-			test('Returns error when last name contains invalid characters', () => {
-					expect(adminAuthRegister(
-							"maanit@example.com",
-							"ValidPass123!",
-							"Maanit",
-							"Goyal#1"
-					)).toStrictEqual({error : expect.any(String)});
-			});
+    test("Returns error when last name contains invalid characters", () => {
+      expect(
+        adminAuthRegister(
+          "maanit@example.com",
+          "ValidPass123!",
+          "Maanit",
+          "Goyal#1"
+        )
+      ).toStrictEqual({ error: expect.any(String) });
+    });
 
-			test('Returns error when first name is too short', () => {
-					expect(adminAuthRegister(
-							"maanit@example.com",
-							"ValidPass123!",
-							"M",
-							"Goyal"
-					)).toStrictEqual({error : expect.any(String)});
-			});
+    test("Returns error when first name is too short", () => {
+      expect(
+        adminAuthRegister("maanit@example.com", "ValidPass123!", "M", "Goyal")
+      ).toStrictEqual({ error: expect.any(String) });
+    });
 
-			test('Returns error when last name is too short', () => {
-					expect(adminAuthRegister(
-							"maanit@example.com",
-							"ValidPass123!",
-							"Maanit",
-							"G"
-					)).toStrictEqual({error : expect.any(String)});
-			});
+    test("Returns error when last name is too short", () => {
+      expect(
+        adminAuthRegister("maanit@example.com", "ValidPass123!", "Maanit", "G")
+      ).toStrictEqual({ error: expect.any(String) });
+    });
 
-			test('Returns error when password is less than 8 characters', () => {
-					expect(adminAuthRegister(
-							"maanit@example.com",
-							"Short1!",
-							"Maanit",
-							"Goyal"
-					)).toStrictEqual({error : expect.any(String)});
-			});
+    test("Returns error when password is less than 8 characters", () => {
+      expect(
+        adminAuthRegister("maanit@example.com", "Short1!", "Maanit", "Goyal")
+      ).toStrictEqual({ error: expect.any(String) });
+    });
 
-			test('Returns error when password does not contain numbers', () => {
-					expect(adminAuthRegister(
-							"maanit@example.com",
-							"NoNumbers!",
-							"Maanit",
-							"Goyal"
-					)).toStrictEqual({error : expect.any(String)});
-			});
+    test("Returns error when password does not contain numbers", () => {
+      expect(
+        adminAuthRegister("maanit@example.com", "NoNumbers!", "Maanit", "Goyal")
+      ).toStrictEqual({ error: expect.any(String) });
+    });
 
-			test('Returns error when password does not contain letters', () => {
-					expect(adminAuthRegister(
-							"maanit@example.com",
-							"12345678!",
-							"Maanit",
-							"Goyal"
-					)).toStrictEqual({error : expect.any(String)});
-			});
+    test("Returns error when password does not contain letters", () => {
+      expect(
+        adminAuthRegister("maanit@example.com", "12345678!", "Maanit", "Goyal")
+      ).toStrictEqual({ error: expect.any(String) });
+    });
 
-			test('Returns error when password is empty', () => {
-					expect(adminAuthRegister(
-							"maanit@example.com",
-							"",
-							"Maanit",
-							"Goyal"
-					)).toStrictEqual({error : expect.any(String)});
-			});
+    test("Returns error when password is empty", () => {
+      expect(
+        adminAuthRegister("maanit@example.com", "", "Maanit", "Goyal")
+      ).toStrictEqual({ error: expect.any(String) });
+    });
 
-			test('Returns error when first name is too long', () => {
-					expect(adminAuthRegister(
-							"maanit@example.com",
-							"ValidPass123!",
-							"A".repeat(21),
-							"Goyal"
-					)).toStrictEqual({error : expect.any(String)});
-			});
+    test("Returns error when first name is too long", () => {
+      expect(
+        adminAuthRegister(
+          "maanit@example.com",
+          "ValidPass123!",
+          "A".repeat(21),
+          "Goyal"
+        )
+      ).toStrictEqual({ error: expect.any(String) });
+    });
 
-			test('Returns error when last name is too long', () => {
-					expect(adminAuthRegister(
-							"maanit@example.com",
-							"ValidPass123!",
-							"Maanit",
-							"B".repeat(21)
-					)).toStrictEqual({error : expect.any(String)});
-			});
-	});
+    test("Returns error when last name is too long", () => {
+      expect(
+        adminAuthRegister(
+          "maanit@example.com",
+          "ValidPass123!",
+          "Maanit",
+          "B".repeat(21)
+        )
+      ).toStrictEqual({ error: expect.any(String) });
+    });
+  });
 });
-
-
 
 /*
 ----------------------------
 Testing for adminUserDetails 
 ----------------------------
 **/
-test('adminUserDetails: successful returning of user information', () => {
-	let sampleUser = {};
-	sampleUser = adminAuthRegister('email@sample.com', 'samplePassword', 'Franz', 'Goseco');
-	expect(adminUserDetails(sampleUser.userId)).toEqual({
-		user: {
-			userId: sampleUser.userId,
-			name: 'Franz Goseco',
-			email: 'email@sample.com',
-			numSuccessfulLogins: expect.any(Number),
-			numFailedPasswordsSinceLastLogin: expect.any(Number),
-		},
-	});
+test("adminUserDetails: successful returning of user information", () => {
+  let sampleUser = {};
+  sampleUser = adminAuthRegister(
+    "email@sample.com",
+    "samplePassword",
+    "Franz",
+    "Goseco"
+  );
+  expect(adminUserDetails(sampleUser.userId)).toEqual({
+    user: {
+      userId: sampleUser.userId,
+      name: "Franz Goseco",
+      email: "email@sample.com",
+      numSuccessfulLogins: expect.any(Number),
+      numFailedPasswordsSinceLastLogin: expect.any(Number),
+    },
+  });
 });
 
-test('adminUserDetails: return error message for invalid userId', () => {
-	let sampleUser = {};
-	sampleUser = adminAuthRegister('email@sample.com', 'samplePassword', 'Franz', 'Goseco');
-	expect(adminUserDetails(sampleUser.userId + 1)).toEqual({ error: expect.any(String) });
+test("adminUserDetails: return error message for invalid userId", () => {
+  let sampleUser = {};
+  sampleUser = adminAuthRegister(
+    "email@sample.com",
+    "samplePassword",
+    "Franz",
+    "Goseco"
+  );
+  expect(adminUserDetails(sampleUser.userId + 1)).toEqual({
+    error: expect.any(String),
+  });
 });
 
-test('adminUserDetails: successful returning of information of multiple users', () => {
-	let sampleUser1 = {};
-	let sampleUser2 = {};
-	sampleUser1 = adminAuthRegister('email1@sample.com', 'samplePassword1', 'Franz', 'Goseco');
-	sampleUser2 = adminAuthRegister('email2@sample.com', 'samplePassword2', 'Ronald', 'McDonald');
-	expect(adminUserDetails(sampleUser1.userId)).toEqual({
-		user: {
-			userId: sampleUser1.userId,
-			name: 'Franz Goseco',
-			email: 'email1@sample.com',
-			numSuccessfulLogins: expect.any(Number),
-			numFailedPasswordsSinceLastLogin: expect.any(Number),
-		},
-	});
-	expect(adminUserDetails(sampleUser2.userId)).toEqual({
-		user: {
-			userId: sampleUser2.userId,
-			name: 'Ronald McDonald',
-			email: 'email2@sample.com',
-			numSuccessfulLogins: expect.any(Number),
-			numFailedPasswordsSinceLastLogin: expect.any(Number),
-		},
-	});
+test("adminUserDetails: successful returning of information of multiple users", () => {
+  let sampleUser1 = {};
+  let sampleUser2 = {};
+  sampleUser1 = adminAuthRegister(
+    "email1@sample.com",
+    "samplePassword1",
+    "Franz",
+    "Goseco"
+  );
+  sampleUser2 = adminAuthRegister(
+    "email2@sample.com",
+    "samplePassword2",
+    "Ronald",
+    "McDonald"
+  );
+  expect(adminUserDetails(sampleUser1.userId)).toEqual({
+    user: {
+      userId: sampleUser1.userId,
+      name: "Franz Goseco",
+      email: "email1@sample.com",
+      numSuccessfulLogins: expect.any(Number),
+      numFailedPasswordsSinceLastLogin: expect.any(Number),
+    },
+  });
+  expect(adminUserDetails(sampleUser2.userId)).toEqual({
+    user: {
+      userId: sampleUser2.userId,
+      name: "Ronald McDonald",
+      email: "email2@sample.com",
+      numSuccessfulLogins: expect.any(Number),
+      numFailedPasswordsSinceLastLogin: expect.any(Number),
+    },
+  });
 });
 
 /*
