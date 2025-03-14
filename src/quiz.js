@@ -159,6 +159,7 @@ function adminQuizCreate(userId, name, description) {
 		return { error: 'Description too long'};
 	};
 
+	// Iterates through user's ownedQuizzes to check if there is overlap in quiz names
 	const user = data.users.find(user => user.userId === userId);
 	for (let i of user.ownedQuizzes) {
 		const quiz = data.quizzes.find(q => q.quizId === i);
