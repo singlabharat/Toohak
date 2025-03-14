@@ -1,5 +1,4 @@
 import { adminAuthRegister, adminUserDetails } from "./auth.js";
-import { getData } from "./dataStore.js";
 import { clear } from "./other.js";
 
 /*
