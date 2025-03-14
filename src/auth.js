@@ -1,6 +1,6 @@
 import { getData } from './dataStore.js';
 
-import { isUserIdValid } from './helper.js';
+import { isUserIdValid, isEmailValid, isEmailExists, isAuthNameValid, isPasswordValid } from './helper.js';
 
 /**
  * Register a user with an email, password, and names, then return their userId value.
@@ -15,11 +15,31 @@ import { isUserIdValid } from './helper.js';
  */
 
 function adminAuthRegister(email, password, nameFirst, nameLast) {
-	return {
-		userId: 1,
-	};
-}
 
+	if (!isEmailValid(email)) return {error : "Email not valid!"};
+	if (isEmailExists(email)) return {error : "Email already used by another user!"};
+	if (!isAuthNameValid(nameFirst) || !isAuthNameValid(nameLast)) return {error : "Name not valid!"};
+	if (!isPasswordValid(password)) return {error : "Password not valid!"};
+
+	const data = getData();
+	const userId = data.users.length + 1;
+
+	let user = {
+		userId: userId,
+		email: email,
+		password: password,
+		nameFirst: nameFirst,
+		nameLast: nameLast,
+		numSuccessfulLogins: 0,
+		numFailedPasswordsSinceLastLogin: 0,
+		ownedQuizzes: [],
+		passwordsUsed: [password]
+	};
+
+	data.users.push(user);
+	return {userId : userId};
+
+}
 /**
  * Given a registered user's email and password, return their userId value.
  *
