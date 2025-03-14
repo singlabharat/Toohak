@@ -80,7 +80,26 @@ describe('adminQuizCreate', () => {
 	describe('Successful cases', () => {
 		test('creates quiz', () => {
 			const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
-			expect(adminQuizCreate(user.userId, 'Quiz', 'Description')).toEqual({ quizId: expect.any(Number) });
+      const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
+			expect(adminQuizInfo(user.userId, quiz.quizId)).toEqual({
+				quizId: quiz.quizId,
+  			name: 'Quiz',
+  			timeCreated: expect.any(Number),
+  			timeLastEdited: expect.any(Number),
+  			description: 'Description',
+			});
+		});
+
+		test('creates quiz with empty description', () => {
+			const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
+      const quiz = adminQuizCreate(user.userId, 'Quiz', '');
+			expect(adminQuizInfo(user.userId, quiz.quizId)).toEqual({
+				quizId: quiz.quizId,
+  			name: 'Quiz',
+  			timeCreated: expect.any(Number),
+  			timeLastEdited: expect.any(Number),
+  			description: '',
+			});
 		});
 	});
 });
