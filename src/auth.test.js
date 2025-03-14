@@ -422,5 +422,10 @@ describe('adminUserPasswordUpdate', () => {
       expect(updatePassword).toEqual({ error: expect.any(String) });
     });
 
+    //test case six: new password has too few characters
+    test('should throw error if new password is less than 8 characters', () => {
+      const updatePassword = adminUserPasswordUpdate(123, 'previousPassword@123', 'shortP');
+      expect(updatePassword).toEqual({ error: expect.any(String) });
+    });
   });
 });
