@@ -58,7 +58,7 @@ describe('adminQuizInfo', () => {
 			const quiz1 = adminQuizCreate(user1.userId, 'First Quiz', 'This is a test description');
 			const quiz2 = adminQuizCreate(user1.userId, 'Second Quiz', '');
 
-			expect(adminQuizInfo(user2.userId, quiz1.quizId)).toEqual({
+			expect(adminQuizInfo(user1.userId, quiz1.quizId)).toEqual({
 				quizId: quiz1.quizId,
 				name: 'First Quiz',
 				timeCreated: expect.any(Number),
