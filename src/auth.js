@@ -1,6 +1,12 @@
 import { getData } from './dataStore.js';
 
+<<<<<<< HEAD
 import { isUserIdValid, isEmailValid, isEmailExists, isAuthNameValid, isPasswordValid, isPasswordCorrect} from './helper.js';
+=======
+import { isUserIdValid, isEmailValid, isEmailExists, isAuthNameValid, isPasswordCorrect, isPasswordValid } from './helper.js';
+
+
+>>>>>>> 50cbe13d87b3df9b19d7e3f44c29708f35babaf6
 
 /**
  * Register a user with an email, password, and names, then return their userId value.
@@ -59,17 +65,18 @@ function adminAuthLogin (email, password) {
   if (!isEmailExists(email)) {
     return {error : 'Email address is non-existent'};
   }
-
+  const user = data.users.find((user) => user.email === email);
   //check if password correct for the email provided
   if (!isPasswordCorrect(email, password)) {
+    user.numFailedPasswordsSinceLastLogin++;
     return {error : 'Incorrect password entered'};
   }
 
   //for valid entries
-  const user = data.users.find((user) => user.email === email);
+  
   user.numSuccessfulLogins++;
   user.numFailedPasswordsSinceLastLogin = 0;
-  return { userId: user.id};
+  return { userId: user.userId};
 
 }
 

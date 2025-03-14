@@ -2,6 +2,7 @@ import {
   adminAuthRegister,
   adminUserDetails,
   adminAuthLogin,
+<<<<<<< HEAD
   adminUserDetailsUpdate
 } from './auth.js';
 
@@ -137,6 +138,9 @@ describe("adminAuthRegister", () => {
     });
   });
 });
+=======
+} from './auth.js';
+>>>>>>> 50cbe13d87b3df9b19d7e3f44c29708f35babaf6
 
 
 
@@ -263,6 +267,7 @@ describe('Testing adminUserDetails', () => {
       expect(adminUserDetails(sampleUser.userId + 1)).toStrictEqual({error: expect.any(String)});
     });
   })
+<<<<<<< HEAD
 })
 
 /*
@@ -362,3 +367,6 @@ describe('Testing adminUserDetailsUpdate', () => {
 
 
 
+=======
+})
+>>>>>>> 50cbe13d87b3df9b19d7e3f44c29708f35babaf6
