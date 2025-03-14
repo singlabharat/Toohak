@@ -69,17 +69,15 @@ function adminAuthLogin(email, password) {
  *   {integer} numFailedPasswordsSinceLastLogin - Number of failed passwords before successfully logging in
  */
 function adminUserDetails(userId) {
-	let store = getData();
-  let user = {};
   if (!isUserIdValid(userId)) {
     return { error: 'User does not exist' };
-  } else {
-    user = store.users.find(user => user.userId === userId);
   }
+  const data = getData();
+  const user = data.users.find(user => user.userId === userId);
   return { user: 
     {
-      userId: user.userId,
-      name: user.name,
+      userId: userId,
+      name: `${user.nameFirst} ${user.nameLast}`,
       email: user.email,
       numSuccessfulLogins: user.numSuccessfulLogins,
       numFailedPasswordsSinceLastLogin: user.numFailedPasswordsSinceLastLogin
