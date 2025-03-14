@@ -50,15 +50,21 @@ function adminAuthLogin(email, password) {
  */
 function adminUserDetails(userId) {
 	let store = getData();
-	if (!isUserIdValid(userId)) {
-		return { error: 'User does not exist' };
-	} else {
-		for (let user of store.users) {
-			if (user.userId === userId) {
-				return { user };
-			}
-		}
-	}
+  let user = {};
+  if (!isUserIdValid(userId)) {
+    return { error: 'User does not exist' };
+  } else {
+    user = store.users.find(user => user.userId === userId);
+  }
+  return { user: 
+    {
+      userId: user.userId,
+      name: user.name,
+      email: user.email,
+      numSuccessfulLogins: user.numSuccessfulLogins,
+      numFailedPasswordsSinceLastLogin: user.numFailedPasswordsSinceLastLogin
+    } 
+  }
 }
 
 /**
