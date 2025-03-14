@@ -1,4 +1,4 @@
-import { adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizInfo, adminQuizDescriptionUpdate } from './quiz.js';
+import { adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizInfo, adminQuizNameUpdate, adminQuizDescriptionUpdate } from './quiz.js';
 
 import { clear } from './other.js';
 import { adminAuthRegister } from './auth.js';
@@ -140,7 +140,7 @@ describe('adminQuizNameUpdate', () => {
 		test('invalid userId', () => {
 			const user = adminAuthRegister('email@sample.com', 'Password@123', 'Bharat', 'Singla');
 			const quiz = adminQuizCreate(user.userId, 'Quiz', 'Test');
-			expect(adminQuiznameUpdate(INF, quiz.quizId, 'New Name')).toEqual({ error: expect.any(String) });
+			expect(adminQuizNameUpdate(INF, quiz.quizId, 'New Name')).toEqual({ error: expect.any(String) });
 		});
 
 		test('invalid quizId', () => {
