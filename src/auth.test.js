@@ -236,7 +236,13 @@ describe('Testing adminUserDetailsUpdate', () => {
       expect(adminUserDetailsUpdate(sampleUser.userId, 'thisisnotanemail', 'Archduke', 'Franz')).toEqual({error: expect.any(String)});
     });
 
-    
+    test('adminUserDetailsUpdate: invalid nameFirst - invalid characters error message', () => {
+      let sampleUser = {}
+      sampleUser = adminAuthRegister('email@sample.com', 
+        'samplePassword', 'Franz', 'Goseco');
+      test.each([])
+      expect(adminUserDetailsUpdate(sampleUser.userId, 'newmail@gmail.com', 'H123@#', 'Franz')).toEqual({error: expect.any(String)});
+    });
   });
 });
 
