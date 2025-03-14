@@ -97,7 +97,29 @@ function adminUserDetails(userId) {
  */
 
 function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
-	return {};
+  if (!isUserIdValid(userId)) {
+    return {error: 'User does not exist'};
+  } 
+  if (isEmailExists(email)) {
+    return {error: 'Email already in use'};
+  }
+  if (!isEmailValid(email)) {
+    return {error: 'Not an email'};
+  }
+  if(!isAuthNameValid(nameFirst)) {
+    return {error: 'Invalid first name'};
+  }
+  if(!isAuthNameValid(nameLast)) {
+    return {error: 'Invalid last name'};
+  }
+
+  const data = getData();
+  let i = data.users.findIndex(user => user.userId === userId);
+  data.users[i].email = email;
+  data.users[i].nameFirst = nameFirst;
+  data.users[i].nameLast = nameLast;
+  
+  return {};
 }
 
 /**
