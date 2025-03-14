@@ -1,6 +1,6 @@
 import { getData } from './dataStore.js';
 
-import { isUserIdValid, isQuizNameValid } from './helper.js';
+import { isUserIdValid, isQuizNameValid, isQuizIdValid } from './helper.js';
 
 /**
  * Given a particular quiz, permanently remove the quiz
@@ -82,6 +82,33 @@ function adminQuizNameUpdate(userId, quizId, name) {
  */
 
 function adminQuizDescriptionUpdate(userId, quizId, description) {
+	const data = getData();
+
+	if (!isUserIdValid(userId)) {
+		return { error: 'User does not exist'};
+	};
+
+	if (!isQuizIdValid(quizId)) {
+		return { error: 'Quiz does not exist'};
+	};
+
+	const user = data.users.find((user) => user.userId === userId);
+	const index = user.ownedQuizzes.indexOf(quizId);
+
+	if (index === -1) {
+		return { error: 'Quiz not owned' };
+	};
+	
+	if (description.length > 100) {
+		return { error: 'Description too long'};
+	};
+
+	const timeLastEdited = Math.floor(Date.now() / 1000);
+	const quizIndex = data.quizzes.findIndex((quiz) => quiz.quizId === quizId);
+
+	data.quizzes[quizIndex].description = description;
+	data.quizzes[quizIndex].timeLastEdited = timeLastEdited;
+
 	return {};
 }
 
@@ -160,4 +187,4 @@ function adminQuizCreate(userId, name, description) {
 	return { quizId: quizId};
 };
 
-export { adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizInfo };
+export { adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizInfo, adminQuizDescriptionUpdate };
