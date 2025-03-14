@@ -45,7 +45,7 @@ beforeEach(() => {
 });
 
 describe('adminQuizCreate', () => {
-	describe('error cases', () => {
+	describe('Error cases', () => {
 		const invalidId = 999999;
 		const invalidName = 'badName$$';
 		const shortName = 'no';
@@ -68,12 +68,18 @@ describe('adminQuizCreate', () => {
 		});
 
 		test('quiz name already in-use', () => {
-			// const quiz1 = adminQuizCreate(user.userId, 'Quiz name', 'quiz description');
-			// const newQuiz = adminQuizCreate(user.userId, 'Quiz name', 'quiz description2');
+			const quiz1 = adminQuizCreate(user.userId, 'Quiz name', 'quiz description');
+			expect(adminQuizCreate(user.userId, 'Quiz name', 'quiz name duplicate')).toEqual({ error: expect.any(String) });
 		});
 
 		test('description length too long', () => {
 			expect(adminQuizCreate(user.userId, 'name', longDescription)).toEqual({ error: expect.any(String) });
+		});
+	});
+	describe('Successful cases', () => {
+		test('creates quiz', () => {
+			const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
+			expect(adminQuizCreate(user.userId, 'Quiz', 'Description')).toEqual({ quizId: expect.any(Number) });
 		});
 	});
 });
