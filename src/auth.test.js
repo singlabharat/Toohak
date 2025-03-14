@@ -207,13 +207,19 @@ describe('Testing adminUserDetailsUpdate', () => {
           numSuccessfulLogins: expect.any(Number),
           numFailedPasswordsSinceLastLogin: expect.any(Number)
         }
-      })
-    })
-  })
+      });
+    });
+  });
 
-  
-  
-})
+  describe('Failure Cases', () => {
+    test('adminUserDetailsUpdate: invalid userId error message', () => {
+      let sampleUser = {}
+      sampleUser = adminAuthRegister('email@sample.com', 
+        'samplePassword', 'Franz', 'Goseco');
+      expect(adminUserDetailsUpdate(sampleUser.userId + 1, 'newmail@gmail.com', 'Archduke', 'Franz')).toEqual({error: expect.any(String)});
+    });
+  });
+});
 
 
 
