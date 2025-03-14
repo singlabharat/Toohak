@@ -47,13 +47,15 @@ function adminQuizRemove(userId, quizId) {
  *   {string} description - Description of quiz
  */
 function adminQuizInfo(userId, quizId) {
-	return {
-		quizId: 1,
-		name: 'My Quiz',
-		timeCreated: 1683125870,
-		timeLastEdited: 1683125871,
-		description: 'This is my quiz',
-	};
+	const data = getData();
+
+	if (!isUserIdValid(userId)) return { error: 'User does not exist' };
+
+	const user = data.users.find((user) => user.userId === userId);
+
+	if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz does not exist' };
+
+	return data.quizzes.find((quiz) => quiz.quizId === quizId);
 }
 
 /**
@@ -129,4 +131,4 @@ function adminQuizCreate(userId, name, description) {
 	};
 }
 
-export { adminQuizCreate, adminQuizRemove, adminQuizList };
+export { adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizInfo };
