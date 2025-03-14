@@ -95,13 +95,21 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
  */
 
 function adminQuizList(userId) {
+
+	const data = getData();
+	if (!isUserIdValid(userId)) return {error : "User Id not valid!"};
+	const user = data.users.find((user) => user.userId === userId);
+	const res = [];
+	for (quizId of user.ownedQuizzes) {
+		const quiz = data.quizzes.find((quiz) => quiz)
+		res.push({
+			quizId : quiz.quizId,
+			name : quiz.name
+		})
+	};
+
 	return {
-		quizzes: [
-			{
-				quizId: 1,
-				name: 'My Quiz',
-			},
-		],
+		quizzes : res
 	};
 }
 
