@@ -121,4 +121,4 @@ function adminQuizCreate(userId, name, description) {
 	};
 }
 
-export { adminQuizCreate, adminQuizRemove, adminQuizList };
+export { adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizInfo };
