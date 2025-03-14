@@ -243,6 +243,13 @@ describe('Testing adminUserDetailsUpdate', () => {
       test.each([])
       expect(adminUserDetailsUpdate(sampleUser.userId, 'newmail@gmail.com', 'H123@#', 'Franz')).toEqual({error: expect.any(String)});
     });
+
+    test('adminUserDetailsUpdate: invalid nameFirst - too short error message', () => {
+      let sampleUser = {}
+      sampleUser = adminAuthRegister('email@sample.com', 
+        'samplePassword', 'Franz', 'Goseco');
+      expect(adminUserDetailsUpdate(sampleUser.userId, 'newmail@gmail.com', 'H', 'Franz')).toEqual({error: expect.any(String)});
+    })
   });
 });
 
