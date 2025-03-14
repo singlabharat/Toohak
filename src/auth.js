@@ -112,7 +112,6 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
   if(!isAuthNameValid(nameLast)) {
     return {error: 'Invalid last name'};
   }
-
   const data = getData();
   let i = data.users.findIndex(user => user.userId === userId);
   data.users[i].email = email;
