@@ -228,6 +228,15 @@ describe('Testing adminUserDetailsUpdate', () => {
         'samplePassword2', 'Ronald', 'McDonald');
       expect(adminUserDetailsUpdate(sampleUser1.userId, 'email2@sample.com', 'Archduke', 'Franz')).toEqual({error: expect.any(String)});
     });
+
+    test('adminUserDetailsUpdate: invalid email - does not satisfy validator.isEmail error message', () => {
+      let sampleUser = {}
+      sampleUser = adminAuthRegister('email@sample.com', 
+        'samplePassword', 'Franz', 'Goseco');
+      expect(adminUserDetailsUpdate(sampleUser.userId, 'thisisnotanemail', 'Archduke', 'Franz')).toEqual({error: expect.any(String)});
+    });
+
+    
   });
 });
 
