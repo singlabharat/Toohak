@@ -143,7 +143,14 @@ describe('adminQuizDescriptionUpdate', () => {
 		test('invalid userId', () => {
 			const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
 			const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
-			expect(adminQuizDescriptionUpdate(invalidId, quiz.quizId, 'description')).toEqual({ error: expect.any(String) });
+			expect(adminQuizDescriptionUpdate(invalidId, quiz.quizId, 'New Description')).toEqual({ error: expect.any(String) });
 		});
+
+    test('invalid quizId', () => {
+      const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
+      const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
+      expect(adminQuizDescriptionUpdate(user.userId, invalidId, 'New Description')).toEqual({ error: expect.any(String) });
+    });
+
 	});
 });
