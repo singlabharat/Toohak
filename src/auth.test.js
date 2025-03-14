@@ -258,6 +258,13 @@ describe('Testing adminUserDetailsUpdate', () => {
       expect(adminUserDetailsUpdate(sampleUser.userId, 'newmail@gmail.com', 'Reallyreallyreallylongname', 
         'Franz')).toEqual({error: expect.any(String)});
     });
+
+    test('adminUserDetailsUpdate: invalid nameLast - invalid characters error message', () => {
+      let sampleUser = {}
+      sampleUser = adminAuthRegister('email@sample.com', 
+        'samplePassword', 'Franz', 'Goseco');
+      expect(adminUserDetailsUpdate(sampleUser.userId, 'newmail@gmail.com', 'Archduke', 'H123@#')).toEqual({error: expect.any(String)});
+    });
   });
 });
 
