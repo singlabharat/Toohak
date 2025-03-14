@@ -14,18 +14,18 @@ Testing for adminAuthLogin
 **/
 describe('adminAuthLogin', () => {
   //resert data store before each test
+  let registeredUser;
   beforeEach(() => {
-    clear;
+    clear();
+    registeredUser = adminAuthRegister('validemail@gmail.com', 'Abc@123!', 'Yumna', 'Zaheed');
   })
 
 
   describe('success case', () => {
     //test case one: successful login (valid email address and password)
     test('should login in if given valid email and password', () => {
-      //registering a user
-      const registeredUser = adminAuthRegister('validemail@gmail.com', 'Abc@123!', 'Yumna', 'Zaheed');
       const login = adminAuthLogin('validemail@gmail.com', 'Abc@123!');
-      expect(login).toEqual ({userId: expect.any(Number)});
+      expect(login).toEqual ({userId: registeredUser.userId});
     });
   });
 
@@ -129,5 +129,4 @@ test('adminUserDetails: successful returning of information of multiple users', 
     }
   })
 })
-
 

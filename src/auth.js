@@ -52,7 +52,10 @@ function adminAuthLogin (email, password) {
 
   //for valid entries
   const user = data.users.find((user) => user.email === email);
+  user.numSuccessfulLogins++;
+  user.numFailedPasswordsSinceLastLogin = 0;
   return { userId: user.id};
+
 }
 
 
