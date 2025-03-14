@@ -1,6 +1,4 @@
-import {
-  getData
-} from './dataStore.js';
+import { getData } from './dataStore.js';
 
 import {
   isUserIdValid, 
@@ -10,20 +8,41 @@ import {
 
 /**
  * Register a user with an email, password, and names, then return their userId value.
- * 
+ *
  * @param {string} email
  * @param {string} password
  * @param {string} nameFirst
  * @param {string} nameLast
- * 
+ *
  * @returns {object} this is the userId value to uniquely identify a student
- * 
+ *
  */
 
 function adminAuthRegister(email, password, nameFirst, nameLast) {
-  return {
-    userId: 1
-  }
+
+	if (!isEmailValid(email)) return {error : "Email not valid!"};
+	if (isEmailExists(email)) return {error : "Email already used by another user!"};
+	if (!isAuthNameValid(nameFirst) || !isAuthNameValid(nameLast)) return {error : "Name not valid!"};
+	if (!isPasswordValid(password)) return {error : "Password not valid!"};
+
+	const data = getData();
+	const userId = data.users.length + 1;
+
+	let user = {
+		userId: userId,
+		email: email,
+		password: password,
+		nameFirst: nameFirst,
+		nameLast: nameLast,
+		numSuccessfulLogins: 0,
+		numFailedPasswordsSinceLastLogin: 0,
+		ownedQuizzes: [],
+		passwordsUsed: [password]
+	};
+
+	data.users.push(user);
+	return {userId : userId};
+
 }
 
 
@@ -33,9 +52,9 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
  *
  * @param {string} email
  * @param {string} password
- * 
+ *
  * @returns {object} this is the userId value to uniquely identify a student
- * 
+ *
  */
 
 function adminAuthLogin (email, password) {
@@ -58,60 +77,62 @@ function adminAuthLogin (email, password) {
 
 }
 
-
 /**
-  * Given a user Id, returns information on the user
-  * 
-  * @param {integer} userId - Unique identifier for user
-  * 
-  * @returns {object} user - Object that holds user's information
-  *   {integer} userId - Unique identifier for user (same as Id passed to function)
-  *   {string} name - User's full name, made by nameFirst + ' ' + nameLast
-  *   {string} email - User's email
-  *   {integer} numSuccessfulLogins - Number of successful logins into specific user's Toohak account
-  *   {integer} numFailedPasswordsSinceLastLogin - Number of failed passwords before successfully logging in
-*/
+ * Given a user Id, returns information on the user
+ *
+ * @param {integer} userId - Unique identifier for user
+ *
+ * @returns {object} user - Object that holds user's information
+ *   {integer} userId - Unique identifier for user (same as Id passed to function)
+ *   {string} name - User's full name, made by nameFirst + ' ' + nameLast
+ *   {string} email - User's email
+ *   {integer} numSuccessfulLogins - Number of successful logins into specific user's Toohak account
+ *   {integer} numFailedPasswordsSinceLastLogin - Number of failed passwords before successfully logging in
+ */
 function adminUserDetails(userId) {
-  let store = getData();
   if (!isUserIdValid(userId)) {
     return { error: 'User does not exist' };
-  } else {
-    for (let user of store.users) {
-      if (user.userId === userId) {
-        return {user};
-      }
-    }
   }
+  const data = getData();
+  const user = data.users.find(user => user.userId === userId);
+  return { user: 
+    {
+      userId: userId,
+      name: `${user.nameFirst} ${user.nameLast}`,
+      email: user.email,
+      numSuccessfulLogins: user.numSuccessfulLogins,
+      numFailedPasswordsSinceLastLogin: user.numFailedPasswordsSinceLastLogin
+    } 
+  };
 }
 
 /**
-  * Directly modifies the admin user's information given the user's current details
-  * 
-  * @param {integer} userId - Unique identifier for user
-  * @param {string} email - User's email
-  * @param {string} nameFirst - User's first name
-  * @param {string} nameLast - User's last name
-  * 
-  * @returns {Object}
-*/
+ * Directly modifies the admin user's information given the user's current details
+ *
+ * @param {integer} userId - Unique identifier for user
+ * @param {string} email - User's email
+ * @param {string} nameFirst - User's first name
+ * @param {string} nameLast - User's last name
+ *
+ * @returns {Object}
+ */
 
 function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
-
-  return {};
+	return {};
 }
 
-/** 
-  * Given details relating to a password change, 
-  * update the password of a logged in user.
-  * 
-  * @param {integer} userId - Unique identifier for user
-  * @param {string} oldPassword - oldPassword of the user
-  * @param {string} newPassword - newPassword of the user
-  * 
-  * @returns {Object}
-*/
-function adminUserPasswordUpdate(userId, oldPassword, newPassword){
-  return {};
+/**
+ * Given details relating to a password change,
+ * update the password of a logged in user.
+ *
+ * @param {integer} userId - Unique identifier for user
+ * @param {string} oldPassword - oldPassword of the user
+ * @param {string} newPassword - newPassword of the user
+ *
+ * @returns {Object}
+ */
+function adminUserPasswordUpdate(userId, oldPassword, newPassword) {
+	return {};
 }
 
 export {
