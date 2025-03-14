@@ -7,10 +7,11 @@ Testing for adminAuthRegister
 ----------------------------
 **/
 
+beforeEach(() => {
+  clear();
+});
+
 describe("adminAuthRegister", () => {
-  beforeEach(() => {
-    clear();
-  });
 
   describe("Successful Cases", () => {
     test("Registers a user with valid details and returns userId", () => {
@@ -181,7 +182,7 @@ describe('Testing adminUserDetails', () => {
   describe('Failure Cases', () => {
     test('adminUserDetails: return error message for invalid userId', () => {
       let sampleUser = adminAuthRegister('email@sample.com', 
-        'samplePassword', 'Franz', 'Goseco');
+        'samplePassword123', 'Franz', 'Goseco');
       expect(adminUserDetails(sampleUser.userId + 1)).toStrictEqual({error: expect.any(String)});
     });
   })
@@ -196,7 +197,7 @@ describe('Testing adminUserDetailsUpdate', () => {
   describe('Successful Cases', () => {
     test('adminUserDetailsUpdate: successful update of user information', () => {
       let sampleUser = adminAuthRegister('email@sample.com', 
-        'samplePassword1', 'Franz', 'Goseco');
+        'samplePassword123', 'Franz', 'Goseco');
       adminUserDetailsUpdate(sampleUser.userId, 'newmail@gmail.com', 'Archduke', 'Franz');
       expect(adminUserDetails(sampleUser.userId)).toStrictEqual({
         user: {
