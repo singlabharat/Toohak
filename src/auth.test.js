@@ -386,14 +386,22 @@ describe('adminUserPasswordUpdate', () => {
 
   describe('Successful case', () => {
     // test case one: valid parameters entered
-    test('should be able to succesfully change password', () => {
+    test('should be able to successfully change password', () => {
       const updatePassword = adminUserPasswordUpdate(123, 'previousPassword@123', 'newPassword@123');
-      //if it's successfull, it will return {}
+      //if it's successful, it will return {}
       expect(updatePassword).toEqual({});
       //check if password fields have been updated
-      expect(data.users[0].password).toBe('currentPassword@123');
+      expect(data.users[0].password).toBe('newPassword@123');
       expect(data.users[0].passwordsUsed).toContain('previousPassword@123');
       expect(data.users[0].passwordsUsed).toContain('newPassword@123');
+    });
+  });
+
+  describe('Failure cases', () => {
+    //test case two: invalid userId entered
+    test('should throw error if invalid userId entered', () => {
+      const updatePassword = adminUserPasswordUpdate(1000000000, 'previousPassword@123', 'newPassword@123');
+      expect(updatePassword).toEqual({ error: expect.any(String) });
     });
   });
 });
