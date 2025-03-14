@@ -69,6 +69,7 @@ describe('adminQuizList', () => {
 });
 
 /*
+----------------------------
 Testing for adminQuizInfo
 ----------------------------
 */

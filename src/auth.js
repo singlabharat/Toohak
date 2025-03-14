@@ -1,6 +1,8 @@
 import { getData } from './dataStore.js';
 
-import { isUserIdValid, isEmailValid, isEmailExists, isAuthNameValid, isPasswordValid } from './helper.js';
+import { isUserIdValid, isEmailValid, isEmailExists, isAuthNameValid, isPasswordCorrect, isPasswordValid } from './helper.js';
+
+
 
 /**
  * Register a user with an email, password, and names, then return their userId value.
@@ -40,6 +42,9 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
 	return {userId : userId};
 
 }
+
+
+
 /**
  * Given a registered user's email and password, return their userId value.
  *
@@ -50,10 +55,25 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
  *
  */
 
-function adminAuthLogin(email, password) {
-	return {
-		userId: 1,
-	};
+function adminAuthLogin (email, password) {
+  const data = getData();
+  //check if email exists
+  if (!isEmailExists(email)) {
+    return {error : 'Email address is non-existent'};
+  }
+  const user = data.users.find((user) => user.email === email);
+  //check if password correct for the email provided
+  if (!isPasswordCorrect(email, password)) {
+    user.numFailedPasswordsSinceLastLogin++;
+    return {error : 'Incorrect password entered'};
+  }
+
+  //for valid entries
+  
+  user.numSuccessfulLogins++;
+  user.numFailedPasswordsSinceLastLogin = 0;
+  return { userId: user.userId};
+
 }
 
 /**
@@ -135,4 +155,9 @@ function adminUserPasswordUpdate(userId, oldPassword, newPassword) {
 	return {};
 }
 
-export { adminAuthRegister, adminUserDetails, adminUserDetailsUpdate };
+export {
+  adminAuthRegister,
+  adminUserDetails,
+  adminUserDetailsUpdate,
+  adminAuthLogin
+}
