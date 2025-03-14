@@ -218,6 +218,16 @@ describe('Testing adminUserDetailsUpdate', () => {
         'samplePassword', 'Franz', 'Goseco');
       expect(adminUserDetailsUpdate(sampleUser.userId + 1, 'newmail@gmail.com', 'Archduke', 'Franz')).toEqual({error: expect.any(String)});
     });
+
+    test('adminUserDetailsUpdate: invalid email - email already is use error message', () => {
+      let sampleUser1 = {}
+      let sampleUser2 = {}
+      sampleUser1 = adminAuthRegister('email1@sample.com', 
+        'samplePassword', 'Franz', 'Goseco');
+      sampleUser2 = adminAuthRegister('email2@sample.com', 
+        'samplePassword2', 'Ronald', 'McDonald');
+      expect(adminUserDetailsUpdate(sampleUser1.userId, 'email2@sample.com', 'Archduke', 'Franz')).toEqual({error: expect.any(String)});
+    });
   });
 });
 
