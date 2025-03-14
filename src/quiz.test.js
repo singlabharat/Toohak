@@ -165,4 +165,13 @@ describe('adminQuizDescriptionUpdate', () => {
       expect(adminQuizDescriptionUpdate(user.userId, quiz.quizId, longDescription)).toEqual({ error: expect.any(String) });
     });
 	});
+
+	describe('Successful cases', () => {
+    test('updates quiz description', () => {
+      const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
+      const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
+      expect(adminQuizDescriptionUpdate(user.userId, quiz.quizId, 'New Description')).toEqual({});
+    });
+	});
+
 });
