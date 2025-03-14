@@ -2,7 +2,6 @@ import {
   adminAuthRegister,
   adminUserDetails,
   adminAuthLogin,
-<<<<<<< HEAD
   adminUserDetailsUpdate
 } from './auth.js';
 
@@ -138,9 +137,8 @@ describe("adminAuthRegister", () => {
     });
   });
 });
-=======
-} from './auth.js';
->>>>>>> 50cbe13d87b3df9b19d7e3f44c29708f35babaf6
+
+
 
 
 
@@ -205,11 +203,6 @@ describe('adminAuthLogin', () => {
   });
 });
 
-/*
-----------------------------------
-Testing for adminAuthLogin
-----------------------------------
-**/
 
 
 
@@ -267,8 +260,9 @@ describe('Testing adminUserDetails', () => {
       expect(adminUserDetails(sampleUser.userId + 1)).toStrictEqual({error: expect.any(String)});
     });
   })
-<<<<<<< HEAD
 })
+
+
 
 /*
 ----------------------------------
@@ -367,6 +361,39 @@ describe('Testing adminUserDetailsUpdate', () => {
 
 
 
-=======
-})
->>>>>>> 50cbe13d87b3df9b19d7e3f44c29708f35babaf6
+
+/*
+----------------------------------
+Testing for adminUserPasswordUpdate
+----------------------------------
+**/
+describe('adminUserPasswordUpdate', () => {
+  beforeEach(() => {
+    clear();
+    //creating user test data
+    data.users.push({
+      userId: 123,
+      email: 'valid@gmail.com',
+      password: 'previousPassword@123',
+      nameFirst: 'Yumna',
+      nameLast: 'Zaheed',
+      numSuccessfulLogins: 0,
+      numFailedPasswordsSinceLastLogin: 0,
+      ownedQuizzes: [],
+      passwordsUsed: ['previousPassword@123'],
+    });
+  });
+
+  describe('Successful case', () => {
+    // test case one: valid parameters entered
+    test('should be able to succesfully change password', () => {
+      const updatePassword = adminUserPasswordUpdate(123, 'previousPassword@123', 'newPassword@123');
+      //if it's successfull, it will return {}
+      expect(updatePassword).toEqual({});
+      //check if password fields have been updated
+      expect(data.users[0].password).toBe('currentPassword@123');
+      expect(data.users[0].passwordsUsed).toContain('previousPassword@123');
+      expect(data.users[0].passwordsUsed).toContain('newPassword@123');
+    });
+  });
+});
