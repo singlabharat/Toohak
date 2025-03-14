@@ -11,7 +11,7 @@ let data = {
         numSuccessfulLogins:
         numFailedPasswordsSinceLastLogin:
         ownedQuizzes:
-
+        passwordsUsed: 
     }, 
     quiz: {
         name:
