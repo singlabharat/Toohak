@@ -433,5 +433,11 @@ describe('adminUserPasswordUpdate', () => {
       const updatePassword = adminUserPasswordUpdate(123, 'previousPassword@123', 'password');
       expect(updatePassword).toEqual({ error: expect.any(String) });
     });
+    
+    //test case eight: new password doesn't have at least one letter
+    test('should throw error if new password does not contain at least one letter', () => {
+      const updatePassword = adminUserPasswordUpdate(123, 'previousPassword@123', '12345678');
+      expect(updatePassword).toEqual({ error: expect.any(String) });
+    });
   });
 });
