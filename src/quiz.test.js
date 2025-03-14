@@ -152,5 +152,12 @@ describe('adminQuizDescriptionUpdate', () => {
       expect(adminQuizDescriptionUpdate(user.userId, invalidId, 'New Description')).toEqual({ error: expect.any(String) });
     });
 
+		test('quiz not owned', () => {
+      const user1 = adminAuthRegister('email1@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
+      const user2 = adminAuthRegister('email2@sample.com', 'Password@123', 'not Vidumini', 'Malalagama');
+      const quiz = adminQuizCreate(user1.userId, 'Quiz', 'Description');
+      expect(adminQuizDescriptionUpdate(user2.userId, quiz.quizId, 'New Description')).toEqual({ error: expect.any(String) });
+    });
+
 	});
 });
