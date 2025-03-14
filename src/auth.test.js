@@ -427,5 +427,11 @@ describe('adminUserPasswordUpdate', () => {
       const updatePassword = adminUserPasswordUpdate(123, 'previousPassword@123', 'shortP');
       expect(updatePassword).toEqual({ error: expect.any(String) });
     });
+
+    //test case seven: new password doesn't have at least one number 
+    test('should throw error if new password does not contain at least one number', () => {
+      const updatePassword = adminUserPasswordUpdate(123, 'previousPassword@123', 'password');
+      expect(updatePassword).toEqual({ error: expect.any(String) });
+    });
   });
 });
