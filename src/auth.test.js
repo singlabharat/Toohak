@@ -1,4 +1,5 @@
 import { adminAuthRegister, adminUserDetails } from './auth.js';
+import { clear } from './other.js';
 
 /*
 ----------------------------
@@ -7,6 +8,10 @@ Testing for adminAuthRegister
 **/
 
 describe('adminAuthRegister', () => {
+	
+	beforeEach(() => {
+		clear();
+	})
 
 	describe('Successful Cases', () => {
 			test('Registers a user with valid details and returns userId', () => {
