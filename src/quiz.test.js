@@ -170,13 +170,27 @@ describe('adminQuizDescriptionUpdate', () => {
     test('updates quiz description', () => {
       const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
       const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
-      expect(adminQuizDescriptionUpdate(user.userId, quiz.quizId, 'New Description')).toEqual({});
+      adminQuizDescriptionUpdate(user.userId, quiz.quizId, 'New Description');
+			expect(adminQuizInfo(user.userId, quiz.quizId)).toEqual({
+				quizId: quiz.quizId,
+  			name: 'Quiz',
+  			timeCreated: expect.any(Number),
+  			timeLastEdited: expect.any(Number),
+  			description: 'New Description',
+			});
     });
-		
+
 		test('updates quiz description with empty string', () => {
       const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
       const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
-      expect(adminQuizDescriptionUpdate(user.userId, quiz.quizId, '')).toEqual({});
+			adminQuizDescriptionUpdate(user.userId, quiz.quizId, '');
+			expect(adminQuizInfo(user.userId, quiz.quizId)).toEqual({
+				quizId: quiz.quizId,
+  			name: 'Quiz',
+  			timeCreated: expect.any(Number),
+  			timeLastEdited: expect.any(Number),
+  			description: '',
+			});
     });
 	});
 
