@@ -128,3 +128,22 @@ describe('adminQuizInfo', () => {
 		});
 	});
 });
+
+
+/*
+----------------------------
+Testing for adminQuizDescriptionUpdate
+----------------------------
+*/
+
+describe('adminQuizDescriptionUpdate', () => {
+	describe('Error cases', () => {
+		const invalidId = 999999;
+		const longDescription = 'super long quiz description aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+		test('invalid userId', () => {
+			const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
+			const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
+			expect(adminQuizDescriptionUpdate(invalidId, quiz.quizId, 'description')).toEqual({ error: expect.any(String) });
+		});
+	});
+});
