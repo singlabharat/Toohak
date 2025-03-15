@@ -267,14 +267,6 @@ Testing for adminUserDetailsUpdate
 ----------------------------------
 **/
 describe('Testing adminUserDetailsUpdate', () => {
-  let user;
-
-  beforeEach(() => {
-    clear();
-    //creating user test data
-    user = adminAuthRegister('valid@gmail.com', 'previousPassword@123', 'Yumna', 'Zaheed');
-  });
-  
   describe('Successful Cases', () => {
     test('adminUserDetailsUpdate: successful update of user information', () => {
       let sampleUser = adminAuthRegister('email@sample.com', 
