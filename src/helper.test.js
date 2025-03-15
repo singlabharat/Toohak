@@ -1,34 +1,61 @@
-import { isEmailExists, isAuthNameValid, isPasswordValid, isPasswordCorrect, isUserIdValid, isPasswordUpdatePossible, isQuizNameValid, isQuizIdValid } from './helper';
+import { adminAuthRegister } from './auth';
+import { isEmailValid, isEmailExists, isAuthNameValid, isPasswordValid, isPasswordCorrect, isUserIdValid, isQuizNameValid, isQuizIdValid } from './helper';
+import { clear } from './other';
+import { adminQuizCreate } from './quiz';
 
+beforeEach(() => {
+	clear();
+});
 describe('Helper Functions', () => {
-	describe('isEmailExists', () => {
+
+	describe('isEmailValid', () => {
 		describe('Successful Cases', () => {
-			test.todo('Returns true for an existing email');
+			test('Returns true for a valid email', () => {
+				expect(isEmailValid("maanit@gmail.com")).toStrictEqual(true);
+			})
 		});
 
 		describe('Failure Cases', () => {
-			test.todo('Returns false for a non-existing email');
+			test('Returns false for an invalid email', () => {
+				expect(isEmailValid("maanit-gmail.com")).toStrictEqual(false);
+			});
+		});
+	});
+
+	describe('isEmailExists', () => {
+		describe('Successful Cases', () => {
+			test('Returns true for an existing email', () => {
+				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				expect(isEmailExists("maanit@gmail.com")).toStrictEqual(true);
+			})
+		});
+
+		describe('Failure Cases', () => {
+			test('Returns false for a non-existing email', () => {
+				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				expect(isEmailExists("maanit2@gmail.com")).toStrictEqual(false);
+			});
 		});
 	});
 
 	describe('isAuthNameValid', () => {
 		describe('Successful Cases', () => {
 			test('Returns true for a valid name', () => {
-				expect(isAuthNameValid('John Doe')).toBe(true);
+				expect(isAuthNameValid('Maanit Goyal')).toBe(true);
 			});
 		});
 
 		describe('Failure Cases', () => {
 			test('Returns false for a name with special characters', () => {
-				expect(isAuthNameValid('John@Doe!')).toBe(false);
+				expect(isAuthNameValid('Maanit@Goyal!')).toBe(false);
 			});
 
 			test('Returns false for a name that is too short', () => {
-				expect(isAuthNameValid('J')).toBe(false);
+				expect(isAuthNameValid('M')).toBe(false);
 			});
 
 			test('Returns false for a name that is too long', () => {
-				expect(isAuthNameValid('J'.repeat(25))).toBe(false);
+				expect(isAuthNameValid('M'.repeat(25))).toBe(false);
 			});
 
 			test('Returns false for an empty name', () => {
@@ -65,35 +92,33 @@ describe('Helper Functions', () => {
 
 	describe('isPasswordCorrect', () => {
 		describe('Successful Cases', () => {
-			test.todo('Returns true for a correct password-email combination');
+			test('Returns true for a correct password-email combination', () => {
+				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				expect(isPasswordCorrect("maanit@gmail.com", "Apple@123")).toStrictEqual(true);
+			});
 		});
 
 		describe('Failure Cases', () => {
-			test.todo('Returns false for an incorrect password');
+			test('Returns false for an incorrect password', () => {
+				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				expect(isPasswordCorrect("maanit@gmail.com", "Apple@1234")).toStrictEqual(false);
+			});
 		});
 	});
 
 	describe('isUserIdValid', () => {
 		describe('Successful Cases', () => {
-			test.todo('Returns true for a valid userId');
+			test('Returns true for a valid userId', () => {
+				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				expect(isUserIdValid(user.userId)).toStrictEqual(true);
+			});
 		});
 
 		describe('Failure Cases', () => {
-			test.todo('Returns false for an invalid userId');
-		});
-	});
-
-	describe('isPasswordUpdatePossible', () => {
-		describe('Successful Cases', () => {
-			test.todo('Returns true if the new password is valid and not used before');
-		});
-
-		describe('Failure Cases', () => {
-			test.todo('Returns false if the new password is the same as the old password');
-
-			test.todo('Returns false if the new password was used before');
-
-			test.todo('Returns false if the old password is incorrect');
+			test('Returns false for an invalid userId', () => {
+				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				expect(isUserIdValid(user.userId + 1)).toStrictEqual(false);
+			});
 		});
 	});
 
@@ -125,11 +150,19 @@ describe('Helper Functions', () => {
 
 	describe('isQuizIdValid', () => {
 		describe('Successful Cases', () => {
-			test.todo('Returns true for a valid quiz ID');
+			test('Returns true for a valid quiz ID', () => {
+				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				const quiz1 = adminQuizCreate(user.userId, "quiz1", "quiz1");
+				expect(isQuizIdValid(quiz1.quizId)).toStrictEqual(true)
+			});
 		});
 
 		describe('Failure Cases', () => {
-			test.todo('Returns false for an invalid quiz ID');
+			test('Returns false for an invalid quiz ID', () => {
+				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				const quiz1 = adminQuizCreate(user.userId, "quiz1", "quiz1");
+				expect(isQuizIdValid(quiz1.quizId + 1)).toStrictEqual(false)
+			});
 		});
 	});
 });

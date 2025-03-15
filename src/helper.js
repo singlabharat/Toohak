@@ -91,28 +91,6 @@ function isUserIdValid(userId) {
 	return data.users.find((user) => user.userId === userId) != undefined;
 }
 
-/** Checks password update conditions.
- *  - Ensures old password is correct.
- *  - Ensures new password is not the same as old.
- *  - Ensures new password was not used before.
- *  - Ensures new password meets security requirements.
- *
- * @param {number} userId - The userId
- * @param {string} oldPassword - The current password.
- * @param {string} newPassword - The new password.
- * @returns {boolean} True if the new password can be updated, false otherwise.
- */
-function isPasswordUpdatePossible(userId, oldPassword, newPassword) {
-	const user = data.users.find((user) => user.userId === userId);
-
-	if (user.password !== oldPassword) {
-		return false;
-	}
-
-	// To-Do :- Check if newPassword has been used before!
-	return true;
-}
-
 /** Checks if a quiz name is valid.
  *
  * @param {string} quizName - The quiz name to validate.
@@ -152,4 +130,4 @@ function isQuizIdValid(quizId) {
 	return data.quizzes.find((quiz) => quiz.quizId === quizId) != undefined;
 }
 
-export { isEmailValid, isEmailExists, isAuthNameValid, isPasswordValid, isPasswordCorrect, isUserIdValid, isPasswordUpdatePossible, isQuizNameValid, isQuizIdValid };
+export { isEmailValid, isEmailExists, isAuthNameValid, isPasswordValid, isPasswordCorrect, isUserIdValid, isQuizNameValid, isQuizIdValid };
