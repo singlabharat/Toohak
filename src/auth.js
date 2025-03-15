@@ -1,6 +1,6 @@
 import { getData } from './dataStore.js';
 
-import { isUserIdValid, isEmailValid, isEmailExists, isAuthNameValid, isPasswordValid, isPasswordCorrect} from './helper.js';
+import { isUserIdValid, isEmailValid, isEmailExists, isAuthNameValid, isPasswordCorrect, isPasswordValid } from './helper.js';
 
 /**
  * Register a user with an email, password, and names, then return their userId value.

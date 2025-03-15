@@ -143,8 +143,6 @@ describe("adminAuthRegister", () => {
 
 
 
-
-
 /*
 ----------------------------------
 Testing for adminAuthLogin
@@ -205,8 +203,6 @@ describe('adminAuthLogin', () => {
     });
   });
 });
-
-
 
 
 /*
