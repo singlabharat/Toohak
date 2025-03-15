@@ -151,10 +151,10 @@ function adminQuizList(userId) {
 	if (!isUserIdValid(userId)) return {error : "User Id not valid!"};
 	const user = data.users.find((user) => user.userId === userId);
 	const res = [];
-	for (quizId of user.ownedQuizzes) {
-		const quiz = data.quizzes.find((quiz) => quiz)
+	for (const quizId of user.ownedQuizzes) {
+		const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId)
 		res.push({
-			quizId : quiz.quizId,
+			quizId : quizId,
 			name : quiz.name
 		})
 	};

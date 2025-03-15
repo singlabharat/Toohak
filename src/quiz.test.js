@@ -1,7 +1,7 @@
 import { adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizInfo, adminQuizNameUpdate, adminQuizDescriptionUpdate } from './quiz.js';
 
 import { clear } from './other.js';
-import { adminAuthRegister, adminQuizList } from './auth.js';
+import { adminAuthRegister } from './auth.js';
 
 
 beforeEach(() => {
