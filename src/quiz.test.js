@@ -1,4 +1,4 @@
-import { adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizInfo, adminQuizDescriptionUpdate } from './quiz.js';
+import { adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizInfo, adminQuizNameUpdate, adminQuizDescriptionUpdate } from './quiz.js';
 
 import { clear } from './other.js';
 import { adminAuthRegister } from './auth.js';
@@ -32,7 +32,6 @@ describe('adminQuizRemove', () => {
 		});
 	});
 });
-
 
 /*
 ----------------------------
@@ -148,6 +147,63 @@ describe('adminQuizInfo', () => {
 	});
 });
 
+/*
+-------------------------------
+Testing for adminQuizNameUpdate
+-------------------------------
+*/
+
+describe('adminQuizNameUpdate', () => {
+	describe('Error cases', () => {
+		const INF = 1000000000;
+		test('invalid userId', () => {
+			const user = adminAuthRegister('email@sample.com', 'Password@123', 'Bharat', 'Singla');
+			const quiz = adminQuizCreate(user.userId, 'Quiz', 'Test');
+			expect(adminQuizNameUpdate(INF, quiz.quizId, 'New Name')).toEqual({ error: expect.any(String) });
+		});
+
+		test('invalid quizId', () => {
+			const user = adminAuthRegister('email@sample.com', 'Password@123', 'Bharat', 'Singla');
+			const quiz = adminQuizCreate(user.userId, 'Quiz', 'Test');
+			expect(adminQuizNameUpdate(user.userId, INF, 'New Name')).toEqual({ error: expect.any(String) });
+		});
+
+		test('quiz not owned', () => {
+			const user1 = adminAuthRegister('email1@sample.com', 'Password@123', 'Bharat', 'Singla');
+			const user2 = adminAuthRegister('email2@sample.com', 'Password@123', 'Rahul', 'Gandhi');
+			const quiz = adminQuizCreate(user1.userId, 'Quiz', 'Test');
+			expect(adminQuizNameUpdate(user2.userId, quiz.quizId, 'New Name')).toEqual({ error: expect.any(String) });
+		});
+
+		test('invalid quiz name', () => {
+			const user = adminAuthRegister('email@sample.com', 'Password@123', 'Bharat', 'Singla');
+			const quiz = adminQuizCreate(user.userId, 'Quiz', 'Test');
+			expect(adminQuizNameUpdate(user.userId, quiz.quizId, 'Will-not-work!')).toEqual({ error: expect.any(String) });
+		});
+
+		test('quiz name already in use', () => {
+			const user = adminAuthRegister('email@sample.com', 'Password@123', 'Bharat', 'Singla');
+			const quiz1 = adminQuizCreate(user.userId, 'Quiz', 'Test');
+			const quiz2 = adminQuizCreate(user.userId, 'Quiz 2', '');
+			expect(adminQuizNameUpdate(user.userId, quiz2.quizId, 'Quiz')).toEqual({ error: expect.any(String) });
+		});
+	});
+
+	describe('Successful cases', () => {
+		test('updates quiz name', () => {
+			const user = adminAuthRegister('email@sample.com', 'Password@123', 'Bharti', 'Singlu');
+			const quiz = adminQuizCreate(user.userId, 'Quiz', 'Random description');
+			adminQuizNameUpdate(user.userId, quiz.quizId, 'New Name');
+			expect(adminQuizInfo(user.userId, quiz.quizId)).toEqual({
+				quizId: quiz.quizId,
+				name: 'New Name',
+				timeCreated: expect.any(Number),
+				timeLastEdited: expect.any(Number),
+				description: 'Random description',
+			});
+		});
+	});
+});
 
 /*
 ----------------------------
@@ -165,52 +221,51 @@ describe('adminQuizDescriptionUpdate', () => {
 			expect(adminQuizDescriptionUpdate(invalidId, quiz.quizId, 'New Description')).toEqual({ error: expect.any(String) });
 		});
 
-    test('invalid quizId', () => {
-      const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
-      const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
-      expect(adminQuizDescriptionUpdate(user.userId, invalidId, 'New Description')).toEqual({ error: expect.any(String) });
-    });
+		test('invalid quizId', () => {
+			const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
+			const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
+			expect(adminQuizDescriptionUpdate(user.userId, invalidId, 'New Description')).toEqual({ error: expect.any(String) });
+		});
 
 		test('quiz not owned', () => {
-      const user1 = adminAuthRegister('email1@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
-      const user2 = adminAuthRegister('email2@sample.com', 'Password@123', 'not Vidumini', 'Malalagama');
-      const quiz = adminQuizCreate(user1.userId, 'Quiz', 'Description');
-      expect(adminQuizDescriptionUpdate(user2.userId, quiz.quizId, 'New Description')).toEqual({ error: expect.any(String) });
-    });
+			const user1 = adminAuthRegister('email1@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
+			const user2 = adminAuthRegister('email2@sample.com', 'Password@123', 'not Vidumini', 'Malalagama');
+			const quiz = adminQuizCreate(user1.userId, 'Quiz', 'Description');
+			expect(adminQuizDescriptionUpdate(user2.userId, quiz.quizId, 'New Description')).toEqual({ error: expect.any(String) });
+		});
 
 		test('description length too long', () => {
-      const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
-      const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
-      expect(adminQuizDescriptionUpdate(user.userId, quiz.quizId, longDescription)).toEqual({ error: expect.any(String) });
-    });
+			const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
+			const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
+			expect(adminQuizDescriptionUpdate(user.userId, quiz.quizId, longDescription)).toEqual({ error: expect.any(String) });
+		});
 	});
 
 	describe('Successful cases', () => {
-    test('updates quiz description', () => {
-      const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
-      const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
-      adminQuizDescriptionUpdate(user.userId, quiz.quizId, 'New Description');
+		test('updates quiz description', () => {
+			const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
+			const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
+			adminQuizDescriptionUpdate(user.userId, quiz.quizId, 'New Description');
 			expect(adminQuizInfo(user.userId, quiz.quizId)).toEqual({
 				quizId: quiz.quizId,
-  			name: 'Quiz',
-  			timeCreated: expect.any(Number),
-  			timeLastEdited: expect.any(Number),
-  			description: 'New Description',
+				name: 'Quiz',
+				timeCreated: expect.any(Number),
+				timeLastEdited: expect.any(Number),
+				description: 'New Description',
 			});
-    });
+		});
 
 		test('updates quiz description with empty string', () => {
-      const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
-      const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
+			const user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
+			const quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
 			adminQuizDescriptionUpdate(user.userId, quiz.quizId, '');
 			expect(adminQuizInfo(user.userId, quiz.quizId)).toEqual({
 				quizId: quiz.quizId,
-  			name: 'Quiz',
-  			timeCreated: expect.any(Number),
-  			timeLastEdited: expect.any(Number),
-  			description: '',
+				name: 'Quiz',
+				timeCreated: expect.any(Number),
+				timeLastEdited: expect.any(Number),
+				description: '',
 			});
-    });
+		});
 	});
-
 });
