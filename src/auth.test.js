@@ -401,8 +401,10 @@ describe('adminUserPasswordUpdate', () => {
 
     //test case five: new password has been used in the past
     test('should throw error if new password has been used before', () => {
-      const updatePassword = adminUserPasswordUpdate(user.userId, 'previousPassword@123', 'previousPassword@123');
-      expect(updatePassword).toEqual({ error: expect.any(String)});
+      // Simulate that the new password has been used in the past
+      adminUserPasswordUpdate(user.userId, 'previousPassword@123', 'newPassword@123');
+      const updatePassword = adminUserPasswordUpdate(user.userId, 'newPassword@123', 'previousPassword@123');
+      expect(updatePassword).toEqual({ error: expect.any(String) });
     });
 
     //test case six: new password has too few characters
