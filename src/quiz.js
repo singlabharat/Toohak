@@ -87,8 +87,10 @@ function adminQuizNameUpdate(userId, quizId, name) {
 	const nameUsed = data.quizzes.some((quiz) => quiz.quizId !== quizId && quiz.name === name && user.ownedQuizzes.includes(quiz.quizId));
 	if (nameUsed) return { error: 'Name already used' };
 
-	const quiz = data.quizzes.find((quiz) => quiz.quizId == quizId);
-	quiz.name = name;
+	const quizIndex = data.quizzes.findIndex((quiz) => quiz.quizId === quizId);
+	const timeLastEdited = Math.floor(Date.now() / 1000);
+	data.quizzes[quizIndex].timeLastEdited = timeLastEdited;
+	data.quizzes[quizIndex].name = name;
 
 	return {};
 }
