@@ -30,7 +30,7 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
 		password: password,
 		nameFirst: nameFirst,
 		nameLast: nameLast,
-		numSuccessfulLogins: 0,
+		numSuccessfulLogins: 1,
 		numFailedPasswordsSinceLastLogin: 0,
 		ownedQuizzes: [],
 		passwordsUsed: [password]
