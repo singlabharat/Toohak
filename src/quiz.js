@@ -88,6 +88,8 @@ function adminQuizNameUpdate(userId, quizId, name) {
 	if (nameUsed) return { error: 'Name already used' };
 
 	const quiz = data.quizzes.find((quiz) => quiz.quizId == quizId);
+	const timeLastEdited = Math.floor(Date.now() / 1000);
+	quiz.timeLastEdited = timeLastEdited;
 	quiz.name = name;
 
 	return {};
@@ -126,10 +128,10 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
 	}
 
 	const timeLastEdited = Math.floor(Date.now() / 1000);
-	const quizIndex = data.quizzes.findIndex((quiz) => quiz.quizId === quizId);
+	const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
 
-	data.quizzes[quizIndex].description = description;
-	data.quizzes[quizIndex].timeLastEdited = timeLastEdited;
+	quiz.description = description;
+	quiz.timeLastEdited = timeLastEdited;
 
 	return {};
 }
