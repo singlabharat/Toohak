@@ -146,21 +146,20 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
  */
 
 function adminQuizList(userId) {
-
 	const data = getData();
-	if (!isUserIdValid(userId)) return {error : "User Id not valid!"};
+	if (!isUserIdValid(userId)) return { error: 'User Id not valid!' };
 	const user = data.users.find((user) => user.userId === userId);
 	const res = [];
 	for (const quizId of user.ownedQuizzes) {
-		const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId)
+		const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
 		res.push({
-			quizId : quizId,
-			name : quiz.name
-		})
-	};
+			quizId: quizId,
+			name: quiz.name,
+		});
+	}
 
 	return {
-		quizzes : res
+		quizzes: res,
 	};
 }
 
@@ -190,7 +189,7 @@ function adminQuizCreate(userId, name, description) {
 	}
 
 	// Iterates through user's ownedQuizzes to check if there is overlap in quiz names
-	const user = data.users.find(user => user.userId === userId);
+	const user = data.users.find((user) => user.userId === userId);
 	for (let i of user.ownedQuizzes) {
 		const quiz = data.quizzes.find((q) => q.quizId === i);
 		if (quiz.name === name) {
@@ -198,7 +197,7 @@ function adminQuizCreate(userId, name, description) {
 		}
 	}
 
-	const quizId = data.quizzes.length + 1;
+	const quizId = data.quizzes.length ? Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1 : 1;
 	const timeCreated = Math.floor(Date.now() / 1000);
 
 	const quiz = {
