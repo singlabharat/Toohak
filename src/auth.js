@@ -15,11 +15,10 @@ import { isUserIdValid, isEmailValid, isEmailExists, isAuthNameValid, isPassword
  */
 
 function adminAuthRegister(email, password, nameFirst, nameLast) {
-
-	if (!isEmailValid(email)) return {error : "Email not valid!"};
-	if (isEmailExists(email)) return {error : "Email already used by another user!"};
-	if (!isAuthNameValid(nameFirst) || !isAuthNameValid(nameLast)) return {error : "Name not valid!"};
-	if (!isPasswordValid(password)) return {error : "Password not valid!"};
+	if (!isEmailValid(email)) return { error: 'Email not valid!' };
+	if (isEmailExists(email)) return { error: 'Email already used by another user!' };
+	if (!isAuthNameValid(nameFirst) || !isAuthNameValid(nameLast)) return { error: 'Name not valid!' };
+	if (!isPasswordValid(password)) return { error: 'Password not valid!' };
 
 	const data = getData();
 	const userId = data.users.length + 1;
@@ -33,15 +32,12 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
 		numSuccessfulLogins: 1,
 		numFailedPasswordsSinceLastLogin: 0,
 		ownedQuizzes: [],
-		passwordsUsed: [password]
+		passwordsUsed: [password],
 	};
 
 	data.users.push(user);
-	return {userId : userId};
-
+	return { userId: userId };
 }
-
-
 
 /**
  * Given a registered user's email and password, return their userId value.
@@ -53,25 +49,24 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
  *
  */
 
-function adminAuthLogin (email, password) {
-  const data = getData();
-  //check if email exists
-  if (!isEmailExists(email)) {
-    return {error : 'Email address is non-existent'};
-  }
-  const user = data.users.find((user) => user.email === email);
-  //check if password correct for the email provided
-  if (!isPasswordCorrect(email, password)) {
-    user.numFailedPasswordsSinceLastLogin++;
-    return {error : 'Incorrect password entered'};
-  }
+function adminAuthLogin(email, password) {
+	const data = getData();
+	//check if email exists
+	if (!isEmailExists(email)) {
+		return { error: 'Email address is non-existent' };
+	}
+	const user = data.users.find((user) => user.email === email);
+	//check if password correct for the email provided
+	if (!isPasswordCorrect(email, password)) {
+		user.numFailedPasswordsSinceLastLogin++;
+		return { error: 'Incorrect password entered' };
+	}
 
-  //for valid entries
-  
-  user.numSuccessfulLogins++;
-  user.numFailedPasswordsSinceLastLogin = 0;
-  return { userId: user.userId};
+	//for valid entries
 
+	user.numSuccessfulLogins++;
+	user.numFailedPasswordsSinceLastLogin = 0;
+	return { userId: user.userId };
 }
 
 /**
@@ -87,20 +82,20 @@ function adminAuthLogin (email, password) {
  *   {integer} numFailedPasswordsSinceLastLogin - Number of failed passwords before successfully logging in
  */
 function adminUserDetails(userId) {
-  if (!isUserIdValid(userId)) {
-    return { error: 'User does not exist' };
-  }
-  const data = getData();
-  const user = data.users.find(user => user.userId === userId);
-  return { user: 
-    {
-      userId: userId,
-      name: `${user.nameFirst} ${user.nameLast}`,
-      email: user.email,
-      numSuccessfulLogins: user.numSuccessfulLogins,
-      numFailedPasswordsSinceLastLogin: user.numFailedPasswordsSinceLastLogin
-    } 
-  };
+	if (!isUserIdValid(userId)) {
+		return { error: 'User does not exist' };
+	}
+	const data = getData();
+	const user = data.users.find((user) => user.userId === userId);
+	return {
+		user: {
+			userId: userId,
+			name: `${user.nameFirst} ${user.nameLast}`,
+			email: user.email,
+			numSuccessfulLogins: user.numSuccessfulLogins,
+			numFailedPasswordsSinceLastLogin: user.numFailedPasswordsSinceLastLogin,
+		},
+	};
 }
 
 /**
@@ -115,28 +110,20 @@ function adminUserDetails(userId) {
  */
 
 function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
-  if (!isUserIdValid(userId)) {
-    return {error: 'User does not exist'};
-  } 
-  if (isEmailExists(email)) {
-    return {error: 'Email already in use'};
-  }
-  if (!isEmailValid(email)) {
-    return {error: 'Not an email'};
-  }
-  if(!isAuthNameValid(nameFirst)) {
-    return {error: 'Invalid first name'};
-  }
-  if(!isAuthNameValid(nameLast)) {
-    return {error: 'Invalid last name'};
-  }
-  const data = getData();
-  let i = data.users.findIndex(user => user.userId === userId);
-  data.users[i].email = email;
-  data.users[i].nameFirst = nameFirst;
-  data.users[i].nameLast = nameLast;
-  
-  return {};
+	const data = getData();
+	const user = data.users.find((user) => user.userId === userId);
+
+	if (!isUserIdValid(userId)) return { error: 'User does not exist' };
+	if (isEmailExists(email) && user.email !== email) return { error: 'Email already in use' };
+	if (!isEmailValid(email)) return { error: 'Not an email' };
+	if (!isAuthNameValid(nameFirst)) return { error: 'Invalid first name' };
+	if (!isAuthNameValid(nameLast)) return { error: 'Invalid last name' };
+
+	user.email = email;
+	user.nameFirst = nameFirst;
+	user.nameLast = nameLast;
+
+	return {};
 }
 
 /**
@@ -150,45 +137,39 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
  * @returns {Object}
  */
 function adminUserPasswordUpdate(userId, oldPassword, newPassword) {
-  const data = getData();
-  //check if userId valid 
-  if (!isUserIdValid(userId)) {
-    return {error: 'userId is not valid' };
-  }
+	const data = getData();
+	//check if userId valid
+	if (!isUserIdValid(userId)) {
+		return { error: 'userId is not valid' };
+	}
 
-  const user = data.users.find(user => user.userId === userId);
+	const user = data.users.find((user) => user.userId === userId);
 
-  //check if the old password is correct
-  if (user.password !== oldPassword) {
-    return {error: 'the old Password is not the correct old password.' };
-  }
+	//check if the old password is correct
+	if (user.password !== oldPassword) {
+		return { error: 'the old Password is not the correct old password.' };
+	}
 
-  //check if the old password and new password are the same
-  if (oldPassword === newPassword) {
-    return {error: 'the old and new passwords match!' };
-  }
+	//check if the old password and new password are the same
+	if (oldPassword === newPassword) {
+		return { error: 'the old and new passwords match!' };
+	}
 
-  //check if the new password has been used in the past
-  if (user.passwordsUsed.includes(newPassword)) {
-    return {error: 'This password has been used before!' };
-  }
+	//check if the new password has been used in the past
+	if (user.passwordsUsed.includes(newPassword)) {
+		return { error: 'This password has been used before!' };
+	}
 
-  //check if the new password is at least 8 characters, has at least one letter and number.
-  if (!isPasswordValid(newPassword)) {
-    return {error: 'This password is invalid. It must be at least 8 characters long and have at least one number and letter' };
-  }
+	//check if the new password is at least 8 characters, has at least one letter and number.
+	if (!isPasswordValid(newPassword)) {
+		return { error: 'This password is invalid. It must be at least 8 characters long and have at least one number and letter' };
+	}
 
-  //if all crteria are met, successfully update the new password
-  user.passwordsUsed.push(newPassword); 
-  user.password = newPassword; 
+	//if all crteria are met, successfully update the new password
+	user.passwordsUsed.push(newPassword);
+	user.password = newPassword;
 
-  return {}; 
+	return {};
 }
 
-export {
-  adminAuthRegister,
-  adminUserDetails,
-  adminUserDetailsUpdate,
-  adminAuthLogin,
-  adminUserPasswordUpdate
-}
+export { adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminAuthLogin, adminUserPasswordUpdate };
