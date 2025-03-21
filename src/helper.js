@@ -82,13 +82,13 @@ function isPasswordCorrect(email, password) {
 	return user.password === password;
 }
 
-/** Checks if a userId is valid.
+/** Returns user obejct that corresponds to userId, or undefined if user doesn't exist
  *
  * @param {number} userId - The user ID to validate.
- * @returns {boolean} True if the userId is valid, false otherwise.
+ * @returns {object | undefined} - user Object that holds user's information | undefined - if user does not exist
  */
-function isUserIdValid(userId) {
-	return data.users.find((user) => user.userId === userId) != undefined;
+function getUser(userId) {
+	return data.users.find((user) => user.userId === userId);
 }
 
 /** Checks if a quiz name is valid.
@@ -130,4 +130,4 @@ function isQuizIdValid(quizId) {
 	return data.quizzes.find((quiz) => quiz.quizId === quizId) != undefined;
 }
 
-export { isEmailValid, isEmailExists, isAuthNameValid, isPasswordValid, isPasswordCorrect, isUserIdValid, isQuizNameValid, isQuizIdValid };
+export { isEmailValid, isEmailExists, isAuthNameValid, isPasswordValid, isPasswordCorrect, getUser, isQuizNameValid, isQuizIdValid };

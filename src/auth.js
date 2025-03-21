@@ -1,6 +1,7 @@
+import { getUnpackedSettings } from 'http2';
 import { getData } from './dataStore.js';
 
-import { isUserIdValid, isEmailValid, isEmailExists, isAuthNameValid, isPasswordCorrect, isPasswordValid } from './helper.js';
+import { getuser, isEmailValid, isEmailExists, isAuthNameValid, isPasswordCorrect, isPasswordValid, getUser } from './helper.js';
 
 /**
  * Register a user with an email, password, and names, then return their userId value.
@@ -82,11 +83,10 @@ function adminAuthLogin(email, password) {
  *   {integer} numFailedPasswordsSinceLastLogin - Number of failed passwords before successfully logging in
  */
 function adminUserDetails(userId) {
-	if (!isUserIdValid(userId)) {
-		return { error: 'User does not exist' };
-	}
-	const data = getData();
-	const user = data.users.find((user) => user.userId === userId);
+	const user = getUser(userId)
+  if (!user) {
+    return { error: 'User does not exist' };
+  }
 	return {
 		user: {
 			userId: userId,
@@ -110,10 +110,9 @@ function adminUserDetails(userId) {
  */
 
 function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
-	const data = getData();
-	const user = data.users.find((user) => user.userId === userId);
+	const user = getUser(userId);
 
-	if (!isUserIdValid(userId)) return { error: 'User does not exist' };
+	if (!user) return { error: 'User does not exist' };
 	if (isEmailExists(email) && user.email !== email) return { error: 'Email already in use' };
 	if (!isEmailValid(email)) return { error: 'Not an email' };
 	if (!isAuthNameValid(nameFirst)) return { error: 'Invalid first name' };
@@ -137,13 +136,11 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
  * @returns {Object}
  */
 function adminUserPasswordUpdate(userId, oldPassword, newPassword) {
-	const data = getData();
+  const user = getUser(userId);
 	//check if userId valid
-	if (!isUserIdValid(userId)) {
+	if (!user) {
 		return { error: 'userId is not valid' };
 	}
-
-	const user = data.users.find((user) => user.userId === userId);
 
 	//check if the old password is correct
 	if (user.password !== oldPassword) {
