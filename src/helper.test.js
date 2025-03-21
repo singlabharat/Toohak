@@ -1,5 +1,5 @@
 import { adminAuthRegister } from './auth';
-import { isEmailValid, isEmailExists, isAuthNameValid, isPasswordValid, isPasswordCorrect, isUserIdValid, isQuizNameValid, isQuizIdValid } from './helper';
+import { isEmailValid, isEmailExists, isAuthNameValid, isPasswordValid, isPasswordCorrect, getUser, isQuizNameValid, isQuizIdValid } from './helper';
 import { clear } from './other';
 import { adminQuizCreate } from './quiz';
 
@@ -106,18 +106,28 @@ describe('Helper Functions', () => {
 		});
 	});
 
-	describe('isUserIdValid', () => {
+	describe('getUser', () => {
 		describe('Successful Cases', () => {
 			test('Returns true for a valid userId', () => {
 				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
-				expect(isUserIdValid(user.userId)).toStrictEqual(true);
+				expect(getUser(user.userId)).toStrictEqual({
+          userId: user.userId,
+          email: "maanit@gmail.com",
+          password: "Apple@123",
+          nameFirst: "Maanit",
+          nameLast: "Goyal",
+          numSuccessfulLogins: 1,
+          numFailedPasswordsSinceLastLogin: 0,
+          ownedQuizzes: [],
+          passwordsUsed: ["Apple@123"]
+        });
 			});
 		});
 
 		describe('Failure Cases', () => {
 			test('Returns false for an invalid userId', () => {
 				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
-				expect(isUserIdValid(user.userId + 1)).toStrictEqual(false);
+				expect(getUser(user.userId + 1)).toStrictEqual(undefined);
 			});
 		});
 	});
