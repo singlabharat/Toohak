@@ -90,40 +90,40 @@ describe('adminAuthLogin', () => {
 			const login = adminAuthLogin('validemail@gmail.com', 'Abc@123!');
 			expect(login).toEqual({ userId: registeredUser.userId });
 		});
-	});
+  });
 
 	describe('Failure case', () => {
-		//test case two: email doesn't exist
+		//test case three: email doesn't exist
 		test('should give error if email does not exist', () => {
 			const login = adminAuthLogin('nonexistentvalidemail@gmail.com', 'Abc@123!');
 			expect(login).toEqual({ error: expect.any(String) });
 		});
 
-		//test case three: empty email field
+		//test case four: empty email field
 		test('should throw error if nothing is entered for email', () => {
 			const login = adminAuthLogin('', 'Abc@123!');
 			expect(login).toEqual({ error: expect.any(String) });
 		});
 
-		//test case four: case-sensitive email entered
+		//test case five: case-sensitive email entered
 		test('should throw error if case-sensitive email entered', () => {
 			const login = adminAuthLogin('VALIDEMAIL@gmail.com', 'Abc@123!');
 			expect(login).toEqual({ error: expect.any(String) });
 		});
 
-		//test case five: incorrect password
+		//test case six: incorrect password
 		test('should throw error if incorrect password entered', () => {
 			const login = adminAuthLogin('validemail@gmail.com', 'incorrectPassword');
 			expect(login).toEqual({ error: expect.any(String) });
 		});
 
-		//test case six: case-sensitive password entered
+		//test case seven: case-sensitive password entered
 		test('should throw error if case-sensitive password entered', () => {
 			const login = adminAuthLogin('validemail@gmail.com', 'ABC@123!');
 			expect(login).toEqual({ error: expect.any(String) });
 		});
 
-		//test case seven: empty password entered
+		//test case eight: empty password entered
 		test('should throw error if nothing entered for password', () => {
 			const login = adminAuthLogin('validemail@gmail.com', '');
 			expect(login).toEqual({ error: expect.any(String) });
@@ -291,52 +291,66 @@ describe('adminUserPasswordUpdate', () => {
 	});
 
 	describe('Successful case', () => {
+		// test case one: sucessful password update
 		test('should be able to successfully change password', () => {
 			const updatePassword = adminUserPasswordUpdate(user.userId, 'previousPassword@123', 'newPassword@123');
 			//if it's successful, it will return {}
 			expect(updatePassword).toEqual({});
 		});
+
+		// test case two: should be able to log in with new password only
+		test('should be able to log in with new password only', () => {
+			adminUserPasswordUpdate(user.userId, 'previousPassword@123', 'newPassword@123');
+			const login = adminAuthLogin('valid@gmail.com', 'newPassword@123');
+			expect(login).toEqual({ userId: user.userId });
+		});
+
+		// test case three: cant log in with old password
+		test('should not be able to log in with the old password after changing it', () => {
+			adminUserPasswordUpdate(user.userId, 'previousPassword@123', 'newPassword@123');
+			const login = adminAuthLogin('valid@gmail.com', 'previousPassword@123');
+			expect(login).toEqual({ error: expect.any(String) });
+		});
 	});
 
 	describe('Failure cases', () => {
-		//test case two: invalid userId entered
+		//test case four: invalid userId entered
 		test('should throw error if invalid userId entered', () => {
 			const updatePassword = adminUserPasswordUpdate(1000000000, 'previousPassword@123', 'newPassword@123');
 			expect(updatePassword).toEqual({ error: expect.any(String) });
 		});
-		//test case three: incorrect previous password entered
+		// test case five: incorrect previous password entered
 		test('should throw error for incorrect old password entered', () => {
 			const updatePassword = adminUserPasswordUpdate(user.userId, 'incorrectPassword', 'newPassword@123');
 			expect(updatePassword).toEqual({ error: expect.any(String) });
 		});
 
-		//test case four: the new password is the same as the current password
+		// test case six: the new password is the same as the current password
 		test('should throw error if the new password is the same as the current password', () => {
 			const updatePassword = adminUserPasswordUpdate(user.userId, 'previousPassword@123', 'previousPassword@123');
 			expect(updatePassword).toEqual({ error: expect.any(String) });
 		});
 
-		//test case five: new password has been used in the past
+		// test case seven: new password has been used in the past
 		test('should throw error if new password has been used before', () => {
-			// Simulate that the new password has been used in the past
 			adminUserPasswordUpdate(user.userId, 'previousPassword@123', 'newPassword@123');
 			const updatePassword = adminUserPasswordUpdate(user.userId, 'newPassword@123', 'previousPassword@123');
 			expect(updatePassword).toEqual({ error: expect.any(String) });
 		});
 
-		//test case six: new password has too few characters
+		// test case eight: new password has too few characters
 		test('should throw error if new password is less than 8 characters', () => {
 			const updatePassword = adminUserPasswordUpdate(user.userId, 'previousPassword@123', 'shortP');
 			expect(updatePassword).toEqual({ error: expect.any(String) });
 		});
 
-		//test case seven: new password doesn't have at least one number
+		// test case nine: new password doesn't have at least one number
 		test('should throw error if new password does not contain at least one number', () => {
 			const updatePassword = adminUserPasswordUpdate(user.userId, 'previousPassword@123', 'password');
 			expect(updatePassword).toEqual({ error: expect.any(String) });
 		});
 
-		//test case eight: new password doesn't have at least one letter
+		// test case ten: new password doesn't have at least one letter
 		test('should throw error if new password does not contain at least one letter', () => {
 			const updatePassword = adminUserPasswordUpdate(user.userId, 'previousPassword@123', '12345678');
 			expect(updatePassword).toEqual({ error: expect.any(String) });
