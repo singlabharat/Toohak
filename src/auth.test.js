@@ -137,12 +137,12 @@ Testing for adminUserDetails
 ----------------------------
 **/
 describe('Testing adminUserDetails', () => {
-	describe('Successful Cases', () => {
-    let sampleUser;
-    beforeEach(() => {
-      sampleUser = adminAuthRegister('email@sample.com', 'samplePassword123', 'Franz', 'Goseco');
-    })
+  let sampleUser;
+  beforeEach(() => {
+    sampleUser = adminAuthRegister('email@sample.com', 'samplePassword123', 'Franz', 'Goseco');
+  })
 
+	describe('Successful Cases', () => {
 		test('adminUserDetails: successful returning of user information', () => {
 			expect(adminUserDetails(sampleUser.userId)).toStrictEqual({
 				user: {
@@ -156,7 +156,7 @@ describe('Testing adminUserDetails', () => {
 		});
 
 		test('adminUserDetails: successful returning of information of multiple users', () => {
-			let sampleUser2 = adminAuthRegister('email2@sample.com', 'samplePassword2', 'Ronald', 'McDonald');
+			const sampleUser2 = adminAuthRegister('email2@sample.com', 'samplePassword2', 'Ronald', 'McDonald');
 			expect(adminUserDetails(sampleUser.userId)).toStrictEqual({
 				user: {
 					userId: sampleUser.userId,
@@ -180,7 +180,6 @@ describe('Testing adminUserDetails', () => {
 
 	describe('Failure Cases', () => {
 		test('adminUserDetails: return error message for invalid userId', () => {
-			let sampleUser = adminAuthRegister('email@sample.com', 'samplePassword123', 'Franz', 'Goseco');
 			expect(adminUserDetails(sampleUser.userId + 1)).toStrictEqual({ error: expect.any(String) });
 		});
 	});
@@ -192,12 +191,12 @@ Testing for adminUserDetailsUpdate
 ----------------------------------
 **/
 describe('Testing adminUserDetailsUpdate', () => {
-	describe('Successful Cases', () => {
-    let sampleUser;
-    beforeEach(() => {
-      sampleUser = adminAuthRegister('email@sample.com', 'samplePassword123', 'Franz', 'Goseco');
-    })
+  let sampleUser;
+  beforeEach(() => {
+    sampleUser = adminAuthRegister('email@sample.com', 'samplePassword123', 'Franz', 'Goseco');
+  })
 
+	describe('Successful Cases', () => {
 		test('adminUserDetailsUpdate: successful update of user information', () => {
 			adminUserDetailsUpdate(sampleUser.userId, 'newmail@gmail.com', 'Archduke', 'Franz');
 			expect(adminUserDetails(sampleUser.userId)).toStrictEqual({
@@ -225,18 +224,12 @@ describe('Testing adminUserDetailsUpdate', () => {
 	});
 
 	describe('Failure Cases', () => {
-    let sampleUser;
-    beforeEach(() => {
-      sampleUser = adminAuthRegister('email@sample.com', 'samplePassword1', 'Franz', 'Goseco');
-    })
-
 		test('adminUserDetailsUpdate: invalid userId error message', () => {
 			expect(adminUserDetailsUpdate(sampleUser.userId + 1, 'newmail@gmail.com', 'Archduke', 'Franz')).toStrictEqual({ error: expect.any(String) });
 		});
 
 		test('adminUserDetailsUpdate: invalid email - email already is use error message', () => {
-			let sampleUser2 = {};
-			sampleUser2 = adminAuthRegister('email2@sample.com', 'samplePassword2', 'Ronald', 'McDonald');
+			const sampleUser2 = adminAuthRegister('email2@sample.com', 'samplePassword2', 'Ronald', 'McDonald');
 			expect(adminUserDetailsUpdate(sampleUser.userId, 'email2@sample.com', 'Archduke', 'Franz')).toStrictEqual({ error: expect.any(String) });
 		});
 
