@@ -89,7 +89,21 @@ describe('adminAuthLogin', () => {
 		test('should login in if given valid email and password', () => {
 			const login = adminAuthLogin('validemail@gmail.com', 'Abc@123!');
 			expect(login).toEqual({ userId: registeredUser.userId });
+
+
+			//checking whether numSuccessfulLogins has been updated for first successful log in after registration
+			const userDetails = adminUserDetails(registeredUser.userId);
+      expect(userDetails.user.numSuccessfulLogins).toStrictEqual(2);
 		});
+
+    //test case two: numSuccessfulLogins should be updated after second successful log in
+    test('should update numSuccessfulLogins after logging in successfully for the second time', () => {
+			adminAuthLogin('validemail@gmail.com', 'Abc@123!');
+			adminAuthLogin('validemail@gmail.com', 'Abc@123!'); 		
+			const userDetails = adminUserDetails(registeredUser.userId);
+			expect(userDetails.user.numSuccessfulLogins).toStrictEqual(3);
+    });
+
   });
 
 	describe('Failure case', () => {
