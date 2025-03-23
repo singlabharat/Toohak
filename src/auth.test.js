@@ -304,17 +304,18 @@ describe('adminUserPasswordUpdate', () => {
 			const login = adminAuthLogin('valid@gmail.com', 'newPassword@123');
 			expect(login).toEqual({ userId: user.userId });
 		});
+	});
 
-		// test case three: cant log in with old password
+	describe('Failure cases', () => {
+
+		// test case three: after successfully logging in, cant log in with old password
 		test('should not be able to log in with the old password after changing it', () => {
 			adminUserPasswordUpdate(user.userId, 'previousPassword@123', 'newPassword@123');
 			const login = adminAuthLogin('valid@gmail.com', 'previousPassword@123');
 			expect(login).toEqual({ error: expect.any(String) });
 		});
-	});
 
-	describe('Failure cases', () => {
-		//test case four: invalid userId entered
+		// test case four: invalid userId entered
 		test('should throw error if invalid userId entered', () => {
 			const updatePassword = adminUserPasswordUpdate(1000000000, 'previousPassword@123', 'newPassword@123');
 			expect(updatePassword).toEqual({ error: expect.any(String) });
