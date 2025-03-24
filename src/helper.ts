@@ -19,13 +19,6 @@ interface user {
   passwordsUsed: string[];
 }
 
-interface quiz {
-  name: string;
-  quizId: number;
-  description: string;
-  timeCreated: number;
-  timeLastEdited: number;
-}
 /** Checks if an email address is valid.
  *
  * @param {string} email - The email to check.
@@ -41,7 +34,7 @@ function isEmailValid(email: string): boolean {
  * @returns {boolean} True if email exists, false otherwise.
  */
 function isEmailExists(email: string): boolean {
-	return data.users.find((user) => user.email === email) != undefined;
+	return data.users.find((user) => user.email === email) !== undefined;
 }
 
 /** Checks if a name is valid.
@@ -104,7 +97,8 @@ function isPasswordCorrect(email: string, password: string): boolean {
 /** Returns user obejct that corresponds to userId, or undefined if user doesn't exist
  *
  * @param {number} userId - The user ID to validate.
- * @returns {object | undefined} - user Object that holds user's information | undefined - if user does not exist
+ * @returns {object | undefined} - user Object that holds user's information 
+ * | undefined - if user does not exist
  */
 function getUser(userId: number): user | undefined {
 	return data.users.find((user) => user.userId === userId);
@@ -146,7 +140,8 @@ function isQuizNameValid(quizName: string): boolean {
  * @returns {boolean} True if the quiz ID is valid, false otherwise.
  */
 function isQuizIdValid(quizId: number): boolean {
-	return data.quizzes.find((quiz) => quiz.quizId === quizId) != undefined;
+	return data.quizzes.find((quiz) => quiz.quizId === quizId) !== undefined;
 }
 
-export { isEmailValid, isEmailExists, isAuthNameValid, isPasswordValid, isPasswordCorrect, getUser, isQuizNameValid, isQuizIdValid };
+export { isEmailValid, isEmailExists, isAuthNameValid, isPasswordValid, 
+isPasswordCorrect, getUser, isQuizNameValid, isQuizIdValid };

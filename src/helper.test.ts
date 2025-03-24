@@ -35,14 +35,14 @@ describe('Helper Functions', () => {
 	describe('isEmailExists', () => {
 		describe('Successful Cases', () => {
 			test('Returns true for an existing email', () => {
-				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
 				expect(isEmailExists("maanit@gmail.com")).toStrictEqual(true);
 			})
 		});
 
 		describe('Failure Cases', () => {
 			test('Returns false for a non-existing email', () => {
-				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
 				expect(isEmailExists("maanit2@gmail.com")).toStrictEqual(false);
 			});
 		});
@@ -103,14 +103,14 @@ describe('Helper Functions', () => {
 	describe('isPasswordCorrect', () => {
 		describe('Successful Cases', () => {
 			test('Returns true for a correct password-email combination', () => {
-				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
 				expect(isPasswordCorrect("maanit@gmail.com", "Apple@123")).toStrictEqual(true);
 			});
 		});
 
 		describe('Failure Cases', () => {
 			test('Returns false for an incorrect password', () => {
-				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
 				expect(isPasswordCorrect("maanit@gmail.com", "Apple@1234")).toStrictEqual(false);
 			});
 		});
