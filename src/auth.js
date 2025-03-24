@@ -1,7 +1,7 @@
 import { getUnpackedSettings } from 'http2';
 import { getData } from './dataStore.js';
 
-import { isEmailValid, isEmailExists, isAuthNameValid, isPasswordCorrect, isPasswordValid, getUser } from './helper.js';
+import { isEmailValid, isEmailExists, isAuthNameValid, isPasswordCorrect, isPasswordValid, getUser } from './helper.ts';
 
 /**
  * Register a user with an email, password, and names, then return their userId value.
