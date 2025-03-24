@@ -1,7 +1,5 @@
 import { adminAuthRegister } from './auth';
 import { 
-  user,
-  quiz,
   isEmailValid, 
   isEmailExists, 
   isAuthNameValid, 
@@ -13,13 +11,6 @@ import {
 import { clear } from './other';
 import { adminQuizCreate } from './quiz';
 
-interface userResult {
-  userId: number
-}
-
-interface quizResult {
-  quizId: number;
-}
 
 beforeEach(() => {
 	clear();
@@ -126,26 +117,16 @@ describe('Helper Functions', () => {
 	});
 
 	describe('getUser', () => {
-    let newUser: user = {
-      userId: 1,
-      email: "maanit@gmail.com",
-      password: "Apple@123",
-      nameFirst: "Maanit",
-      nameLast: "Goyal",
-      numSuccessfulLogins: 1,
-      numFailedPasswordsSinceLastLogin: 0,
-      ownedQuizzes: [] as number[],
-      passwordsUsed: ["Apple@123"]
-    }
-
-    beforeEach( () => {
-      adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+    let result: {userId: number};
+    beforeEach( () => { 
+      result = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal") as {userId: number};
+      console.log(result.userId);
     })
 
 		describe('Successful Cases', () => {
 			test('Returns true for a valid userId', () => {
-				expect(getUser(newUser.userId)).toStrictEqual({
-          userId: newUser.userId,
+				expect(getUser(result.userId)).toStrictEqual({
+          userId: result.userId,
           email: "maanit@gmail.com",
           password: "Apple@123",
           nameFirst: "Maanit",
@@ -160,7 +141,7 @@ describe('Helper Functions', () => {
 
 		describe('Failure Cases', () => {
 			test('Returns false for an invalid userId', () => {
-				expect(getUser(newUser.userId + 1)).toStrictEqual(undefined);
+				expect(getUser(result.userId + 1)).toStrictEqual(undefined);
 			});
 		});
 	});
@@ -192,42 +173,22 @@ describe('Helper Functions', () => {
 	});
 
 	describe('isQuizIdValid', () => {
-    let newUser: user = {
-      userId: 1,
-      email: "maanit@gmail.com",
-      password: "Apple@123",
-      nameFirst: "Maanit",
-      nameLast: "Goyal",
-      numSuccessfulLogins: 1,
-      numFailedPasswordsSinceLastLogin: 0,
-      ownedQuizzes: [] as number[],
-      passwordsUsed: ["Apple@123"]
-    }
-    let newQuiz: quiz;
-    beforeEach(() => {
-      adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
-      adminQuizCreate(newUser.userId, "quiz1", "quiz1");
-      newQuiz = {
-        name: "quiz1",
-        quizId: 1,
-        description: "quiz1",
-        timeCreated: 1,
-        timeLastEdited: 1,
-      }
+    let userResult: {userId: number};
+    let quizResult: {quizId: number};
+    beforeEach( () => { 
+      userResult = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal") as {userId: number};
+      quizResult = adminQuizCreate(userResult.userId, "quiz1", "quiz1") as {quizId: number};
     })
+
 		describe('Successful Cases', () => {
 			test('Returns true for a valid quiz ID', () => {
-				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
-				const quiz1 = adminQuizCreate(newUser.userId, "quiz1", "quiz1");
-				expect(isQuizIdValid(newQuiz.quizId)).toStrictEqual(true)
+				expect(isQuizIdValid(quizResult.quizId)).toStrictEqual(true)
 			});
 		});
 
 		describe('Failure Cases', () => {
 			test('Returns false for an invalid quiz ID', () => {
-				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
-				const quiz1 = adminQuizCreate(newUser.userId, "quiz1", "quiz1");
-				expect(isQuizIdValid(newQuiz.quizId + 1)).toStrictEqual(false)
+				expect(isQuizIdValid(quizResult.quizId + 1)).toStrictEqual(false)
 			});
 		});
 	});
