@@ -1,7 +1,7 @@
-import { adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizInfo, adminQuizNameUpdate, adminQuizDescriptionUpdate } from './quiz.js';
+import { adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizInfo, adminQuizNameUpdate, adminQuizDescriptionUpdate } from '../quiz.js';
 
-import { clear } from './other.js';
-import { adminAuthRegister } from './auth.js';
+import { clear } from '../other.js';
+import { adminAuthRegister } from '../auth.js';
 
 
 beforeEach(() => {
