@@ -1,21 +1,11 @@
 import { adminAuthRegister } from './auth';
-import { 
-  isEmailValid, 
-  isEmailExists, 
-  isAuthNameValid, 
-  isPasswordValid, 
-  isPasswordCorrect, 
-  getUser, 
-  isQuizNameValid, 
-  isQuizIdValid } from './helper';
+import { isEmailValid, isEmailExists, isAuthNameValid, isPasswordValid, isPasswordCorrect, getUser, isQuizNameValid, isQuizIdValid } from './helper';
 import { clear } from './other';
 import { adminQuizCreate } from './quiz';
-
 
 beforeEach(() => {
 	clear();
 });
-
 describe('Helper Functions', () => {
 
 	describe('isEmailValid', () => {
@@ -35,14 +25,14 @@ describe('Helper Functions', () => {
 	describe('isEmailExists', () => {
 		describe('Successful Cases', () => {
 			test('Returns true for an existing email', () => {
-				adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
 				expect(isEmailExists("maanit@gmail.com")).toStrictEqual(true);
 			})
 		});
 
 		describe('Failure Cases', () => {
 			test('Returns false for a non-existing email', () => {
-				adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
 				expect(isEmailExists("maanit2@gmail.com")).toStrictEqual(false);
 			});
 		});
@@ -103,30 +93,25 @@ describe('Helper Functions', () => {
 	describe('isPasswordCorrect', () => {
 		describe('Successful Cases', () => {
 			test('Returns true for a correct password-email combination', () => {
-				adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
 				expect(isPasswordCorrect("maanit@gmail.com", "Apple@123")).toStrictEqual(true);
 			});
 		});
 
 		describe('Failure Cases', () => {
 			test('Returns false for an incorrect password', () => {
-				adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
 				expect(isPasswordCorrect("maanit@gmail.com", "Apple@1234")).toStrictEqual(false);
 			});
 		});
 	});
 
 	describe('getUser', () => {
-    let result: {userId: number};
-    beforeEach( () => { 
-      result = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal") as {userId: number};
-      console.log(result.userId);
-    })
-
 		describe('Successful Cases', () => {
 			test('Returns true for a valid userId', () => {
-				expect(getUser(result.userId)).toStrictEqual({
-          userId: result.userId,
+				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				expect(getUser(user.userId)).toStrictEqual({
+          userId: user.userId,
           email: "maanit@gmail.com",
           password: "Apple@123",
           nameFirst: "Maanit",
@@ -141,7 +126,8 @@ describe('Helper Functions', () => {
 
 		describe('Failure Cases', () => {
 			test('Returns false for an invalid userId', () => {
-				expect(getUser(result.userId + 1)).toStrictEqual(undefined);
+				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				expect(getUser(user.userId + 1)).toStrictEqual(undefined);
 			});
 		});
 	});
@@ -173,23 +159,21 @@ describe('Helper Functions', () => {
 	});
 
 	describe('isQuizIdValid', () => {
-    let userResult: {userId: number};
-    let quizResult: {quizId: number};
-    beforeEach( () => { 
-      userResult = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal") as {userId: number};
-      quizResult = adminQuizCreate(userResult.userId, "quiz1", "quiz1") as {quizId: number};
-    })
-
 		describe('Successful Cases', () => {
 			test('Returns true for a valid quiz ID', () => {
-				expect(isQuizIdValid(quizResult.quizId)).toStrictEqual(true)
+				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				const quiz1 = adminQuizCreate(user.userId, "quiz1", "quiz1");
+				expect(isQuizIdValid(quiz1.quizId)).toStrictEqual(true)
 			});
 		});
 
 		describe('Failure Cases', () => {
 			test('Returns false for an invalid quiz ID', () => {
-				expect(isQuizIdValid(quizResult.quizId + 1)).toStrictEqual(false)
+				const user = adminAuthRegister("maanit@gmail.com", "Apple@123", "Maanit", "Goyal");
+				const quiz1 = adminQuizCreate(user.userId, "quiz1", "quiz1");
+				expect(isQuizIdValid(quiz1.quizId + 1)).toStrictEqual(false)
 			});
 		});
 	});
 });
+
