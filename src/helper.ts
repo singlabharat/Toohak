@@ -7,7 +7,7 @@ import { getData } from './dataStore';
 import validator from 'validator';
 const data = getData();
 
-export interface user {
+interface user {
   userId: number;
   email: string;
   password: string;
@@ -19,7 +19,7 @@ export interface user {
   passwordsUsed: string[];
 }
 
-export interface quiz {
+interface quiz {
   name: string;
   quizId: number;
   description: string;
