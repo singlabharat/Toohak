@@ -4,7 +4,7 @@
  */
 
 import { getData } from "./dataStore";
-import { user } from "./helper.interface";
+import { user } from "./interface";
 import validator from "validator";
 const data = getData();
 
