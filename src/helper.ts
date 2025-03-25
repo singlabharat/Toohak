@@ -3,9 +3,9 @@
  * Importing isEmail function from validator package (npm).
  */
 
-import { getData } from "./dataStore";
-import { user } from "./interface";
-import validator from "validator";
+import { getData } from './dataStore';
+import { user } from './interface';
+import validator from 'validator';
 const data = getData();
 
 /** Checks if an email address is valid.
@@ -37,7 +37,7 @@ function isAuthNameValid(name: string): boolean {
   }
 
   for (const char of name.toLowerCase()) {
-    if (char >= "a" && char <= "z") {
+    if (char >= 'a' && char <= 'z') {
       continue;
     } else if (" '-".includes(char)) {
       continue;
@@ -62,9 +62,9 @@ function isPasswordValid(password: string): boolean {
   let hasLetter = false;
 
   for (const char of password.toLowerCase()) {
-    if (char >= "a" && char <= "z") {
+    if (char >= 'a' && char <= 'z') {
       hasLetter = true;
-    } else if (char >= "0" && char <= "9") {
+    } else if (char >= '0' && char <= '9') {
       hasNumber = true;
     }
   }
@@ -110,11 +110,11 @@ function isQuizNameValid(quizName: string): boolean {
   }
 
   for (const char of quizName.toLowerCase()) {
-    if (char >= "a" && char <= "z") {
+    if (char >= 'a' && char <= 'z') {
       continue;
-    } else if (char === " ") {
+    } else if (char === ' ') {
       continue;
-    } else if (char >= "0" && char <= "9") {
+    } else if (char >= '0' && char <= '9') {
       continue;
     } else {
       return false;
