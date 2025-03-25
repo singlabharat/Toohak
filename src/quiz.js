@@ -186,7 +186,7 @@ function adminQuizCreate(userId, name, description) {
 	}
 
 	// Iterates through user's ownedQuizzes to check if there is overlap in quiz names
-	for (let i of user.ownedQuizzes) {
+	for (const i of user.ownedQuizzes) {
 		const quiz = data.quizzes.find((q) => q.quizId === i);
 		if (quiz.name === name) {
 			return { error: 'Quiz name already exists' };
