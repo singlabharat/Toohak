@@ -6,11 +6,7 @@ import {
   adminUserPasswordUpdate,
 } from '../auth';
 
-<<<<<<< HEAD
-import { clear } from '../other.ts';
-=======
 import { clear } from '../other';
->>>>>>> e6eca51738937121454e78e4caa8a1eeb4cdbbd9
 
 /*
 ----------------------------

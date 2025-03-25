@@ -7,13 +7,8 @@ import {
   adminQuizDescriptionUpdate,
 } from '../quiz';
 
-<<<<<<< HEAD
-import { clear } from '../other.ts';
-import { adminAuthRegister } from '../auth.js';
-=======
 import { clear } from '../other';
 import { adminAuthRegister } from '../auth';
->>>>>>> e6eca51738937121454e78e4caa8a1eeb4cdbbd9
 
 beforeEach(() => {
   clear();
