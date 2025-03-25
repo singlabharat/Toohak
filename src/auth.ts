@@ -1,7 +1,7 @@
 import { getUnpackedSettings } from 'http2';
 
 import { EmptyObj, ErrorObj, UserObj, UserIdObj, UserDetailsObj } from './interface';
-import { getData } from './dataStore.js';
+import { getData } from './dataStore';
 
 import {
   isEmailValid,
@@ -10,7 +10,7 @@ import {
   isPasswordCorrect,
   isPasswordValid,
   getUser,
-} from './helper.js';
+} from './helper';
 /**
  * Register a user with an email, password, and names, then return their userId value.
  *
