@@ -14,23 +14,23 @@ import { getUser, isQuizNameValid, isQuizIdValid } from './helper.ts';
  */
 
 function adminQuizRemove(userId, quizId) {
-	const data = getData();
+  const data = getData();
   const user = getUser(userId);
-	if (!user) return { error: 'User does not exist' };
+  if (!user) return { error: 'User does not exist' };
 
-	if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
+  if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
 
-	const index = user.ownedQuizzes.indexOf(quizId);
+  const index = user.ownedQuizzes.indexOf(quizId);
 
-	if (index === -1) return { error: 'Quiz not owned' };
+  if (index === -1) return { error: 'Quiz not owned' };
 
-	// Remove from user's owned quizzes
-	user.ownedQuizzes.splice(index, 1);
+  // Remove from user's owned quizzes
+  user.ownedQuizzes.splice(index, 1);
 
-	// Remove from list of quizzes
-	data.quizzes = data.quizzes.filter((quiz) => quiz.quizId !== quizId);
+  // Remove from list of quizzes
+  data.quizzes = data.quizzes.filter((quiz) => quiz.quizId !== quizId);
 
-	return {};
+  return {};
 }
 
 /**
@@ -47,15 +47,15 @@ function adminQuizRemove(userId, quizId) {
  *   {string} description - Description of quiz
  */
 function adminQuizInfo(userId, quizId) {
-	const data = getData();
+  const data = getData();
   const user = getUser(userId);
-	if (!user) return { error: 'User does not exist' };
-	if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
+  if (!user) return { error: 'User does not exist' };
+  if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
 
-	// Checks if user doesn't own this quiz
-	if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
+  // Checks if user doesn't own this quiz
+  if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
 
-	return data.quizzes.find((quiz) => quiz.quizId === quizId);
+  return data.quizzes.find((quiz) => quiz.quizId === quizId);
 }
 
 /**
@@ -66,29 +66,33 @@ function adminQuizInfo(userId, quizId) {
  * @param {string} name - New name for quiz
  *
  * @returns {object}
- *   {string} error - If userId/quizId/name is invalid or quiz is not owned by user or name is already used
+ *   {string} error - If userId/quizId/name is invalid or quiz is not owned by user
+ *    or name is already used
  * @returns {object} - empty object otherwise
  */
 function adminQuizNameUpdate(userId, quizId, name) {
-	const data = getData();
+  const data = getData();
   const user = getUser(userId);
-	if (!user) return { error: 'User does not exist' };
-	if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
-	if (!isQuizNameValid(name)) return { error: 'Quiz name is not valid' };
+  if (!user) return { error: 'User does not exist' };
+  if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
+  if (!isQuizNameValid(name)) return { error: 'Quiz name is not valid' };
 
-	// Checks if user doesn't own this quiz
-	if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
+  // Checks if user doesn't own this quiz
+  if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
 
-	// checks for quiz name already being used by this user for another quiz
-	const nameUsed = data.quizzes.some((quiz) => quiz.quizId !== quizId && quiz.name === name && user.ownedQuizzes.includes(quiz.quizId));
-	if (nameUsed) return { error: 'Name already used' };
+  // checks for quiz name already being used by this user for another quiz
+  const nameUsed = data.quizzes.some(
+    (quiz) =>
+      quiz.quizId !== quizId && quiz.name === name && user.ownedQuizzes.includes(quiz.quizId)
+  );
+  if (nameUsed) return { error: 'Name already used' };
 
-	const quiz = data.quizzes.find((quiz) => quiz.quizId == quizId);
-	const timeLastEdited = Math.floor(Date.now() / 1000);
-	quiz.timeLastEdited = timeLastEdited;
-	quiz.name = name;
+  const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
+  const timeLastEdited = Math.floor(Date.now() / 1000);
+  quiz.timeLastEdited = timeLastEdited;
+  quiz.name = name;
 
-	return {};
+  return {};
 }
 
 /**
@@ -102,33 +106,33 @@ function adminQuizNameUpdate(userId, quizId, name) {
  */
 
 function adminQuizDescriptionUpdate(userId, quizId, description) {
-	const data = getData();
+  const data = getData();
   const user = getUser(userId);
-	if (!user) {
-		return { error: 'User does not exist' };
-	}
+  if (!user) {
+    return { error: 'User does not exist' };
+  }
 
-	if (!isQuizIdValid(quizId)) {
-		return { error: 'Quiz does not exist' };
-	}
+  if (!isQuizIdValid(quizId)) {
+    return { error: 'Quiz does not exist' };
+  }
 
-	const index = user.ownedQuizzes.indexOf(quizId);
+  const index = user.ownedQuizzes.indexOf(quizId);
 
-	if (index === -1) {
-		return { error: 'Quiz not owned' };
-	}
+  if (index === -1) {
+    return { error: 'Quiz not owned' };
+  }
 
-	if (description.length > 100) {
-		return { error: 'Description too long' };
-	}
+  if (description.length > 100) {
+    return { error: 'Description too long' };
+  }
 
-	const timeLastEdited = Math.floor(Date.now() / 1000);
-	const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
+  const timeLastEdited = Math.floor(Date.now() / 1000);
+  const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
 
-	quiz.description = description;
-	quiz.timeLastEdited = timeLastEdited;
+  quiz.description = description;
+  quiz.timeLastEdited = timeLastEdited;
 
-	return {};
+  return {};
 }
 
 /** Provide a list of all quizzes that are owned by the currently logged in user.
@@ -143,21 +147,21 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
  */
 
 function adminQuizList(userId) {
-	const data = getData();
+  const data = getData();
   const user = getUser(userId);
-	if (!user) return { error: 'User Id not valid!' };
-	const res = [];
-	for (const quizId of user.ownedQuizzes) {
-		const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
-		res.push({
-			quizId: quizId,
-			name: quiz.name,
-		});
-	}
+  if (!user) return { error: 'User Id not valid!' };
+  const res = [];
+  for (const quizId of user.ownedQuizzes) {
+    const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
+    res.push({
+      quizId: quizId,
+      name: quiz.name,
+    });
+  }
 
-	return {
-		quizzes: res,
-	};
+  return {
+    quizzes: res,
+  };
 }
 
 /** Given basic details about a new quiz, create one for the logged in user.
@@ -172,44 +176,51 @@ function adminQuizList(userId) {
  */
 
 function adminQuizCreate(userId, name, description) {
-	const data = getData();
+  const data = getData();
   const user = getUser(userId);
-	if (!user) {
-		return { error: 'User does not exist' };
-	}
-	if (!isQuizNameValid(name)) {
-		return { error: 'Quiz name is not valid' };
-	}
+  if (!user) {
+    return { error: 'User does not exist' };
+  }
+  if (!isQuizNameValid(name)) {
+    return { error: 'Quiz name is not valid' };
+  }
 
-	if (description.length > 100) {
-		return { error: 'Description too long' };
-	}
+  if (description.length > 100) {
+    return { error: 'Description too long' };
+  }
 
-	// Iterates through user's ownedQuizzes to check if there is overlap in quiz names
-	for (const i of user.ownedQuizzes) {
-		const quiz = data.quizzes.find((q) => q.quizId === i);
-		if (quiz.name === name) {
-			return { error: 'Quiz name already exists' };
-		}
-	}
+  // Iterates through user's ownedQuizzes to check if there is overlap in quiz names
+  for (const i of user.ownedQuizzes) {
+    const quiz = data.quizzes.find((q) => q.quizId === i);
+    if (quiz.name === name) {
+      return { error: 'Quiz name already exists' };
+    }
+  }
 
-	const quizId = data.quizzes.length ? Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1 : 1;
-	const timeCreated = Math.floor(Date.now() / 1000);
+  const quizId = data.quizzes.length ? Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1 : 1;
+  const timeCreated = Math.floor(Date.now() / 1000);
 
-	const quiz = {
-		name: name,
-		quizId: quizId,
-		description: description,
-		timeCreated: timeCreated,
-		timeLastEdited: timeCreated,
-	};
-	// Pushes quizId to user's ownedQuizzes array
-	user.ownedQuizzes.push(quizId);
+  const quiz = {
+    name: name,
+    quizId: quizId,
+    description: description,
+    timeCreated: timeCreated,
+    timeLastEdited: timeCreated,
+  };
+  // Pushes quizId to user's ownedQuizzes array
+  user.ownedQuizzes.push(quizId);
 
-	// Pushes quiz to quizzes array
-	data.quizzes.push(quiz);
+  // Pushes quiz to quizzes array
+  data.quizzes.push(quiz);
 
-	return { quizId: quizId };
+  return { quizId: quizId };
 }
 
-export { adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizInfo, adminQuizNameUpdate, adminQuizDescriptionUpdate };
+export {
+  adminQuizCreate,
+  adminQuizRemove,
+  adminQuizList,
+  adminQuizInfo,
+  adminQuizNameUpdate,
+  adminQuizDescriptionUpdate,
+};
