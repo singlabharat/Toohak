@@ -19,15 +19,15 @@ describe('clear', () => {
   });
 
   test('After clearing, new users and quizzes can be created', () => {
-    const id1 = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
-    const id2 = adminAuthRegister('maanit2@gmail.com', 'Applee@1231100', 'Maruthi', 'Goyal');
+    adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+    adminAuthRegister('maanit2@gmail.com', 'Applee@1231100', 'Maruthi', 'Goyal');
 
     clear();
 
-    const id3 = adminAuthRegister('newuser@gmail.com', 'NewPass@123', 'Muthal', 'Goyal');
-    const quiz = adminQuizCreate(id3.userId, 'new quiz', 'testing quiz creation');
+    const user3 = adminAuthRegister('newuser@gmail.com', 'NewPass@123', 'Muthal', 'Goyal');
+    const quiz = adminQuizCreate(user3.userId, 'new quiz', 'testing quiz creation');
 
-    const quizzes = adminQuizList(id3.userId);
+    const quizzes = adminQuizList(user3.userId);
 
     expect(quizzes).toStrictEqual({
       quizzes: [{ quizId: quiz.quizId, name: 'new quiz' }],
@@ -37,8 +37,8 @@ describe('clear', () => {
   test('After clearing, fetching quiz list should return empty for any user', () => {
     clear();
 
-    const id4 = adminAuthRegister('testuser@gmail.com', 'Test@1234', 'Maharani', 'Goyal');
+    const id = adminAuthRegister('testuser@gmail.com', 'Test@1234', 'Maharani', 'Goyal');
 
-    expect(adminQuizList(id4.userId)).toStrictEqual({ quizzes: [] });
+    expect(adminQuizList(id.userId)).toStrictEqual({ quizzes: [] });
   });
 });

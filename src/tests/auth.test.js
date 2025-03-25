@@ -4,9 +4,13 @@ import {
   adminAuthLogin,
   adminUserDetailsUpdate,
   adminUserPasswordUpdate,
-} from '../auth.js';
+} from '../auth';
 
+<<<<<<< HEAD
 import { clear } from '../other.ts';
+=======
+import { clear } from '../other';
+>>>>>>> e6eca51738937121454e78e4caa8a1eeb4cdbbd9
 
 /*
 ----------------------------
@@ -280,12 +284,7 @@ describe('Testing adminUserDetailsUpdate', () => {
     });
 
     test('invalid email - email already is use error message', () => {
-      const sampleUser2 = adminAuthRegister(
-        'email2@sample.com',
-        'samplePassword2',
-        'Ronald',
-        'McDonald'
-      );
+      adminAuthRegister('email2@sample.com', 'samplePassword2', 'Ronald', 'McDonald');
       expect(
         adminUserDetailsUpdate(sampleUser.userId, 'email2@sample.com', 'Archduke', 'Franz')
       ).toStrictEqual({ error: expect.any(String) });

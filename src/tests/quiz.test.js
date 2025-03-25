@@ -5,10 +5,15 @@ import {
   adminQuizInfo,
   adminQuizNameUpdate,
   adminQuizDescriptionUpdate,
-} from '../quiz.js';
+} from '../quiz';
 
+<<<<<<< HEAD
 import { clear } from '../other.ts';
 import { adminAuthRegister } from '../auth.js';
+=======
+import { clear } from '../other';
+import { adminAuthRegister } from '../auth';
+>>>>>>> e6eca51738937121454e78e4caa8a1eeb4cdbbd9
 
 beforeEach(() => {
   clear();
@@ -173,7 +178,7 @@ describe('adminQuizInfo', () => {
   describe('success cases', () => {
     test('gives quiz info', () => {
       const user1 = adminAuthRegister('email@sample.com', 'Password@123', 'Bharat', 'Singla');
-      const user2 = adminAuthRegister('email2@sample.com', 'Password@12345', 'Brad', 'Singla');
+      adminAuthRegister('email2@sample.com', 'Password@12345', 'Brad', 'Singla');
       const quiz1 = adminQuizCreate(user1.userId, 'First Quiz', 'This is a test description');
       const quiz2 = adminQuizCreate(user1.userId, 'Second Quiz', '');
 
@@ -215,7 +220,7 @@ describe('adminQuizNameUpdate', () => {
 
     test('invalid quizId', () => {
       const user = adminAuthRegister('email@sample.com', 'Password@123', 'Bharat', 'Singla');
-      const quiz = adminQuizCreate(user.userId, 'Quiz', 'Test');
+      adminQuizCreate(user.userId, 'Quiz', 'Test');
       expect(adminQuizNameUpdate(user.userId, INF, 'New Name')).toEqual({
         error: expect.any(String),
       });
@@ -240,7 +245,7 @@ describe('adminQuizNameUpdate', () => {
 
     test('quiz name already in use', () => {
       const user = adminAuthRegister('email@sample.com', 'Password@123', 'Bharat', 'Singla');
-      const quiz1 = adminQuizCreate(user.userId, 'Quiz', 'Test');
+      adminQuizCreate(user.userId, 'Quiz', 'Test');
       const quiz2 = adminQuizCreate(user.userId, 'Quiz 2', '');
       expect(adminQuizNameUpdate(user.userId, quiz2.quizId, 'Quiz')).toEqual({
         error: expect.any(String),
