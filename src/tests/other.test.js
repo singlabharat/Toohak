@@ -1,6 +1,6 @@
-import { clear } from "./other";
-import { adminAuthRegister } from "./auth";
-import { adminQuizCreate, adminQuizList } from "./quiz";
+import { clear } from "../other";
+import { adminAuthRegister } from "../auth";
+import { adminQuizCreate, adminQuizList } from "../quiz";
 
 describe('clear', () => {
   test('Resets users and quizzes to empty arrays', () => {

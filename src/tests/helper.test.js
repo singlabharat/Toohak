@@ -1,7 +1,7 @@
-import { adminAuthRegister } from './auth';
-import { isEmailValid, isEmailExists, isAuthNameValid, isPasswordValid, isPasswordCorrect, getUser, isQuizNameValid, isQuizIdValid } from './helper';
-import { clear } from './other';
-import { adminQuizCreate } from './quiz';
+import { adminAuthRegister } from '../auth';
+import { isEmailValid, isEmailExists, isAuthNameValid, isPasswordValid, isPasswordCorrect, getUser, isQuizNameValid, isQuizIdValid } from '../helper';
+import { clear } from '../other';
+import { adminQuizCreate } from '../quiz';
 
 beforeEach(() => {
 	clear();
