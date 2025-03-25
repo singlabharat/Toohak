@@ -1,6 +1,7 @@
-import { getData } from './dataStore.js';
+import { getData } from './dataStore';
+import { EmptyObj, ErrorObj, QuizObj, QuizListObj, QuizIdObj } from './interface';
 
-import { getUser, isQuizNameValid, isQuizIdValid } from './helper.ts';
+import { getUser, isQuizNameValid, isQuizIdValid } from './helper';
 
 /**
  * Given a particular quiz, permanently remove the quiz
@@ -13,7 +14,7 @@ import { getUser, isQuizNameValid, isQuizIdValid } from './helper.ts';
  * @returns {object} - empty object otherwise
  */
 
-function adminQuizRemove(userId, quizId) {
+function adminQuizRemove(userId: number, quizId: number): EmptyObj | ErrorObj {
   const data = getData();
   const user = getUser(userId);
   if (!user) return { error: 'User does not exist' };
@@ -46,7 +47,7 @@ function adminQuizRemove(userId, quizId) {
  *   {integer} timeLastEdited - Time when quiz was last edited
  *   {string} description - Description of quiz
  */
-function adminQuizInfo(userId, quizId) {
+function adminQuizInfo(userId: number, quizId: number): ErrorObj | QuizObj {
   const data = getData();
   const user = getUser(userId);
   if (!user) return { error: 'User does not exist' };
@@ -70,7 +71,7 @@ function adminQuizInfo(userId, quizId) {
  *    or name is already used
  * @returns {object} - empty object otherwise
  */
-function adminQuizNameUpdate(userId, quizId, name) {
+function adminQuizNameUpdate(userId: number, quizId: number, name: string): EmptyObj | ErrorObj {
   const data = getData();
   const user = getUser(userId);
   if (!user) return { error: 'User does not exist' };
@@ -105,7 +106,11 @@ function adminQuizNameUpdate(userId, quizId, name) {
  * @returns {object}
  */
 
-function adminQuizDescriptionUpdate(userId, quizId, description) {
+function adminQuizDescriptionUpdate(
+  userId: number,
+  quizId: number,
+  description: string
+): EmptyObj | ErrorObj {
   const data = getData();
   const user = getUser(userId);
   if (!user) {
@@ -146,10 +151,12 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
  *
  */
 
-function adminQuizList(userId) {
+function adminQuizList(userId: number): ErrorObj | QuizListObj {
   const data = getData();
   const user = getUser(userId);
+
   if (!user) return { error: 'User Id not valid!' };
+
   const res = [];
   for (const quizId of user.ownedQuizzes) {
     const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
@@ -159,9 +166,7 @@ function adminQuizList(userId) {
     });
   }
 
-  return {
-    quizzes: res,
-  };
+  return { quizzes: res };
 }
 
 /** Given basic details about a new quiz, create one for the logged in user.
@@ -175,7 +180,7 @@ function adminQuizList(userId) {
  * {integer} quizId - Unique identifier for quiz
  */
 
-function adminQuizCreate(userId, name, description) {
+function adminQuizCreate(userId: number, name: string, description: string): ErrorObj | QuizIdObj {
   const data = getData();
   const user = getUser(userId);
   if (!user) {
@@ -207,6 +212,7 @@ function adminQuizCreate(userId, name, description) {
     timeCreated: timeCreated,
     timeLastEdited: timeCreated,
   };
+
   // Pushes quizId to user's ownedQuizzes array
   user.ownedQuizzes.push(quizId);
 

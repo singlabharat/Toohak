@@ -4,7 +4,7 @@
  */
 
 import { getData } from './dataStore';
-import { user } from './interface';
+import { UserObj } from './interface';
 import validator from 'validator';
 const data = getData();
 
@@ -89,7 +89,7 @@ function isPasswordCorrect(email: string, password: string): boolean {
  * @returns {object | undefined} - user Object that holds user's information
  * | undefined - if user does not exist
  */
-function getUser(userId: number): user | undefined {
+function getUser(userId: number): UserObj | undefined {
   return data.users.find((user) => user.userId === userId);
 }
 
