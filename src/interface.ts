@@ -16,6 +16,20 @@ interface UserObj {
   passwordsUsed: string[];
 }
 
+interface UserIdObj {
+  userId: number;
+}
+
+interface UserDetailsObj {
+  user: {
+    userId: number;
+    name: string;
+    email: string;
+    numSuccessfulLogins: number;
+    numFailedPasswordsSinceLastLogin: number;
+  };
+}
+
 interface QuizObj {
   name: string;
   quizId: number;
@@ -37,4 +51,4 @@ interface QuizIdObj {
   quizId: number;
 }
 
-export { EmptyObj, ErrorObj, UserObj, QuizObj, QuizListObj, QuizIdObj };
+export { EmptyObj, ErrorObj, UserObj, UserIdObj, UserDetailsObj, QuizObj, QuizListObj, QuizIdObj };

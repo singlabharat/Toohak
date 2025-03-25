@@ -1,4 +1,6 @@
 import { getUnpackedSettings } from 'http2';
+
+import { EmptyObj, ErrorObj, UserObj, UserIdObj, UserDetailsObj } from './interface';
 import { getData } from './dataStore.js';
 
 import {
@@ -8,7 +10,7 @@ import {
   isPasswordCorrect,
   isPasswordValid,
   getUser,
-} from './helper.ts';
+} from './helper.js';
 /**
  * Register a user with an email, password, and names, then return their userId value.
  *
@@ -21,7 +23,12 @@ import {
  *
  */
 
-function adminAuthRegister(email, password, nameFirst, nameLast) {
+function adminAuthRegister(
+  email: string,
+  password: string,
+  nameFirst: string,
+  nameLast: string
+): ErrorObj | UserIdObj {
   if (!isEmailValid(email)) return { error: 'Email not valid!' };
   if (isEmailExists(email)) return { error: 'Email already used by another user!' };
   if (!isAuthNameValid(nameFirst) || !isAuthNameValid(nameLast)) return { error: 'Name not valid' };
@@ -30,7 +37,7 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
   const data = getData();
   const userId = data.users.length + 1;
 
-  const user = {
+  const user: UserObj = {
     userId: userId,
     email: email,
     password: password,
@@ -56,7 +63,7 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
  *
  */
 
-function adminAuthLogin(email, password) {
+function adminAuthLogin(email: string, password: string): ErrorObj | UserIdObj {
   const data = getData();
   // check if email exists
   if (!isEmailExists(email)) {
@@ -88,7 +95,7 @@ function adminAuthLogin(email, password) {
  *   {integer} numSuccessfulLogins - Number of successful logins into specific user's Toohak account
  *   {integer} numFailedPasswordsSinceLastLogin - Number of failed passwords before logging in
  */
-function adminUserDetails(userId) {
+function adminUserDetails(userId: number): ErrorObj | UserDetailsObj {
   const user = getUser(userId);
   if (!user) {
     return { error: 'User does not exist' };
@@ -115,7 +122,12 @@ function adminUserDetails(userId) {
  * @returns {Object}
  */
 
-function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
+function adminUserDetailsUpdate(
+  userId: number,
+  email: string,
+  nameFirst: string,
+  nameLast: string
+): EmptyObj | ErrorObj {
   const user = getUser(userId);
 
   if (!user) return { error: 'User does not exist' };
@@ -141,7 +153,11 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
  *
  * @returns {Object}
  */
-function adminUserPasswordUpdate(userId, oldPassword, newPassword) {
+function adminUserPasswordUpdate(
+  userId: number,
+  oldPassword: string,
+  newPassword: string
+): EmptyObj | ErrorObj {
   const user = getUser(userId);
   // check if userId valid
   if (!user) {
