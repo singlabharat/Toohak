@@ -1,6 +1,6 @@
 import { getData } from './dataStore.js';
 
-import { getUser, isQuizNameValid, isQuizIdValid } from './helper.js';
+import { getUser, isQuizNameValid, isQuizIdValid } from './helper.ts';
 
 /**
  * Given a particular quiz, permanently remove the quiz

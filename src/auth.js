@@ -8,8 +8,7 @@ import {
   isPasswordCorrect,
   isPasswordValid,
   getUser,
-} from './helper.js';
-
+} from './helper.ts';
 /**
  * Register a user with an email, password, and names, then return their userId value.
  *

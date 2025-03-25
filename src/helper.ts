@@ -4,6 +4,7 @@
  */
 
 import { getData } from './dataStore';
+import { user } from './interface';
 import validator from 'validator';
 const data = getData();
 
@@ -12,7 +13,7 @@ const data = getData();
  * @param {string} email - The email to check.
  * @returns {boolean} True if email is valid, false otherwise.
  */
-function isEmailValid(email) {
+function isEmailValid(email: string): boolean {
   return validator.isEmail(email);
 }
 
@@ -21,7 +22,7 @@ function isEmailValid(email) {
  * @param {string} email - The email to check.
  * @returns {boolean} True if email exists, false otherwise.
  */
-function isEmailExists(email) {
+function isEmailExists(email: string): boolean {
   return data.users.find((user) => user.email === email) !== undefined;
 }
 
@@ -30,7 +31,7 @@ function isEmailExists(email) {
  * @param {string} name - The name to validate.
  * @returns {boolean} True if the name is valid, false otherwise.
  */
-function isAuthNameValid(name) {
+function isAuthNameValid(name: string): boolean {
   if (name.length < 2 || name.length > 20) {
     return false;
   }
@@ -52,7 +53,7 @@ function isAuthNameValid(name) {
  * @param {string} password - The password to validate.
  * @returns {boolean} True if the password is valid, false otherwise.
  */
-function isPasswordValid(password) {
+function isPasswordValid(password: string): boolean {
   if (password.length < 8) {
     return false;
   }
@@ -77,7 +78,7 @@ function isPasswordValid(password) {
  * @param {string} password - The password to check.
  * @returns {boolean} True if the password is correct, false otherwise.
  */
-function isPasswordCorrect(email, password) {
+function isPasswordCorrect(email: string, password: string): boolean {
   const user = data.users.find((user) => user.email === email);
   return user.password === password;
 }
@@ -85,9 +86,10 @@ function isPasswordCorrect(email, password) {
 /** Returns user obejct that corresponds to userId, or undefined if user doesn't exist
  *
  * @param {number} userId - The user ID to validate.
- * @returns {object | undefined} - Object that holds user's information | undefined if no such user
+ * @returns {object | undefined} - user Object that holds user's information
+ * | undefined - if user does not exist
  */
-function getUser(userId) {
+function getUser(userId: number): user | undefined {
   return data.users.find((user) => user.userId === userId);
 }
 
@@ -96,7 +98,7 @@ function getUser(userId) {
  * @param {string} quizName - The quiz name to validate.
  * @returns {boolean} True if the quiz name is valid, false otherwise.
  */
-function isQuizNameValid(quizName) {
+function isQuizNameValid(quizName: string): boolean {
   if (quizName.length < 3 || quizName.length > 30) {
     return false;
   }
@@ -126,7 +128,7 @@ function isQuizNameValid(quizName) {
  * @param {number} quizId - The quiz ID to validate.
  * @returns {boolean} True if the quiz ID is valid, false otherwise.
  */
-function isQuizIdValid(quizId) {
+function isQuizIdValid(quizId: number): boolean {
   return data.quizzes.find((quiz) => quiz.quizId === quizId) !== undefined;
 }
 
