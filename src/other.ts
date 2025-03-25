@@ -4,7 +4,7 @@
  * @returns {Object}
  */
 
-import { getData } from "./dataStore";
+import { getData } from './dataStore';
 function clear(): Record<string, never> {
   const data = getData();
   data.users = [];
