@@ -1,4 +1,4 @@
-export interface user {
+interface user {
   userId: number;
   email: string;
   password: string;
@@ -9,3 +9,5 @@ export interface user {
   ownedQuizzes: number[];
   passwordsUsed: string[];
 }
+
+export { user };
