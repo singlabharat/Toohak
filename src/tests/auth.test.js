@@ -4,9 +4,9 @@ import {
   adminAuthLogin,
   adminUserDetailsUpdate,
   adminUserPasswordUpdate,
-} from '../auth.js';
+} from '../auth';
 
-import { clear } from '../other.js';
+import { clear } from '../other';
 
 /*
 ----------------------------
