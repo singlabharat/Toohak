@@ -4,13 +4,12 @@
  * @returns {Object}
  */
 
-import { getData } from "./dataStore";
+import { getData } from './dataStore';
 function clear() {
-	const data = getData();
-	data.users = [];
-	data.quizzes = [];
-	return {};
+  const data = getData();
+  data.users = [];
+  data.quizzes = [];
+  return {};
 }
-
 
 export { clear };
