@@ -58,6 +58,7 @@ app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
 
   if ('error' in result) {
     res.status(400).json(result);
+    return;
   }
 
   res.status(200).json(result);
