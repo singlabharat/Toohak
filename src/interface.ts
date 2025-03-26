@@ -19,6 +19,7 @@ interface UserObj {
   numFailedPasswordsSinceLastLogin: number;
   ownedQuizzes: number[];
   passwordsUsed: string[];
+  sessions: string[];
 }
 
 interface UserIdObj {
