@@ -135,6 +135,7 @@ describe('Helper Functions', () => {
           numFailedPasswordsSinceLastLogin: 0,
           ownedQuizzes: [],
           passwordsUsed: ['Apple@123'],
+          sessions: [expect.any(String)]
         });
       });
     });
