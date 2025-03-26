@@ -25,6 +25,11 @@ interface UserIdObj {
   userId: number;
 }
 
+interface UserSessionObj {
+  userId: number;
+  sessionId: string;
+}
+
 interface UserDetailsObj {
   user: {
     userId: number;
@@ -66,4 +71,5 @@ export {
   QuizObj,
   QuizListObj,
   QuizIdObj,
+  UserSessionObj
 };
