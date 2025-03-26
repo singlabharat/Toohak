@@ -84,7 +84,6 @@ function getCurrentTime(): number {
 /**
  * Generates a random numeric session ID of a given length.
  *
- * @param {number} length - Length of the session ID (default: 16)
  * @returns {string} Randomly generated session ID
  */
 const generateSessionId = (length: number = 6): string => {
