@@ -34,7 +34,7 @@ const adminAuthRegister = (
   password: string,
   nameFirst: string,
   nameLast: string
-): ErrorObj | UserSessionObj =>  {
+): ErrorObj | UserSessionObj => {
   if (!isEmailValid(email)) return { error: 'Email not valid!' };
   if (isEmailExists(email)) return { error: 'Email already used by another user!' };
   if (!isAuthNameValid(nameFirst) || !isAuthNameValid(nameLast)) return { error: 'Name not valid' };
@@ -62,7 +62,7 @@ const adminAuthRegister = (
     userId: userId,
     sessionId: sessionId
   };
-}
+};
 
 /**
  * Given a registered user's email and password, return their userId value.
