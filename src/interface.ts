@@ -4,6 +4,11 @@ interface ErrorObj {
   error: string;
 }
 
+interface ResponseObj {
+  body: any;
+  statusCode: number;
+}
+
 interface UserObj {
   userId: number;
   email: string;
@@ -51,4 +56,14 @@ interface QuizIdObj {
   quizId: number;
 }
 
-export { EmptyObj, ErrorObj, UserObj, UserIdObj, UserDetailsObj, QuizObj, QuizListObj, QuizIdObj };
+export {
+  EmptyObj,
+  ErrorObj,
+  ResponseObj,
+  UserObj,
+  UserIdObj,
+  UserDetailsObj,
+  QuizObj,
+  QuizListObj,
+  QuizIdObj,
+};

@@ -1,12 +1,85 @@
 /** Importing Packages!
- * Importing getData function from dataStore.js file.
- * Importing isEmail function from validator package (npm).
  */
 
 import { getData } from './dataStore';
-import { UserObj } from './interface';
-import validator from 'validator';
+import { ResponseObj, UserObj } from './interface';
+import isEmail from 'validator/lib/isEmail';
+
+import request from 'sync-request-curl';
+import { port, url } from './config.json';
+
+const SERVER_URL = `${url}:${port}`;
+const TIMEOUT_MS = 5 * 1000;
+
 const data = getData();
+
+/**
+ * Wrapper function to make POST requests
+ *
+ * @param {string} route
+ * @param {object} json - details to pass to the request
+ *
+ * @returns {object}
+ *   {object} body - the response
+ *   {integer} statusCode
+ */
+const post = (route: string, json: any): ResponseObj => {
+  const res = request('POST', SERVER_URL + route, { json, timeout: TIMEOUT_MS });
+  return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
+};
+
+/**
+ * Wrapper function to make GET requests
+ *
+ * @param {string} route
+ * @param {object} qs - query string parameters in the request
+ *
+ * @returns {object}
+ *   {object} body - the response
+ *   {integer} statusCode
+ */
+const get = (route: string, qs: any): ResponseObj => {
+  const res = request('GET', SERVER_URL + route, { qs, timeout: TIMEOUT_MS });
+  return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
+};
+
+/**
+ * Wrapper function to make PUT requests
+ *
+ * @param {string} route
+ * @param {object} json - details to pass to the request
+ *
+ * @returns {object}
+ *   {object} body - the response
+ *   {integer} statusCode
+ */
+const put = (route: string, json: any): ResponseObj => {
+  const res = request('PUT', SERVER_URL + route, { json, timeout: TIMEOUT_MS });
+  return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
+};
+
+/**
+ * Wrapper function to make DELETE requests
+ *
+ * @param {string} route
+ * @param {object} qs - query string parameters in the request
+ *
+ * @returns {object}
+ *   {object} body - the response
+ *   {integer} statusCode
+ */
+const del = (route: string, qs: any): ResponseObj => {
+  const res = request('DELETE', SERVER_URL + route, { qs, timeout: TIMEOUT_MS });
+  return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
+};
+
+/** Returns current time (in s)
+ *
+ * @returns {number} time
+ */
+function getCurrentTime(): number {
+  return Math.floor(Date.now() / 1000);
+}
 
 /** Checks if an email address is valid.
  *
@@ -14,7 +87,7 @@ const data = getData();
  * @returns {boolean} True if email is valid, false otherwise.
  */
 function isEmailValid(email: string): boolean {
-  return validator.isEmail(email);
+  return isEmail(email);
 }
 
 /** Checks if an email address already exists.
@@ -133,6 +206,11 @@ function isQuizIdValid(quizId: number): boolean {
 }
 
 export {
+  post,
+  get,
+  put,
+  del,
+  getCurrentTime,
   isEmailValid,
   isEmailExists,
   isAuthNameValid,

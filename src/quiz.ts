@@ -1,7 +1,7 @@
 import { getData } from './dataStore';
 import { EmptyObj, ErrorObj, QuizObj, QuizListObj, QuizIdObj } from './interface';
 
-import { getUser, isQuizNameValid, isQuizIdValid } from './helper';
+import { getCurrentTime, getUser, isQuizNameValid, isQuizIdValid } from './helper';
 
 /**
  * Given a particular quiz, permanently remove the quiz
@@ -89,7 +89,7 @@ function adminQuizNameUpdate(userId: number, quizId: number, name: string): Empt
   if (nameUsed) return { error: 'Name already used' };
 
   const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
-  const timeLastEdited = Math.floor(Date.now() / 1000);
+  const timeLastEdited = getCurrentTime();
   quiz.timeLastEdited = timeLastEdited;
   quiz.name = name;
 
@@ -131,7 +131,7 @@ function adminQuizDescriptionUpdate(
     return { error: 'Description too long' };
   }
 
-  const timeLastEdited = Math.floor(Date.now() / 1000);
+  const timeLastEdited = getCurrentTime();
   const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
 
   quiz.description = description;
@@ -203,7 +203,7 @@ function adminQuizCreate(userId: number, name: string, description: string): Err
   }
 
   const quizId = data.quizzes.length ? Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1 : 1;
-  const timeCreated = Math.floor(Date.now() / 1000);
+  const timeCreated = getCurrentTime();
 
   const quiz = {
     name: name,
