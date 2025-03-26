@@ -81,6 +81,20 @@ function getCurrentTime(): number {
   return Math.floor(Date.now() / 1000);
 }
 
+/**
+ * Generates a random numeric session ID of a given length.
+ *
+ * @param {number} length - Length of the session ID (default: 16)
+ * @returns {string} Randomly generated session ID
+ */
+const generateSessionId = (length: number = 6): string => {
+  let sessionId = '';
+  for (let i = 0; i < length; i++) {
+    sessionId += Math.floor(Math.random() * 10);
+  }
+  return sessionId;
+};
+
 /** Checks if an email address is valid.
  *
  * @param {string} email - The email to check.
@@ -211,6 +225,7 @@ export {
   put,
   del,
   getCurrentTime,
+  generateSessionId,
   isEmailValid,
   isEmailExists,
   isAuthNameValid,
