@@ -1,4 +1,11 @@
-import { EmptyObj, ErrorObj, UserObj, UserIdObj, UserDetailsObj } from './interface';
+import {
+  EmptyObj,
+  ErrorObj,
+  UserObj,
+  UserIdObj,
+  UserDetailsObj,
+  UserSessionObj
+} from './interface';
 import { getData } from './dataStore';
 
 import {
@@ -8,6 +15,7 @@ import {
   isPasswordCorrect,
   isPasswordValid,
   getUser,
+  generateSessionId
 } from './helper';
 /**
  * Register a user with an email, password, and names, then return their userId value.
@@ -26,7 +34,7 @@ function adminAuthRegister(
   password: string,
   nameFirst: string,
   nameLast: string
-): ErrorObj | UserIdObj {
+): ErrorObj | UserSessionObj {
   if (!isEmailValid(email)) return { error: 'Email not valid!' };
   if (isEmailExists(email)) return { error: 'Email already used by another user!' };
   if (!isAuthNameValid(nameFirst) || !isAuthNameValid(nameLast)) return { error: 'Name not valid' };
@@ -34,6 +42,7 @@ function adminAuthRegister(
 
   const data = getData();
   const userId = data.users.length + 1;
+  const sessionId = generateSessionId();
 
   const user: UserObj = {
     userId: userId,
@@ -45,10 +54,14 @@ function adminAuthRegister(
     numFailedPasswordsSinceLastLogin: 0,
     ownedQuizzes: [],
     passwordsUsed: [password],
+    sessions: [sessionId]
   };
 
   data.users.push(user);
-  return { userId: userId };
+  return {
+    userId: userId,
+    sessionId: sessionId
+  };
 }
 
 /**
