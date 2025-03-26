@@ -44,7 +44,7 @@ describe('adminAuthRegister', () => {
         nameFirst: 'Maanit',
         nameLast: 'Goyal'
       });
-      const res = post('//v1/admin/auth/register', {
+      const res = post('/v1/admin/auth/register', {
         email: 'duplicate@example.com',
         password: 'Apple@12345',
         nameFirst: 'Parampara',
