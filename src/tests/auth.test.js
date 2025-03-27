@@ -30,7 +30,6 @@ describe('adminAuthRegister', () => {
       });
       expect(res.statusCode).toBe(200);
       expect(res.body).toStrictEqual({
-        userId: expect.any(Number),
         sessionId: expect.any(String)
       });
     });
