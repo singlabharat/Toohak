@@ -46,7 +46,20 @@ beforeEach(() => {
 // */
 
 describe('adminQuizList', () => {
-  // describe('Successfull cases', () => {
+  describe('Successfull cases', () => {
+    test('Returns empty quiz list for a user with no quizzes', () => {
+      const registerRes = post('/v1/admin/auth/register', {
+        email: 'maanit@example.com',
+        password: 'Apple@123',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
+      });
+      expect(registerRes.statusCode).toBe(200);
+      const sessionId = registerRes.body.sessionId;
+      const quizListRes = get('/v1/admin/quiz/list', { sessionId });
+      expect(quizListRes.statusCode).toBe(200);
+      expect(quizListRes.body).toStrictEqual({ quizzes: [] });
+    });
   //   test('Provide list of all quizzes based on user id', () => {
   //     const user = adminAuthRegister('email@sample.com', 'Password@123', 'Bharat', 'Singla');
   //     const quiz = adminQuizCreate(user.userId, 'First Quiz', 'This is a test description');
@@ -64,7 +77,7 @@ describe('adminQuizList', () => {
   //       ],
   //     });
   //   });
-  // });
+  });
   describe('Failure cases', () => {
     test('Return error for invalid sessionId', () => {
       post('/v1/admin/auth/register', {
