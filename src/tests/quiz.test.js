@@ -7,15 +7,10 @@
 //   adminQuizDescriptionUpdate,
 // } from '../quiz';
 
-// import { clear } from '../other';
-// import { adminAuthRegister } from '../auth';
+import { del, post, get } from "../helper";
 
-// beforeEach(() => {
-//   clear();
-// });
-
-describe('demo test', () => {
-  test.todo('todo');
+beforeEach(() => {
+  del('/v1/clear', {});
 });
 
 // /*
@@ -50,33 +45,40 @@ describe('demo test', () => {
 // ----------------------------
 // */
 
-// describe('adminQuizList', () => {
-//   describe('Successfull cases', () => {
-//     test('Provide list of all quizzes based on user id', () => {
-//       const user = adminAuthRegister('email@sample.com', 'Password@123', 'Bharat', 'Singla');
-//       const quiz = adminQuizCreate(user.userId, 'First Quiz', 'This is a test description');
-//       const quiz2 = adminQuizCreate(user.userId, 'Second Quiz', 'This is the test description.');
-//       expect(adminQuizList(user.userId)).toStrictEqual({
-//         quizzes: [
-//           {
-//             quizId: quiz.quizId,
-//             name: expect.any(String),
-//           },
-//           {
-//             quizId: quiz2.quizId,
-//             name: expect.any(String),
-//           },
-//         ],
-//       });
-//     });
-//   });
-//   describe('Failure cases', () => {
-//     test('Return error for invalid userId', () => {
-//       const user = adminAuthRegister('email@sample.com', 'Password@123', 'Bharat', 'Singla');
-//       expect(adminQuizList(user.userId + 1)).toStrictEqual({ error: expect.any(String) });
-//     });
-//   });
-// });
+describe('adminQuizList', () => {
+  // describe('Successfull cases', () => {
+  //   test('Provide list of all quizzes based on user id', () => {
+  //     const user = adminAuthRegister('email@sample.com', 'Password@123', 'Bharat', 'Singla');
+  //     const quiz = adminQuizCreate(user.userId, 'First Quiz', 'This is a test description');
+  //     const quiz2 = adminQuizCreate(user.userId, 'Second Quiz', 'This is the test description.');
+  //     expect(adminQuizList(user.userId)).toStrictEqual({
+  //       quizzes: [
+  //         {
+  //           quizId: quiz.quizId,
+  //           name: expect.any(String),
+  //         },
+  //         {
+  //           quizId: quiz2.quizId,
+  //           name: expect.any(String),
+  //         },
+  //       ],
+  //     });
+  //   });
+  // });
+  describe('Failure cases', () => {
+    test('Return error for invalid sessionId', () => {
+      post('/v1/admin/auth/register', {
+        email: 'mgoyal@gmail.com',
+        password: 'Apple@12345',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
+      });
+      const res = get('/v1/admin/quiz/list', {sessionId: "abcdefgh"});
+      expect(res.statusCode).toBe(401);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
+});
 // /*
 // ----------------------------
 // Testing for adminQuizCreate
