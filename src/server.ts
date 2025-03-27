@@ -9,6 +9,7 @@ import fs from 'fs';
 import path from 'path';
 import process from 'process';
 import { adminAuthRegister } from './auth';
+import { clear } from './other';
 // import request from 'sync-request-curl';
 
 // const HUGGINGFACE_API_TOKEN = process.env.HUGGINGFACE_API_TOKEN;
@@ -61,6 +62,13 @@ app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
     return;
   }
 
+  res.status(200).json(result);
+});
+
+// Server function for clear
+
+app.delete('/v1/clear', (req: Request, res: Response) => {
+  const result = clear();
   res.status(200).json(result);
 });
 // ====================================================================
