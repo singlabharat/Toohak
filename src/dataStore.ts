@@ -1,10 +1,6 @@
 // YOU MAY MODIFY THIS OBJECT BELOW
-import { UserObj, QuizObj } from "./interface";
-const data: {
-  users: UserObj[];
-  quizzes: QuizObj[];
-  sessionMap: Record<string, number>;
-} = {
+import { DataStore } from './interface';
+const data: DataStore = {
   users: [],
   quizzes: [],
   sessionMap: {}
