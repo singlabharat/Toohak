@@ -81,6 +81,19 @@ function getCurrentTime(): number {
   return Math.floor(Date.now() / 1000);
 }
 
+/**
+ * Generates a random numeric session ID of a given length.
+ *
+ * @returns {string} Randomly generated session ID
+ */
+const generateSessionId = (length: number = 6): string => {
+  let sessionId = '';
+  for (let i = 0; i < length; i++) {
+    sessionId += Math.floor(Math.random() * 10);
+  }
+  return sessionId;
+};
+
 /** Checks if an email address is valid.
  *
  * @param {string} email - The email to check.
@@ -156,13 +169,18 @@ function isPasswordCorrect(email: string, password: string): boolean {
   return user.password === password;
 }
 
-/** Returns user obejct that corresponds to userId, or undefined if user doesn't exist
+/**
+ * Returns user object based on a sessionId,
+ * or undefined if the session is invalid.
  *
- * @param {number} userId - The user ID to validate.
- * @returns {object | undefined} - user Object that holds user's information
- * | undefined - if user does not exist
+ * @param {string} sessionId - The session ID to validate.
+ * @returns {UserObj | undefined} - The user object if valid, else undefined.
  */
-function getUser(userId: number): UserObj | undefined {
+function getUser(sessionId: string): UserObj | undefined {
+  const data = getData();
+  const userId = data.sessionMap[sessionId];
+  if (!userId) return undefined;
+
   return data.users.find((user) => user.userId === userId);
 }
 
@@ -176,7 +194,7 @@ function isQuizNameValid(quizName: string): boolean {
     return false;
   }
 
-  const quiz = data.quizzes.find((quiz) => quiz.quizName === quizName);
+  const quiz = data.quizzes.find((quiz) => quiz.name === quizName);
 
   if (quiz) {
     return false;
@@ -211,6 +229,7 @@ export {
   put,
   del,
   getCurrentTime,
+  generateSessionId,
   isEmailValid,
   isEmailExists,
   isAuthNameValid,

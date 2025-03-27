@@ -8,6 +8,7 @@ import sui from 'swagger-ui-express';
 import fs from 'fs';
 import path from 'path';
 import process from 'process';
+import { adminAuthRegister } from './auth';
 // import request from 'sync-request-curl';
 
 // const HUGGINGFACE_API_TOKEN = process.env.HUGGINGFACE_API_TOKEN;
@@ -48,6 +49,20 @@ app.get('/echo', (req: Request, res: Response) => {
   return res.json(result);
 });
 
+// Server function for adminAuthRegister
+
+app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
+  const { email, password, nameFirst, nameLast } = req.body;
+
+  const result = adminAuthRegister(email, password, nameFirst, nameLast);
+
+  if ('error' in result) {
+    res.status(400).json(result);
+    return;
+  }
+
+  res.status(200).json(result);
+});
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
 // ====================================================================

@@ -25,6 +25,16 @@ interface UserIdObj {
   userId: number;
 }
 
+interface UserSessionObj {
+  sessionId: string;
+}
+
+interface DataStore {
+  users: UserObj[];
+  quizzes: QuizObj[];
+  sessionMap: Record<string, number>;
+}
+
 interface UserDetailsObj {
   user: {
     userId: number;
@@ -66,4 +76,6 @@ export {
   QuizObj,
   QuizListObj,
   QuizIdObj,
+  UserSessionObj,
+  DataStore
 };

@@ -1,7 +1,9 @@
 // YOU MAY MODIFY THIS OBJECT BELOW
-const data = {
+import { DataStore } from './interface';
+const data: DataStore = {
   users: [],
   quizzes: [],
+  sessionMap: {}
 };
 
 // YOU MAY MODIFY THIS OBJECT ABOVE
