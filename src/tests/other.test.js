@@ -2,6 +2,9 @@
 // import { adminAuthRegister } from '../auth';
 // import { adminQuizCreate, adminQuizList } from '../quiz';
 
+describe('demo test', () => {
+  test.todo('todo');
+});
 // describe('clear', () => {
 //   test('Resets users and quizzes to empty arrays', () => {
 //     const id1 = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');

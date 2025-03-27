@@ -22,7 +22,7 @@ describe('adminAuthRegister', () => {
   describe('Successful Cases', () => {
     test('Registers a user with valid details and returns userId', () => {
       const res = post('/v1/admin/auth/register', {
-        email: 'maanitgoyal@gmail.com',
+        email: 'mgoyal@gmail.com',
         password: 'Apple@12345',
         nameFirst: 'Maanit',
         nameLast: 'Goyal',
