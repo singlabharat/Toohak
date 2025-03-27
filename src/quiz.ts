@@ -1,7 +1,7 @@
-import { getData } from './dataStore';
-import { EmptyObj, ErrorObj, QuizObj, QuizListObj, QuizIdObj } from './interface';
+// import { getData } from './dataStore';
+// import { EmptyObj, ErrorObj, QuizObj, QuizListObj, QuizIdObj } from './interface';
 
-import { getCurrentTime, getUser, isQuizNameValid, isQuizIdValid } from './helper';
+// import { getCurrentTime, getUser, isQuizNameValid, isQuizIdValid } from './helper';
 
 /**
  * Given a particular quiz, permanently remove the quiz
@@ -180,7 +180,8 @@ import { getCurrentTime, getUser, isQuizNameValid, isQuizIdValid } from './helpe
  * {integer} quizId - Unique identifier for quiz
  */
 
-// function adminQuizCreate(userId: number, name: string, description: string): ErrorObj | QuizIdObj {
+// function adminQuizCreate(userId: number, name: string, description: string):
+// ErrorObj | QuizIdObj {
 //   const data = getData();
 //   const user = getUser(userId);
 //   if (!user) {
@@ -202,7 +203,8 @@ import { getCurrentTime, getUser, isQuizNameValid, isQuizIdValid } from './helpe
 //     }
 //   }
 
-//   const quizId = data.quizzes.length ? Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1 : 1;
+//   const quizId = data.quizzes.length ?
+// Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1 : 1;
 //   const timeCreated = getCurrentTime();
 
 //   const quiz = {

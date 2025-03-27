@@ -1,9 +1,9 @@
 import {
-  EmptyObj,
+  // EmptyObj,
   ErrorObj,
   UserObj,
   UserIdObj,
-  UserDetailsObj,
+  // UserDetailsObj,
   UserSessionObj
 } from './interface';
 import { getData } from './dataStore';
@@ -14,7 +14,7 @@ import {
   isAuthNameValid,
   isPasswordCorrect,
   isPasswordValid,
-  getUser,
+  // getUser,
   generateSessionId
 } from './helper';
 /**
