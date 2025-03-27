@@ -16,5 +16,4 @@ const clear = (): EmptyObj => {
   return {};
 };
 
-
 export { clear };
