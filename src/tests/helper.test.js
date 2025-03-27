@@ -7,10 +7,10 @@ import {
   isPasswordCorrect,
   getUser,
   isQuizNameValid,
-  isQuizIdValid,
+  // isQuizIdValid,
 } from '../helper';
 import { clear } from '../other';
-import { adminQuizCreate } from '../quiz';
+// import { adminQuizCreate } from '../quiz';
 
 beforeEach(() => {
   clear();
