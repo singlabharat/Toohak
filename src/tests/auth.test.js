@@ -5,8 +5,7 @@
 //   adminUserPasswordUpdate,
 // } from '../auth';
 
-import { clear } from '../other';
-import { post } from '../helper';
+import { post, del } from '../helper';
 
 /*
 ----------------------------
@@ -15,7 +14,7 @@ Testing for adminAuthRegister
 **/
 
 beforeEach(() => {
-  clear();
+  del('/v1/clear', {});
 });
 
 describe('adminAuthRegister', () => {
