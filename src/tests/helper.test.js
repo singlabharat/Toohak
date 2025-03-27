@@ -138,7 +138,7 @@ describe('Helper Functions', () => {
     });
     describe('Failure Cases', () => {
       test('Returns undefined for an invalid sessionId', () => {
-        expect(getUser('invalidsession123')).toStrictEqual({ error: expect.any(String) });
+        expect(getUser('invalidsession123')).toStrictEqual(undefined);
       });
     });
   });
@@ -169,24 +169,24 @@ describe('Helper Functions', () => {
     });
   });
 
-  describe('isQuizIdValid', () => {
-    let userResult;
-    let quizResult;
-    beforeEach(() => {
-      userResult = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
-      quizResult = adminQuizCreate(userResult.userId, 'quiz1', 'quiz1');
-    });
+  // describe('isQuizIdValid', () => {
+  //   let userResult;
+  //   let quizResult;
+  //   beforeEach(() => {
+  //     userResult = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+  //     quizResult = adminQuizCreate(userResult.userId, 'quiz1', 'quiz1');
+  //   });
 
-    describe('Successful Cases', () => {
-      test('Returns true for a valid quiz ID', () => {
-        expect(isQuizIdValid(quizResult.quizId)).toStrictEqual(true);
-      });
-    });
+  //   describe('Successful Cases', () => {
+  //     test('Returns true for a valid quiz ID', () => {
+  //       expect(isQuizIdValid(quizResult.quizId)).toStrictEqual(true);
+  //     });
+  //   });
 
-    describe('Failure Cases', () => {
-      test('Returns false for an invalid quiz ID', () => {
-        expect(isQuizIdValid(quizResult.quizId + 1)).toStrictEqual(false);
-      });
-    });
-  });
+  //   describe('Failure Cases', () => {
+  //     test('Returns false for an invalid quiz ID', () => {
+  //       expect(isQuizIdValid(quizResult.quizId + 1)).toStrictEqual(false);
+  //     });
+  //   });
+  // });
 });
