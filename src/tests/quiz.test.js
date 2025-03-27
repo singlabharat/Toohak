@@ -7,7 +7,7 @@
 //   adminQuizDescriptionUpdate,
 // } from '../quiz';
 
-import { del, post, get } from "../helper";
+import { del, post, get } from '../helper';
 
 beforeEach(() => {
   del('/v1/clear', {});
@@ -73,7 +73,7 @@ describe('adminQuizList', () => {
         nameFirst: 'Maanit',
         nameLast: 'Goyal',
       });
-      const res = get('/v1/admin/quiz/list', {sessionId: "abcdefgh"});
+      const res = get('/v1/admin/quiz/list', { sessionId: 'abcdefgh' });
       expect(res.statusCode).toBe(401);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
