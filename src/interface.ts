@@ -27,7 +27,6 @@ interface UserIdObj {
 }
 
 interface UserSessionObj {
-  userId: number;
   sessionId: string;
 }
 
