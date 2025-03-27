@@ -54,10 +54,10 @@ const adminAuthRegister = (
     numFailedPasswordsSinceLastLogin: 0,
     ownedQuizzes: [],
     passwordsUsed: [password],
-    sessions: [sessionId]
   };
 
   data.users.push(user);
+  data.sessionMap[sessionId] = userId;
   return {
     sessionId: sessionId
   };
