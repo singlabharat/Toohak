@@ -169,6 +169,17 @@ function isPasswordCorrect(email: string, password: string): boolean {
   return user.password === password;
 }
 
+/** Returns user obejct that corresponds to sessionId, or undefined if user doesn't exist
+ *
+ * @param {number} sessionId - The user ID to validate.
+ * @returns {object | undefined} - user Object that holds user's information
+ * | undefined - if user does not exist
+ */
+const getUserFromSession = (sessionId: string): UserObj | undefined => {
+  const data = getData();
+  return data.users.find((user) => user.sessions.includes(sessionId));
+};
+
 /** Returns user obejct that corresponds to userId, or undefined if user doesn't exist
  *
  * @param {number} userId - The user ID to validate.
@@ -225,6 +236,7 @@ export {
   del,
   getCurrentTime,
   generateSessionId,
+  getUserFromSession,
   isEmailValid,
   isEmailExists,
   isAuthNameValid,
