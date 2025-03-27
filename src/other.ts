@@ -12,6 +12,7 @@ function clear(): EmptyObj {
   const data = getData();
   data.users = [];
   data.quizzes = [];
+  data.sessionMap = {};
   return {};
 }
 
