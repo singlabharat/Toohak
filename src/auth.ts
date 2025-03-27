@@ -59,7 +59,6 @@ const adminAuthRegister = (
 
   data.users.push(user);
   return {
-    userId: userId,
     sessionId: sessionId
   };
 };
