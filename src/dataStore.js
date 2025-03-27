@@ -2,6 +2,7 @@
 const data = {
   users: [],
   quizzes: [],
+  sessionMap: {}
 };
 
 // YOU MAY MODIFY THIS OBJECT ABOVE
