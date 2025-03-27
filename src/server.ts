@@ -9,6 +9,7 @@ import fs from 'fs';
 import path from 'path';
 import process from 'process';
 import { adminAuthRegister } from './auth';
+import { adminQuizList } from './quiz';
 import { clear } from './other';
 // import request from 'sync-request-curl';
 
@@ -71,6 +72,22 @@ app.delete('/v1/clear', (req: Request, res: Response) => {
   const result = clear();
   res.status(200).json(result);
 });
+
+// Server function for adminQuizList
+
+app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
+  const sessionId = req.query.sessionId as string;
+
+  const result = adminQuizList(sessionId);
+
+  if ('error' in result) {
+    res.status(401).json(result);
+    return;
+  }
+
+  res.status(200).json(result);
+});
+
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
 // ====================================================================

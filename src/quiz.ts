@@ -1,7 +1,18 @@
-// import { getData } from './dataStore';
-// import { EmptyObj, ErrorObj, QuizObj, QuizListObj, QuizIdObj } from './interface';
+import { getData } from './dataStore';
+import {
+  // EmptyObj,
+  ErrorObj,
+  // QuizObj,
+  QuizListObj,
+  // QuizIdObj
+} from './interface';
 
-// import { getCurrentTime, getUser, isQuizNameValid, isQuizIdValid } from './helper';
+import {
+  // getCurrentTime,
+  getUser,
+  // isQuizNameValid,
+  // isQuizIdValid
+} from './helper';
 
 /**
  * Given a particular quiz, permanently remove the quiz
@@ -142,7 +153,7 @@
 
 /** Provide a list of all quizzes that are owned by the currently logged in user.
  *
- * @param {integer} userId
+ * @param {string} sessionId
  * @returns {object} - Object that stores info of all quizzes that are owned
  * by the currently logged in user.
  *
@@ -150,24 +161,25 @@
  * {string} name - Quiz name
  *
  */
+const adminQuizList = (sessionId: string): ErrorObj | QuizListObj => {
+  const user = getUser(sessionId);
 
-// function adminQuizList(userId: number): ErrorObj | QuizListObj {
-//   const data = getData();
-//   const user = getUser(userId);
+  if (!user) return { error: 'User does not exist!' };
 
-//   if (!user) return { error: 'User Id not valid!' };
+  const data = getData();
+  const quizzes = [];
 
-//   const res = [];
-//   for (const quizId of user.ownedQuizzes) {
-//     const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
-//     res.push({
-//       quizId: quizId,
-//       name: quiz.name,
-//     });
-//   }
+  for (const quizId of user.ownedQuizzes) {
+    const quiz = data.quizzes.find((q) => q.quizId === quizId);
 
-//   return { quizzes: res };
-// }
+    quizzes.push({
+      quizId: quiz.quizId,
+      name: quiz.name,
+    });
+  }
+
+  return { quizzes };
+};
 
 /** Given basic details about a new quiz, create one for the logged in user.
  *
@@ -224,11 +236,11 @@
 //   return { quizId: quizId };
 // }
 
-// export {
+export {
 //   adminQuizCreate,
 //   adminQuizRemove,
-//   adminQuizList,
+  adminQuizList,
 //   adminQuizInfo,
 //   adminQuizNameUpdate,
 //   adminQuizDescriptionUpdate,
-// };
+};
