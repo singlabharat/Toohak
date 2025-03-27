@@ -8,12 +8,13 @@ import { EmptyObj } from './interface';
  * @returns {Object}
  */
 
-function clear(): EmptyObj {
+const clear = (): EmptyObj => {
   const data = getData();
   data.users = [];
   data.quizzes = [];
   data.sessionMap = {};
   return {};
-}
+};
+
 
 export { clear };
