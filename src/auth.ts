@@ -205,7 +205,7 @@ function adminUserDetails(sessionId: string): ErrorObj | UserDetailsObj {
 
 export {
   adminAuthRegister,
-  // adminUserDetails,
+  adminUserDetails,
   // adminUserDetailsUpdate,
   adminAuthLogin,
   // adminUserPasswordUpdate,
