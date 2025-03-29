@@ -1,6 +1,6 @@
-import { getData } from "./dataStore";
+import { getData } from './dataStore';
 
-import { EmptyObj } from "./interface";
+import { EmptyObj } from './interface';
 
 /**
  * Reset the state of the application back to the start.
