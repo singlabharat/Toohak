@@ -96,7 +96,7 @@ const adminAuthLogin = (email: string, password: string): ErrorObj | UserSession
   user.numSuccessfulLogins++;
   user.numFailedPasswordsSinceLastLogin = 0;
 
-  // generating a new session
+  // generating a session
   const sessionId = generateSessionId();
   data.sessionMap[sessionId] = user.userId;
 
