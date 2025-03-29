@@ -308,6 +308,7 @@ describe('Testing adminUserDetailsUpdate', () => {
   describe('Successful Cases', () => {
     test('successful update of user information', () => {
       const detailsUpdateRes = put('/v1/admin/user/details', {
+        sessionId,
         email: 'newmail@gmail.com',
         nameFirst: 'Archduke',
         nameLast: 'Franz',
@@ -318,6 +319,7 @@ describe('Testing adminUserDetailsUpdate', () => {
 
     test('successful update with same email', () => {
       const detailsUpdateRes = put('/v1/admin/user/details', {
+        sessionId,
         email: 'email@sample.com',
         nameFirst: 'Archduke',
         nameLast: 'Franz',
@@ -328,10 +330,28 @@ describe('Testing adminUserDetailsUpdate', () => {
   });
 
   describe('Failure Cases', () => {
-    test('invalid userId error message', () => {
-      expect(
-        adminUserDetailsUpdate(sampleUser.userId + 1, 'newmail@gmail.com', 'Archduke', 'Franz')
-      ).toStrictEqual({ error: expect.any(String) });
+    test('invalid sessionId error message', () => {
+      const falseSessId = 'abcd';
+      const detailsUpdateRes = put('/v1/admin/user/details', {
+        falseSessId,
+        email: 'email@sample.com',
+        nameFirst: 'Archduke',
+        nameLast: 'Franz',
+      });
+      expect(detailsUpdateRes.statusCode).toStrictEqual(401);
+      expect(detailsUpdateRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('empty userId error message', () => {
+      const falseSessId = '';
+      const detailsUpdateRes = put('/v1/admin/user/details', {
+        falseSessId,
+        email: 'email@sample.com',
+        nameFirst: 'Archduke',
+        nameLast: 'Franz',
+      });
+      expect(detailsUpdateRes.statusCode).toStrictEqual(401);
+      expect(detailsUpdateRes.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('invalid email - email already is use error message', () => {
