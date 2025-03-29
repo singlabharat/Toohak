@@ -1,5 +1,5 @@
 import {
-  // EmptyObj,
+  EmptyObj,
   ErrorObj,
   UserObj,
   UserIdObj,
@@ -115,7 +115,7 @@ const adminAuthLogin = (email: string, password: string): ErrorObj | UserSession
  *   {integer} numSuccessfulLogins - Number of successful logins into specific user's Toohak account
  *   {integer} numFailedPasswordsSinceLastLogin - Number of failed passwords before logging in
  */
-function adminUserDetails(sessionId: string): ErrorObj | UserDetailsObj {
+const adminUserDetails = (sessionId: string): ErrorObj | UserDetailsObj => {
   const user = getUser(sessionId);
   if (!user) {
     return { error: 'User does not exist' };
@@ -129,7 +129,7 @@ function adminUserDetails(sessionId: string): ErrorObj | UserDetailsObj {
       numFailedPasswordsSinceLastLogin: user.numFailedPasswordsSinceLastLogin,
     },
   };
-}
+};
 
 /**
  * Directly modifies the admin user's information given the user's current details
@@ -142,26 +142,26 @@ function adminUserDetails(sessionId: string): ErrorObj | UserDetailsObj {
  * @returns {Object}
  */
 
-// function adminUserDetailsUpdate(
-//   userId: number,
-//   email: string,
-//   nameFirst: string,
-//   nameLast: string
-// ): EmptyObj | ErrorObj {
-//   const user = getUser(userId);
+const adminUserDetailsUpdate = (
+  sessionId: string,
+  email: string,
+  nameFirst: string,
+  nameLast: string
+): EmptyObj | ErrorObj => {
+  const user = getUser(sessionId);
 
-//   if (!user) return { error: 'User does not exist' };
-//   if (isEmailExists(email) && user.email !== email) return { error: 'Email already in use' };
-//   if (!isEmailValid(email)) return { error: 'Not an email' };
-//   if (!isAuthNameValid(nameFirst)) return { error: 'Invalid first name' };
-//   if (!isAuthNameValid(nameLast)) return { error: 'Invalid last name' };
+  if (!user) return { error: 'User does not exist' };
+  if (isEmailExists(email) && user.email !== email) return { error: 'Email already in use' };
+  if (!isEmailValid(email)) return { error: 'Not an email' };
+  if (!isAuthNameValid(nameFirst)) return { error: 'Invalid first name' };
+  if (!isAuthNameValid(nameLast)) return { error: 'Invalid last name' };
 
-//   user.email = email;
-//   user.nameFirst = nameFirst;
-//   user.nameLast = nameLast;
+  user.email = email;
+  user.nameFirst = nameFirst;
+  user.nameLast = nameLast;
 
-//   return {};
-// }
+  return {};
+};
 
 /**
  * Given details relating to a password change,
@@ -216,7 +216,7 @@ function adminUserDetails(sessionId: string): ErrorObj | UserDetailsObj {
 export {
   adminAuthRegister,
   adminUserDetails,
-  // adminUserDetailsUpdate,
+  adminUserDetailsUpdate,
   adminAuthLogin,
   // adminUserPasswordUpdate,
 };
