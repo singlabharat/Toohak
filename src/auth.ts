@@ -206,7 +206,7 @@ function adminUserDetailsUpdate(
 export {
   adminAuthRegister,
   adminUserDetails,
-  // adminUserDetailsUpdate,
+  adminUserDetailsUpdate,
   adminAuthLogin,
   // adminUserPasswordUpdate,
 };
