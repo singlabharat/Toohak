@@ -173,50 +173,52 @@ const adminUserDetailsUpdate = (
  *
  * @returns {Object}
  */
-// function adminUserPasswordUpdate(
-//   userId: number,
-//   oldPassword: string,
-//   newPassword: string
-// ): EmptyObj | ErrorObj {
-//   const user = getUser(userId);
-//   // check if userId valid
-//   if (!user) {
-//     return { error: 'userId is not valid' };
-//   }
+const adminUserPasswordUpdate = (
+  sessionId: string,
+  oldPassword: string,
+  newPassword: string
+): EmptyObj | ErrorObj => {
+  const user = getUser(sessionId);
 
-//   // check if the old password is correct
-//   if (user.password !== oldPassword) {
-//     return { error: 'the old Password is not the correct old password.' };
-//   }
+  // Check if the session is valid
+  if (!user) {
+    return { error: 'Session is empty or invalid' };
+  }
 
-//   // check if the old password and new password are the same
-//   if (oldPassword === newPassword) {
-//     return { error: 'the old and new passwords match!' };
-//   }
+  // Check if the old password matches
+  if (!isPasswordCorrect(user.email, oldPassword)) {
+    return { error: 'Old Password is not the correct old password' };
+  }
 
-//   // check if the new password has been used in the past
-//   if (user.passwordsUsed.includes(newPassword)) {
-//     return { error: 'This password has been used before!' };
-//   }
+  // Check if the old password and new password match
+  if (oldPassword === newPassword) {
+    return { error: 'Old Password and New Password match exactly' };
+  }
 
-//   // check if the new password is at least 8 characters, has at least one letter and number.
-//   if (!isPasswordValid(newPassword)) {
-//     return {
-//       error: 'This password is invalid.',
-//     };
-//   }
+  // Check if the new password has been used before
+  if (user.passwordsUsed.includes(newPassword)) {
+    return { error: 'New Password has already been used before by this user' };
+  }
 
-//   // if all crteria are met, successfully update the new password
-//   user.passwordsUsed.push(newPassword);
-//   user.password = newPassword;
+  // Check if the new password is valid
+  if (!isPasswordValid(newPassword)) {
+    return {
+      error:
+        'Invalid password entered!',
+    };
+  }
 
-//   return {};
-// }
+  // Update the password
+  user.password = newPassword;
+  user.passwordsUsed.push(newPassword);
+
+  return {};
+};
 
 export {
   adminAuthRegister,
   adminUserDetails,
   adminUserDetailsUpdate,
   adminAuthLogin,
-  // adminUserPasswordUpdate,
+  adminUserPasswordUpdate,
 };
