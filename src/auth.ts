@@ -73,25 +73,25 @@ const adminAuthRegister = (
  *
  */
 
-function adminAuthLogin(email: string, password: string): ErrorObj | UserIdObj {
-  const data = getData();
-  // check if email exists
-  if (!isEmailExists(email)) {
-    return { error: 'Email address is non-existent' };
-  }
-  const user = data.users.find((user) => user.email === email);
-  // check if password correct for the email provided
-  if (!isPasswordCorrect(email, password)) {
-    user.numFailedPasswordsSinceLastLogin++;
-    return { error: 'Incorrect password entered' };
-  }
+// function adminAuthLogin(email: string, password: string): ErrorObj | UserIdObj {
+//   const data = getData();
+//   // check if email exists
+//   if (!isEmailExists(email)) {
+//     return { error: 'Email address is non-existent' };
+//   }
+//   const user = data.users.find((user) => user.email === email);
+//   // check if password correct for the email provided
+//   if (!isPasswordCorrect(email, password)) {
+//     user.numFailedPasswordsSinceLastLogin++;
+//     return { error: 'Incorrect password entered' };
+//   }
 
-  // for valid entries
+//   // for valid entries
 
-  user.numSuccessfulLogins++;
-  user.numFailedPasswordsSinceLastLogin = 0;
-  return { userId: user.userId };
-}
+//   user.numSuccessfulLogins++;
+//   user.numFailedPasswordsSinceLastLogin = 0;
+//   return { userId: user.userId };
+// }
 
 /**
  * Given a user Id, returns information on the user
@@ -105,7 +105,7 @@ function adminAuthLogin(email: string, password: string): ErrorObj | UserIdObj {
  *   {integer} numSuccessfulLogins - Number of successful logins into specific user's Toohak account
  *   {integer} numFailedPasswordsSinceLastLogin - Number of failed passwords before logging in
  */
-function adminUserDetails(sessionId: string): ErrorObj | UserDetailsObj {
+const adminUserDetails = (sessionId: string): ErrorObj | UserDetailsObj => {
   const user = getUser(sessionId);
   if (!user) {
     return { error: 'User does not exist' };
@@ -119,7 +119,7 @@ function adminUserDetails(sessionId: string): ErrorObj | UserDetailsObj {
       numFailedPasswordsSinceLastLogin: user.numFailedPasswordsSinceLastLogin,
     },
   };
-}
+};
 
 /**
  * Directly modifies the admin user's information given the user's current details
@@ -132,12 +132,12 @@ function adminUserDetails(sessionId: string): ErrorObj | UserDetailsObj {
  * @returns {Object}
  */
 
-function adminUserDetailsUpdate(
+const adminUserDetailsUpdate = (
   sessionId: string,
   email: string,
   nameFirst: string,
   nameLast: string
-): EmptyObj | ErrorObj {
+): EmptyObj | ErrorObj => {
   const user = getUser(sessionId);
 
   if (!user) return { error: 'User does not exist' };
@@ -151,7 +151,7 @@ function adminUserDetailsUpdate(
   user.nameLast = nameLast;
 
   return {};
-}
+};
 
 /**
  * Given details relating to a password change,
