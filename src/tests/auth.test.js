@@ -5,8 +5,7 @@
 //   adminUserPasswordUpdate,
 // } from '../auth';
 
-import { post, del } from '../helper';
-
+import { post, del, get } from '../helper';
 /*
 ----------------------------
 Testing for adminAuthRegister
@@ -28,7 +27,7 @@ describe('adminAuthRegister', () => {
       });
       expect(res.statusCode).toBe(200);
       expect(res.body).toStrictEqual({
-        sessionId: expect.any(String)
+        sessionId: expect.any(String),
       });
     });
   });
@@ -39,7 +38,7 @@ describe('adminAuthRegister', () => {
         email: 'duplicate@example.com',
         password: 'AnotherPass123!',
         nameFirst: 'Maanit',
-        nameLast: 'Goyal'
+        nameLast: 'Goyal',
       });
       const res = post('/v1/admin/auth/register', {
         email: 'duplicate@example.com',
@@ -56,7 +55,7 @@ describe('adminAuthRegister', () => {
         email: 'invalid-email',
         password: 'ValidPass123!',
         nameFirst: 'Maanit',
-        nameLast: 'Goyal'
+        nameLast: 'Goyal',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -67,7 +66,7 @@ describe('adminAuthRegister', () => {
         email: 'maanit@example.com',
         password: 'ValidPass123!',
         nameFirst: 'Maanit@123',
-        nameLast: 'Goyal'
+        nameLast: 'Goyal',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -78,7 +77,7 @@ describe('adminAuthRegister', () => {
         email: 'maanit@example.com',
         password: 'ValidPass123!',
         nameFirst: 'Maanit',
-        nameLast: 'Goyal#1'
+        nameLast: 'Goyal#1',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -89,7 +88,7 @@ describe('adminAuthRegister', () => {
         email: 'maanit@example.com',
         password: 'ValidPass123!',
         nameFirst: 'M',
-        nameLast: 'Goyal1'
+        nameLast: 'Goyal1',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -100,7 +99,7 @@ describe('adminAuthRegister', () => {
         email: 'maanit@example.com',
         password: 'ValidPass123!',
         nameFirst: 'Maanit',
-        nameLast: 'G'
+        nameLast: 'G',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -111,7 +110,7 @@ describe('adminAuthRegister', () => {
         email: 'maanit@example.com',
         password: 'Short1!',
         nameFirst: 'Maanit',
-        nameLast: 'Goyal'
+        nameLast: 'Goyal',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -122,7 +121,7 @@ describe('adminAuthRegister', () => {
         email: 'maanit@example.com',
         password: 'NoNumbers!',
         nameFirst: 'Maanit',
-        nameLast: 'Goyal'
+        nameLast: 'Goyal',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -133,7 +132,7 @@ describe('adminAuthRegister', () => {
         email: 'maanit@example.com',
         password: '12345678!',
         nameFirst: 'Maanit',
-        nameLast: 'Goyal'
+        nameLast: 'Goyal',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -144,7 +143,7 @@ describe('adminAuthRegister', () => {
         email: 'maanit@example.com',
         password: '',
         nameFirst: 'Maanit',
-        nameLast: 'Goyal'
+        nameLast: 'Goyal',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -155,7 +154,7 @@ describe('adminAuthRegister', () => {
         email: 'maanit@example.com',
         password: '12345678!',
         nameFirst: 'Maanit'.repeat(21),
-        nameLast: 'Goyal'
+        nameLast: 'Goyal',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -166,7 +165,7 @@ describe('adminAuthRegister', () => {
         email: 'maanit@example.com',
         password: '12345678!',
         nameFirst: 'Maanit',
-        nameLast: 'Goyal'.repeat(21)
+        nameLast: 'Goyal'.repeat(21),
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -250,63 +249,46 @@ Testing for adminAuthLogin
 // ----------------------------
 // Testing for adminUserDetails
 // ----------------------------
-// **/
-// describe('Testing adminUserDetails', () => {
-//   let sampleUser;
-//   beforeEach(() => {
-//     sampleUser = adminAuthRegister('email@sample.com', 'samplePassword123', 'Franz', 'Goseco');
-//   });
 
-//   describe('Successful Cases', () => {
-//     test('adminUserDetails: successful returning of user information', () => {
-//       expect(adminUserDetails(sampleUser.userId)).toStrictEqual({
-//         user: {
-//           userId: sampleUser.userId,
-//           name: 'Franz Goseco',
-//           email: 'email@sample.com',
-//           numSuccessfulLogins: expect.any(Number),
-//           numFailedPasswordsSinceLastLogin: expect.any(Number),
-//         },
-//       });
-//     });
+describe('Testing adminUserDetails', () => {
+  let sessionId;
+  beforeEach(() => {
+    const registerRes = post('/v1/admin/auth/register', {
+      email: 'email@sample.com',
+      password: 'samplePassword123',
+      nameFirst: 'Franz',
+      nameLast: 'Goseco',
+    });
+    sessionId = registerRes.body.sessionId;
+  });
 
-//     test('adminUserDetails: successful returning of information of multiple users', () => {
-//       const sampleUser2 = adminAuthRegister(
-//         'email2@sample.com',
-//         'samplePassword2',
-//         'Ronald',
-//         'McDonald'
-//       );
-//       expect(adminUserDetails(sampleUser.userId)).toStrictEqual({
-//         user: {
-//           userId: sampleUser.userId,
-//           name: 'Franz Goseco',
-//           email: 'email@sample.com',
-//           numSuccessfulLogins: expect.any(Number),
-//           numFailedPasswordsSinceLastLogin: expect.any(Number),
-//         },
-//       });
-//       expect(adminUserDetails(sampleUser2.userId)).toStrictEqual({
-//         user: {
-//           userId: sampleUser2.userId,
-//           name: 'Ronald McDonald',
-//           email: 'email2@sample.com',
-//           numSuccessfulLogins: expect.any(Number),
-//           numFailedPasswordsSinceLastLogin: expect.any(Number),
-//         },
-//       });
-//     });
-//   });
+  describe('Successful Cases', () => {
+    test('adminUserDetails: successful returning of user details', () => {
+      const detailsRes = get('/v1/admin/user/details', { sessionId });
+      expect(detailsRes.statusCode).toStrictEqual(200);
+      expect(detailsRes.body).toStrictEqual({
+        user: {
+          userId: expect.any(Number),
+          name: 'Franz Goseco',
+          email: 'email@sample.com',
+          numSuccessfulLogins: 1,
+          numFailedPasswordsSinceLastLogin: 0,
+        },
+      });
+    });
+  });
 
-//   describe('Failure Cases', () => {
-//     test('adminUserDetails: return error message for invalid userId', () => {
-//       expect(adminUserDetails(sampleUser.userId + 1)).
-//        toStrictEqual({ error: expect.any(String) });
-//     });
-//   });
-// });
+  describe('Failure Cases', () => {
+    test('adminUserDetails: return error message for invalid sessionId', () => {
+      const falseSessId = 'abdcefg';
+      const detailsRes = get('/v1/admin/user/details', { falseSessId });
+      expect(detailsRes.statusCode).toStrictEqual(401);
+      expect(detailsRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
+});
 
-// /*
+//
 // ----------------------------------
 // Testing for adminUserDetailsUpdate
 // ----------------------------------
