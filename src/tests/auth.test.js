@@ -265,14 +265,14 @@ describe('Testing adminUserDetails', () => {
   });
 
   describe('Successful Cases', () => {
-    test('adminUserDetails: successful returning of user information', () => {
+    test('adminUserDetails: successful returning of user details', () => {
       const detailsRes = get('/v1/admin/user/details', { sessionId });
       expect(detailsRes.statusCode).toStrictEqual(200);
 
       const data = getData();
       const userId = data.sessionMap[sessionId];
 
-      expect(JSON.parse(detailsRes.body.toString())).toStrictEqual({
+      expect(detailsRes.body).toStrictEqual({
         user: {
           userId: userId,
           name: 'Franz Goseco',
@@ -285,11 +285,11 @@ describe('Testing adminUserDetails', () => {
   });
 
   describe('Failure Cases', () => {
-    test('adminUserDetails: return error message for invalid userId', () => {
+    test('adminUserDetails: return error message for invalid sessionId', () => {
       const falseSessId = sessionId + '1';
       const detailsRes = get('/v1/admin/user/details', { falseSessId });
       expect(detailsRes.statusCode).toStrictEqual(401);
-      expect(JSON.parse(detailsRes.body.toString())).toStrictEqual({ error: expect.any(String) });
+      expect(detailsRes.body).toStrictEqual({ error: expect.any(String) });
     });
   });
 });
