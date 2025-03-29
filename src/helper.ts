@@ -1,12 +1,98 @@
 /** Importing Packages!
- * Importing getData function from dataStore.js file.
- * Importing isEmail function from validator package (npm).
  */
 
 import { getData } from './dataStore';
-import { UserObj } from './interface';
-import validator from 'validator';
+import { ResponseObj, UserObj } from './interface';
+import isEmail from 'validator/lib/isEmail';
+
+import request from 'sync-request-curl';
+import { port, url } from './config.json';
+
+const SERVER_URL = `${url}:${port}`;
+const TIMEOUT_MS = 5 * 1000;
+
 const data = getData();
+
+/**
+ * Wrapper function to make POST requests
+ *
+ * @param {string} route
+ * @param {object} json - details to pass to the request
+ *
+ * @returns {object}
+ *   {object} body - the response
+ *   {integer} statusCode
+ */
+const post = (route: string, json: any): ResponseObj => {
+  const res = request('POST', SERVER_URL + route, { json, timeout: TIMEOUT_MS });
+  return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
+};
+
+/**
+ * Wrapper function to make GET requests
+ *
+ * @param {string} route
+ * @param {object} qs - query string parameters in the request
+ *
+ * @returns {object}
+ *   {object} body - the response
+ *   {integer} statusCode
+ */
+const get = (route: string, qs: any): ResponseObj => {
+  const res = request('GET', SERVER_URL + route, { qs, timeout: TIMEOUT_MS });
+  return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
+};
+
+/**
+ * Wrapper function to make PUT requests
+ *
+ * @param {string} route
+ * @param {object} json - details to pass to the request
+ *
+ * @returns {object}
+ *   {object} body - the response
+ *   {integer} statusCode
+ */
+const put = (route: string, json: any): ResponseObj => {
+  const res = request('PUT', SERVER_URL + route, { json, timeout: TIMEOUT_MS });
+  return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
+};
+
+/**
+ * Wrapper function to make DELETE requests
+ *
+ * @param {string} route
+ * @param {object} qs - query string parameters in the request
+ *
+ * @returns {object}
+ *   {object} body - the response
+ *   {integer} statusCode
+ */
+const del = (route: string, qs: any): ResponseObj => {
+  const res = request('DELETE', SERVER_URL + route, { qs, timeout: TIMEOUT_MS });
+  return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
+};
+
+/** Returns current time (in s)
+ *
+ * @returns {number} time
+ */
+function getCurrentTime(): number {
+  return Math.floor(Date.now() / 1000);
+}
+
+/**
+ * Generates a random numeric session ID of a given length.
+ *
+ * @returns {string} Randomly generated session ID
+ */
+const generateSessionId = (length: number = 6): string => {
+  let sessionId = '';
+  for (let i = 0; i < length; i++) {
+    sessionId += Math.floor(Math.random() * 10);
+  }
+  return sessionId;
+};
 
 /** Checks if an email address is valid.
  *
@@ -14,7 +100,7 @@ const data = getData();
  * @returns {boolean} True if email is valid, false otherwise.
  */
 function isEmailValid(email: string): boolean {
-  return validator.isEmail(email);
+  return isEmail(email);
 }
 
 /** Checks if an email address already exists.
@@ -83,13 +169,18 @@ function isPasswordCorrect(email: string, password: string): boolean {
   return user.password === password;
 }
 
-/** Returns user obejct that corresponds to userId, or undefined if user doesn't exist
+/**
+ * Returns user object based on a sessionId,
+ * or undefined if the session is invalid.
  *
- * @param {number} userId - The user ID to validate.
- * @returns {object | undefined} - user Object that holds user's information
- * | undefined - if user does not exist
+ * @param {string} sessionId - The session ID to validate.
+ * @returns {UserObj | undefined} - The user object if valid, else undefined.
  */
-function getUser(userId: number): UserObj | undefined {
+function getUser(sessionId: string): UserObj | undefined {
+  const data = getData();
+  const userId = data.sessionMap[sessionId];
+  if (!userId) return undefined;
+
   return data.users.find((user) => user.userId === userId);
 }
 
@@ -103,7 +194,7 @@ function isQuizNameValid(quizName: string): boolean {
     return false;
   }
 
-  const quiz = data.quizzes.find((quiz) => quiz.quizName === quizName);
+  const quiz = data.quizzes.find((quiz) => quiz.name === quizName);
 
   if (quiz) {
     return false;
@@ -133,6 +224,12 @@ function isQuizIdValid(quizId: number): boolean {
 }
 
 export {
+  post,
+  get,
+  put,
+  del,
+  getCurrentTime,
+  generateSessionId,
   isEmailValid,
   isEmailExists,
   isAuthNameValid,

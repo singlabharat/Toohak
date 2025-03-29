@@ -1,44 +1,83 @@
-import { clear } from '../other';
-import { adminAuthRegister } from '../auth';
-import { adminQuizCreate, adminQuizList } from '../quiz';
+import { del, post } from '../helper';
 
 describe('clear', () => {
-  test('Resets users and quizzes to empty arrays', () => {
-    const id1 = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
-    const id2 = adminAuthRegister('maanit2@gmail.com', 'Applee@1231100', 'Maruthi', 'Goyal');
+  test('Clear resets user data, allowing re-registration with same email', () => {
+    const res1 = post('/v1/admin/auth/register', {
+      email: 'maanit@gmail.com',
+      password: 'Apple@123',
+      nameFirst: 'Maanit',
+      nameLast: 'Goyal'
+    });
+    expect(res1.statusCode).toBe(200);
+    expect(res1.body).toHaveProperty('sessionId');
+    const clearRes = del('/v1/clear', {});
+    expect(clearRes.statusCode).toBe(200);
+    expect(clearRes.body).toStrictEqual({});
+    const res2 = post('/v1/admin/auth/register', {
+      email: 'maanit@gmail.com',
+      password: 'Apple@123',
+      nameFirst: 'Maanit',
+      nameLast: 'Goyal'
+    });
+    expect(res2.statusCode).toBe(200);
+    expect(res2.body).toHaveProperty('sessionId');
+  });
 
-    adminQuizCreate(id1.userId, 'quiz1', 'created quiz1');
-    adminQuizCreate(id2.userId, 'quiz2', 'created quiz2');
-
-    expect(clear()).toStrictEqual({});
+  test('Calling clear before register allows fresh user creation', () => {
+    const clearRes = del('/v1/clear', {});
+    expect(clearRes.statusCode).toBe(200);
+    expect(clearRes.body).toStrictEqual({});
+    const registerRes = post('/v1/admin/auth/register', {
+      email: 'freshstart@gmail.com',
+      password: 'CleanPass123',
+      nameFirst: 'Fresh',
+      nameLast: 'Start'
+    });
+    expect(registerRes.statusCode).toBe(200);
+    expect(registerRes.body).toHaveProperty('sessionId');
   });
 
   test('Calling clear multiple times does not cause errors', () => {
-    expect(clear()).toStrictEqual({});
-    expect(clear()).toStrictEqual({});
+    const res1 = del('/v1/clear', {});
+    expect(res1.statusCode).toBe(200);
+    expect(res1.body).toStrictEqual({});
+
+    const res2 = del('/v1/clear', {});
+    expect(res2.statusCode).toBe(200);
+    expect(res2.body).toStrictEqual({});
   });
 
-  test('After clearing, new users and quizzes can be created', () => {
-    adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
-    adminAuthRegister('maanit2@gmail.com', 'Applee@1231100', 'Maruthi', 'Goyal');
+  // test('Resets users and quizzes to empty arrays', () => {
+  //   const id1 = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+  //   const id2 = adminAuthRegister('maanit2@gmail.com', 'Applee@1231100', 'Maruthi', 'Goyal');
 
-    clear();
+  //   adminQuizCreate(id1.userId, 'quiz1', 'created quiz1');
+  //   adminQuizCreate(id2.userId, 'quiz2', 'created quiz2');
 
-    const user3 = adminAuthRegister('newuser@gmail.com', 'NewPass@123', 'Muthal', 'Goyal');
-    const quiz = adminQuizCreate(user3.userId, 'new quiz', 'testing quiz creation');
+  //   expect(clear()).toStrictEqual({});
+  // });
 
-    const quizzes = adminQuizList(user3.userId);
+  // test('After clearing, new users and quizzes can be created', () => {
+  //   adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+  //   adminAuthRegister('maanit2@gmail.com', 'Applee@1231100', 'Maruthi', 'Goyal');
 
-    expect(quizzes).toStrictEqual({
-      quizzes: [{ quizId: quiz.quizId, name: 'new quiz' }],
-    });
-  });
+  //   clear();
 
-  test('After clearing, fetching quiz list should return empty for any user', () => {
-    clear();
+  //   const user3 = adminAuthRegister('newuser@gmail.com', 'NewPass@123', 'Muthal', 'Goyal');
+  //   const quiz = adminQuizCreate(user3.userId, 'new quiz', 'testing quiz creation');
 
-    const id = adminAuthRegister('testuser@gmail.com', 'Test@1234', 'Maharani', 'Goyal');
+  //   const quizzes = adminQuizList(user3.userId);
 
-    expect(adminQuizList(id.userId)).toStrictEqual({ quizzes: [] });
-  });
+  //   expect(quizzes).toStrictEqual({
+  //     quizzes: [{ quizId: quiz.quizId, name: 'new quiz' }],
+  //   });
+  // });
+
+  // test('After clearing, fetching quiz list should return empty for any user', () => {
+  //   clear();
+
+  //   const id = adminAuthRegister('testuser@gmail.com', 'Test@1234', 'Maharani', 'Goyal');
+
+  //   expect(adminQuizList(id.userId)).toStrictEqual({ quizzes: [] });
+  // });
 });

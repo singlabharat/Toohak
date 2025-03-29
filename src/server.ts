@@ -8,6 +8,9 @@ import sui from 'swagger-ui-express';
 import fs from 'fs';
 import path from 'path';
 import process from 'process';
+import { adminAuthRegister, adminUserDetails } from './auth';
+import { adminQuizList } from './quiz';
+import { clear } from './other';
 // import request from 'sync-request-curl';
 
 // const HUGGINGFACE_API_TOKEN = process.env.HUGGINGFACE_API_TOKEN;
@@ -46,6 +49,58 @@ app.get('/echo', (req: Request, res: Response) => {
   }
 
   return res.json(result);
+});
+
+// Server function for adminAuthRegister
+
+app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
+  const { email, password, nameFirst, nameLast } = req.body;
+
+  const result = adminAuthRegister(email, password, nameFirst, nameLast);
+
+  if ('error' in result) {
+    res.status(400).json(result);
+    return;
+  }
+
+  res.status(200).json(result);
+});
+
+// Server function for adminUserDetails
+
+app.get('/v1/admin/user/details', (req: Request, res: Response) => {
+  const sessionId = req.query.sessionId as string;
+
+  const result = adminUserDetails(sessionId);
+
+  if ('error' in result) {
+    res.status(401).json(result);
+    return;
+  }
+
+  res.status(200).json(result);
+});
+
+// Server function for clear
+
+app.delete('/v1/clear', (req: Request, res: Response) => {
+  const result = clear();
+  res.status(200).json(result);
+});
+
+// Server function for adminQuizList
+
+app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
+  const sessionId = req.query.sessionId as string;
+
+  const result = adminQuizList(sessionId);
+
+  if ('error' in result) {
+    res.status(401).json(result);
+    return;
+  }
+
+  res.status(200).json(result);
 });
 
 // ====================================================================

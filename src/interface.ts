@@ -4,6 +4,11 @@ interface ErrorObj {
   error: string;
 }
 
+interface ResponseObj {
+  body: any;
+  statusCode: number;
+}
+
 interface UserObj {
   userId: number;
   email: string;
@@ -18,6 +23,16 @@ interface UserObj {
 
 interface UserIdObj {
   userId: number;
+}
+
+interface UserSessionObj {
+  sessionId: string;
+}
+
+interface DataStore {
+  users: UserObj[];
+  quizzes: QuizObj[];
+  sessionMap: Record<string, number>;
 }
 
 interface UserDetailsObj {
@@ -51,4 +66,16 @@ interface QuizIdObj {
   quizId: number;
 }
 
-export { EmptyObj, ErrorObj, UserObj, UserIdObj, UserDetailsObj, QuizObj, QuizListObj, QuizIdObj };
+export {
+  EmptyObj,
+  ErrorObj,
+  ResponseObj,
+  UserObj,
+  UserIdObj,
+  UserDetailsObj,
+  QuizObj,
+  QuizListObj,
+  QuizIdObj,
+  UserSessionObj,
+  DataStore
+};
