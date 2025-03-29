@@ -2,7 +2,7 @@ import {
   EmptyObj,
   ErrorObj,
   UserObj,
-  UserIdObj,
+  // UserIdObj,
   UserDetailsObj,
   UserSessionObj,
 } from './interface';
