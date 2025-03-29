@@ -383,49 +383,69 @@ describe('Testing adminUserDetailsUpdate', () => {
     });
 
     test('invalid nameFirst - invalid characters error message', () => {
-      expect(
-        adminUserDetailsUpdate(sampleUser.userId, 'newmail@gmail.com', 'H123@#', 'Franz')
-      ).toStrictEqual({ error: expect.any(String) });
+      const detailsUpdateRes = put('/v1/admin/user/details', {
+        sessionId,
+        email: 'newmail@gmail.com',
+        nameFirst: 'H123@#',
+        nameLast: 'Franz',
+      });
+      expect(detailsUpdateRes.statusCode).toStrictEqual(400);
+      expect(detailsUpdateRes.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('invalid nameFirst - too short error message', () => {
-      expect(
-        adminUserDetailsUpdate(sampleUser.userId, 'newmail@gmail.com', 'H', 'Franz')
-      ).toStrictEqual({ error: expect.any(String) });
+      const detailsUpdateRes = put('/v1/admin/user/details', {
+        sessionId,
+        email: 'newmail@gmail.com',
+        nameFirst: 'H',
+        nameLast: 'Franz',
+      });
+      expect(detailsUpdateRes.statusCode).toStrictEqual(400);
+      expect(detailsUpdateRes.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('invalid nameFirst - too long error message', () => {
-      expect(
-        adminUserDetailsUpdate(
-          sampleUser.userId,
-          'newmail@gmail.com',
-          'Reallyreallyreallylongname',
-          'Franz'
-        )
-      ).toStrictEqual({ error: expect.any(String) });
+      const detailsUpdateRes = put('/v1/admin/user/details', {
+        sessionId,
+        email: 'newmail@gmail.com',
+        nameFirst: 'Reallyreallyreallylongname',
+        nameLast: 'Franz',
+      });
+      expect(detailsUpdateRes.statusCode).toStrictEqual(400);
+      expect(detailsUpdateRes.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('invalid nameLast - invalid characters error message', () => {
-      expect(
-        adminUserDetailsUpdate(sampleUser.userId, 'newmail@gmail.com', 'Archduke', 'H123@#')
-      ).toStrictEqual({ error: expect.any(String) });
+      const detailsUpdateRes = put('/v1/admin/user/details', {
+        sessionId,
+        email: 'newmail@gmail.com',
+        nameFirst: 'Archduke',
+        nameLast: 'H123@#',
+      });
+      expect(detailsUpdateRes.statusCode).toStrictEqual(400);
+      expect(detailsUpdateRes.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('invalid nameLast - too short error message', () => {
-      expect(
-        adminUserDetailsUpdate(sampleUser.userId, 'newmail@gmail.com', 'Archduke', 'H')
-      ).toStrictEqual({ error: expect.any(String) });
+      const detailsUpdateRes = put('/v1/admin/user/details', {
+        sessionId,
+        email: 'newmail@gmail.com',
+        nameFirst: 'Archduke',
+        nameLast: 'H',
+      });
+      expect(detailsUpdateRes.statusCode).toStrictEqual(400);
+      expect(detailsUpdateRes.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('invalid nameLast - too long error message', () => {
-      expect(
-        adminUserDetailsUpdate(
-          sampleUser.userId,
-          'newmail@gmail.com',
-          'Archduke',
-          'Reallyreallyreallylongname'
-        )
-      ).toStrictEqual({ error: expect.any(String) });
+      const detailsUpdateRes = put('/v1/admin/user/details', {
+        sessionId,
+        email: 'newmail@gmail.com',
+        nameFirst: 'Archduke',
+        nameLast: 'Reallyreallyreallylongname',
+      });
+      expect(detailsUpdateRes.statusCode).toStrictEqual(400);
+      expect(detailsUpdateRes.body).toStrictEqual({ error: expect.any(String) });
     });
   });
 });
