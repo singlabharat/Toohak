@@ -1,5 +1,5 @@
 import {
-  // EmptyObj,
+  EmptyObj,
   ErrorObj,
   UserObj,
   UserIdObj,
@@ -132,26 +132,26 @@ function adminUserDetails(sessionId: string): ErrorObj | UserDetailsObj {
  * @returns {Object}
  */
 
-// function adminUserDetailsUpdate(
-//   userId: number,
-//   email: string,
-//   nameFirst: string,
-//   nameLast: string
-// ): EmptyObj | ErrorObj {
-//   const user = getUser(userId);
+function adminUserDetailsUpdate(
+  sessionId: string,
+  email: string,
+  nameFirst: string,
+  nameLast: string
+): EmptyObj | ErrorObj {
+  const user = getUser(sessionId);
 
-//   if (!user) return { error: 'User does not exist' };
-//   if (isEmailExists(email) && user.email !== email) return { error: 'Email already in use' };
-//   if (!isEmailValid(email)) return { error: 'Not an email' };
-//   if (!isAuthNameValid(nameFirst)) return { error: 'Invalid first name' };
-//   if (!isAuthNameValid(nameLast)) return { error: 'Invalid last name' };
+  if (!user) return { error: 'User does not exist' };
+  if (isEmailExists(email) && user.email !== email) return { error: 'Email already in use' };
+  if (!isEmailValid(email)) return { error: 'Not an email' };
+  if (!isAuthNameValid(nameFirst)) return { error: 'Invalid first name' };
+  if (!isAuthNameValid(nameLast)) return { error: 'Invalid last name' };
 
-//   user.email = email;
-//   user.nameFirst = nameFirst;
-//   user.nameLast = nameLast;
+  user.email = email;
+  user.nameFirst = nameFirst;
+  user.nameLast = nameLast;
 
-//   return {};
-// }
+  return {};
+}
 
 /**
  * Given details relating to a password change,
