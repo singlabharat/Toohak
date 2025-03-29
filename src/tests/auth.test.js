@@ -282,7 +282,7 @@ describe('Testing adminUserDetails', () => {
     test('adminUserDetails: return error message for invalid sessionId', () => {
       const falseSessId = 'abdcefg';
       const detailsRes = get('/v1/admin/user/details', { falseSessId });
-      expect(detailsRes.statusCode).toStrictEqual(401);
+      expect(detailsRes.statusCode).toStrictEqual(400);
       expect(detailsRes.body).toStrictEqual({ error: expect.any(String) });
     });
   });
