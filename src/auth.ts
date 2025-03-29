@@ -73,25 +73,25 @@ const adminAuthRegister = (
  *
  */
 
-// function adminAuthLogin(email: string, password: string): ErrorObj | UserIdObj {
-//   const data = getData();
-//   // check if email exists
-//   if (!isEmailExists(email)) {
-//     return { error: 'Email address is non-existent' };
-//   }
-//   const user = data.users.find((user) => user.email === email);
-//   // check if password correct for the email provided
-//   if (!isPasswordCorrect(email, password)) {
-//     user.numFailedPasswordsSinceLastLogin++;
-//     return { error: 'Incorrect password entered' };
-//   }
+function adminAuthLogin(email: string, password: string): ErrorObj | UserIdObj {
+  const data = getData();
+  // check if email exists
+  if (!isEmailExists(email)) {
+    return { error: 'Email address is non-existent' };
+  }
+  const user = data.users.find((user) => user.email === email);
+  // check if password correct for the email provided
+  if (!isPasswordCorrect(email, password)) {
+    user.numFailedPasswordsSinceLastLogin++;
+    return { error: 'Incorrect password entered' };
+  }
 
-//   // for valid entries
+  // for valid entries
 
-//   user.numSuccessfulLogins++;
-//   user.numFailedPasswordsSinceLastLogin = 0;
-//   return { userId: user.userId };
-// }
+  user.numSuccessfulLogins++;
+  user.numFailedPasswordsSinceLastLogin = 0;
+  return { userId: user.userId };
+}
 
 /**
  * Given a user Id, returns information on the user
