@@ -180,31 +180,31 @@ const adminUserPasswordUpdate = (
 ): EmptyObj | ErrorObj => {
   const user = getUser(sessionId);
 
-  // check  if session valid
+  // check if valid session
   if (!user) {
-    return { error: 'session empty or invalid' };
+    return { error: 'Session is empty or invalid' };
   }
 
-  // check if old password matches
+  // check if the old password matches
   if (!isPasswordCorrect(user.email, oldPassword)) {
-    return { error: 'old Password is not the correct old password' };
+    return { error: 'old password isnt the correct old password' };
   }
 
-  // Check if old password matches new
+  // check if the new and old password match
   if (oldPassword === newPassword) {
-    return { error: 'old password matches new password' };
+    return { error: 'the old and new password match' };
   }
 
-  // check if new password has been used before
+  // check if the new password has been used before
   if (user.passwordsUsed.includes(newPassword)) {
     return { error: 'new password has been used before' };
   }
 
-  // check if new password valid
+  // check if the new password is valid
   if (!isPasswordValid(newPassword)) {
     return {
       error:
-        'invalid password',
+        'invalid new password',
     };
   }
 

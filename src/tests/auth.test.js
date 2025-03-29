@@ -568,7 +568,7 @@ describe('adminUserPasswordUpdate', () => {
     //  test case four: invalid sessionId entered
     test('should throw error if invalid sessionId entered', () => {
       const res = put('/v1/admin/user/password', {
-        sessionId: 'invalidSessionId',
+        sessionId: '',
         oldPassword: 'Abc@123!',
         newPassword: 'newPassword@123',
       });
@@ -631,7 +631,7 @@ describe('adminUserPasswordUpdate', () => {
       const res = put('/v1/admin/user/password', {
         sessionId,
         oldPassword: 'Abc@123!',
-        newPassword: 'password',
+        newPassword: 'Password',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
