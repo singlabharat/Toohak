@@ -3,8 +3,8 @@ import {
   ErrorObj,
   UserObj,
   UserIdObj,
-  // UserDetailsObj,
-  UserSessionObj
+  UserDetailsObj,
+  UserSessionObj,
 } from './interface';
 import { getData } from './dataStore';
 
@@ -14,8 +14,8 @@ import {
   isAuthNameValid,
   isPasswordCorrect,
   isPasswordValid,
-  // getUser,
-  generateSessionId
+  getUser,
+  generateSessionId,
 } from './helper';
 /**
  * Register a user with an email, password, and names, then return their userId value.
@@ -59,7 +59,7 @@ const adminAuthRegister = (
   data.users.push(user);
   data.sessionMap[sessionId] = userId;
   return {
-    sessionId: sessionId
+    sessionId: sessionId,
   };
 };
 
@@ -105,21 +105,21 @@ function adminAuthLogin(email: string, password: string): ErrorObj | UserIdObj {
  *   {integer} numSuccessfulLogins - Number of successful logins into specific user's Toohak account
  *   {integer} numFailedPasswordsSinceLastLogin - Number of failed passwords before logging in
  */
-// function adminUserDetails(userId: number): ErrorObj | UserDetailsObj {
-//   const user = getUser(userId);
-//   if (!user) {
-//     return { error: 'User does not exist' };
-//   }
-//   return {
-//     user: {
-//       userId: userId,
-//       name: `${user.nameFirst} ${user.nameLast}`,
-//       email: user.email,
-//       numSuccessfulLogins: user.numSuccessfulLogins,
-//       numFailedPasswordsSinceLastLogin: user.numFailedPasswordsSinceLastLogin,
-//     },
-//   };
-// }
+function adminUserDetails(sessionId: string): ErrorObj | UserDetailsObj {
+  const user = getUser(sessionId);
+  if (!user) {
+    return { error: 'User does not exist' };
+  }
+  return {
+    user: {
+      userId: user.userId,
+      name: `${user.nameFirst} ${user.nameLast}`,
+      email: user.email,
+      numSuccessfulLogins: user.numSuccessfulLogins,
+      numFailedPasswordsSinceLastLogin: user.numFailedPasswordsSinceLastLogin,
+    },
+  };
+}
 
 /**
  * Directly modifies the admin user's information given the user's current details
