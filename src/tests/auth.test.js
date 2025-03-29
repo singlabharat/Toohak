@@ -6,8 +6,6 @@
 // } from '../auth';
 
 import { post, del, get } from '../helper';
-import { getData } from '../dataStore';
-
 /*
 ----------------------------
 Testing for adminAuthRegister
@@ -268,13 +266,9 @@ describe('Testing adminUserDetails', () => {
     test('adminUserDetails: successful returning of user details', () => {
       const detailsRes = get('/v1/admin/user/details', { sessionId });
       expect(detailsRes.statusCode).toStrictEqual(200);
-
-      const data = getData();
-      const userId = data.sessionMap[sessionId];
-
       expect(detailsRes.body).toStrictEqual({
         user: {
-          userId: userId,
+          userId: expect.any(Number),
           name: 'Franz Goseco',
           email: 'email@sample.com',
           numSuccessfulLogins: 1,
@@ -286,7 +280,7 @@ describe('Testing adminUserDetails', () => {
 
   describe('Failure Cases', () => {
     test('adminUserDetails: return error message for invalid sessionId', () => {
-      const falseSessId = sessionId + '1';
+      const falseSessId = 'abdcefg';
       const detailsRes = get('/v1/admin/user/details', { falseSessId });
       expect(detailsRes.statusCode).toStrictEqual(401);
       expect(detailsRes.body).toStrictEqual({ error: expect.any(String) });
