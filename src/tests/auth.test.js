@@ -343,9 +343,9 @@ describe('Testing adminUserDetailsUpdate', () => {
     });
 
     test('empty userId error message', () => {
-      const falseSessId = '';
+      const emptySessId = '';
       const detailsUpdateRes = put('/v1/admin/user/details', {
-        falseSessId,
+        emptySessId,
         email: 'email@sample.com',
         nameFirst: 'Archduke',
         nameLast: 'Franz',
@@ -355,10 +355,14 @@ describe('Testing adminUserDetailsUpdate', () => {
     });
 
     test('invalid email - email already is use error message', () => {
-      adminAuthRegister('email2@sample.com', 'samplePassword2', 'Ronald', 'McDonald');
-      expect(
-        adminUserDetailsUpdate(sampleUser.userId, 'email2@sample.com', 'Archduke', 'Franz')
-      ).toStrictEqual({ error: expect.any(String) });
+      const detailsUpdateRes = put('/v1/admin/user/details', {
+        falseSessId,
+        email: 'email@sample.com',
+        nameFirst: 'Archduke',
+        nameLast: 'Franz',
+      });
+      expect(detailsUpdateRes.statusCode).toStrictEqual(400);
+      expect(detailsUpdateRes.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('invalid email - does not satisfy validator.isEmail error message', () => {
