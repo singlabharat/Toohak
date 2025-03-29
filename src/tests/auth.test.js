@@ -5,8 +5,8 @@
 //   adminUserPasswordUpdate,
 // } from '../auth';
 
-import { post, del, get } from "../helper";
-import { getData } from "../dataStore";
+import { post, del, get } from '../helper';
+import { getData } from '../dataStore';
 
 /*
 ----------------------------
@@ -15,17 +15,17 @@ Testing for adminAuthRegister
 **/
 
 beforeEach(() => {
-  del("/v1/clear", {});
+  del('/v1/clear', {});
 });
 
-describe("adminAuthRegister", () => {
-  describe("Successful Cases", () => {
-    test("Registers a user with valid details and returns userId", () => {
-      const res = post("/v1/admin/auth/register", {
-        email: "mgoyal@gmail.com",
-        password: "Apple@12345",
-        nameFirst: "Maanit",
-        nameLast: "Goyal",
+describe('adminAuthRegister', () => {
+  describe('Successful Cases', () => {
+    test('Registers a user with valid details and returns userId', () => {
+      const res = post('/v1/admin/auth/register', {
+        email: 'mgoyal@gmail.com',
+        password: 'Apple@12345',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
       });
       expect(res.statusCode).toBe(200);
       expect(res.body).toStrictEqual({
@@ -34,140 +34,140 @@ describe("adminAuthRegister", () => {
     });
   });
 
-  describe("Failure Cases", () => {
-    test("Returns error when email is already in use", () => {
-      post("/v1/admin/auth/register", {
-        email: "duplicate@example.com",
-        password: "AnotherPass123!",
-        nameFirst: "Maanit",
-        nameLast: "Goyal",
+  describe('Failure Cases', () => {
+    test('Returns error when email is already in use', () => {
+      post('/v1/admin/auth/register', {
+        email: 'duplicate@example.com',
+        password: 'AnotherPass123!',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
       });
-      const res = post("/v1/admin/auth/register", {
-        email: "duplicate@example.com",
-        password: "Apple@12345",
-        nameFirst: "Parampara",
-        nameLast: "Goyal",
-      });
-      expect(res.statusCode).toBe(400);
-      expect(res.body).toStrictEqual({ error: expect.any(String) });
-    });
-
-    test("Returns error when email format is invalid", () => {
-      const res = post("/v1/admin/auth/register", {
-        email: "invalid-email",
-        password: "ValidPass123!",
-        nameFirst: "Maanit",
-        nameLast: "Goyal",
+      const res = post('/v1/admin/auth/register', {
+        email: 'duplicate@example.com',
+        password: 'Apple@12345',
+        nameFirst: 'Parampara',
+        nameLast: 'Goyal',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    test("Returns error when first name contains invalid characters", () => {
-      const res = post("/v1/admin/auth/register", {
-        email: "maanit@example.com",
-        password: "ValidPass123!",
-        nameFirst: "Maanit@123",
-        nameLast: "Goyal",
+    test('Returns error when email format is invalid', () => {
+      const res = post('/v1/admin/auth/register', {
+        email: 'invalid-email',
+        password: 'ValidPass123!',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    test("Returns error when last name contains invalid characters", () => {
-      const res = post("/v1/admin/auth/register", {
-        email: "maanit@example.com",
-        password: "ValidPass123!",
-        nameFirst: "Maanit",
-        nameLast: "Goyal#1",
+    test('Returns error when first name contains invalid characters', () => {
+      const res = post('/v1/admin/auth/register', {
+        email: 'maanit@example.com',
+        password: 'ValidPass123!',
+        nameFirst: 'Maanit@123',
+        nameLast: 'Goyal',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    test("Returns error when first name is too short", () => {
-      const res = post("/v1/admin/auth/register", {
-        email: "maanit@example.com",
-        password: "ValidPass123!",
-        nameFirst: "M",
-        nameLast: "Goyal1",
+    test('Returns error when last name contains invalid characters', () => {
+      const res = post('/v1/admin/auth/register', {
+        email: 'maanit@example.com',
+        password: 'ValidPass123!',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal#1',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    test("Returns error when last name is too short", () => {
-      const res = post("/v1/admin/auth/register", {
-        email: "maanit@example.com",
-        password: "ValidPass123!",
-        nameFirst: "Maanit",
-        nameLast: "G",
+    test('Returns error when first name is too short', () => {
+      const res = post('/v1/admin/auth/register', {
+        email: 'maanit@example.com',
+        password: 'ValidPass123!',
+        nameFirst: 'M',
+        nameLast: 'Goyal1',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    test("Returns error when password is less than 8 characters", () => {
-      const res = post("/v1/admin/auth/register", {
-        email: "maanit@example.com",
-        password: "Short1!",
-        nameFirst: "Maanit",
-        nameLast: "Goyal",
+    test('Returns error when last name is too short', () => {
+      const res = post('/v1/admin/auth/register', {
+        email: 'maanit@example.com',
+        password: 'ValidPass123!',
+        nameFirst: 'Maanit',
+        nameLast: 'G',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    test("Returns error when password does not contain numbers", () => {
-      const res = post("/v1/admin/auth/register", {
-        email: "maanit@example.com",
-        password: "NoNumbers!",
-        nameFirst: "Maanit",
-        nameLast: "Goyal",
+    test('Returns error when password is less than 8 characters', () => {
+      const res = post('/v1/admin/auth/register', {
+        email: 'maanit@example.com',
+        password: 'Short1!',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    test("Returns error when password does not contain letters", () => {
-      const res = post("/v1/admin/auth/register", {
-        email: "maanit@example.com",
-        password: "12345678!",
-        nameFirst: "Maanit",
-        nameLast: "Goyal",
+    test('Returns error when password does not contain numbers', () => {
+      const res = post('/v1/admin/auth/register', {
+        email: 'maanit@example.com',
+        password: 'NoNumbers!',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    test("Returns error when password is empty", () => {
-      const res = post("/v1/admin/auth/register", {
-        email: "maanit@example.com",
-        password: "",
-        nameFirst: "Maanit",
-        nameLast: "Goyal",
+    test('Returns error when password does not contain letters', () => {
+      const res = post('/v1/admin/auth/register', {
+        email: 'maanit@example.com',
+        password: '12345678!',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    test("Returns error when first name is too long", () => {
-      const res = post("/v1/admin/auth/register", {
-        email: "maanit@example.com",
-        password: "12345678!",
-        nameFirst: "Maanit".repeat(21),
-        nameLast: "Goyal",
+    test('Returns error when password is empty', () => {
+      const res = post('/v1/admin/auth/register', {
+        email: 'maanit@example.com',
+        password: '',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    test("Returns error when last name is too long", () => {
-      const res = post("/v1/admin/auth/register", {
-        email: "maanit@example.com",
-        password: "12345678!",
-        nameFirst: "Maanit",
-        nameLast: "Goyal".repeat(21),
+    test('Returns error when first name is too long', () => {
+      const res = post('/v1/admin/auth/register', {
+        email: 'maanit@example.com',
+        password: '12345678!',
+        nameFirst: 'Maanit'.repeat(21),
+        nameLast: 'Goyal',
+      });
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('Returns error when last name is too long', () => {
+      const res = post('/v1/admin/auth/register', {
+        email: 'maanit@example.com',
+        password: '12345678!',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal'.repeat(21),
       });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -252,21 +252,21 @@ Testing for adminAuthLogin
 // Testing for adminUserDetails
 // ----------------------------
 
-describe("Testing adminUserDetails", () => {
+describe('Testing adminUserDetails', () => {
   let sessionId;
   beforeEach(() => {
-    const registerRes = post("/v1/admin/auth/register", {
-      email: "email@sample.com",
-      password: "samplePassword123",
-      nameFirst: "Franz",
-      nameLast: "Goseco",
+    const registerRes = post('/v1/admin/auth/register', {
+      email: 'email@sample.com',
+      password: 'samplePassword123',
+      nameFirst: 'Franz',
+      nameLast: 'Goseco',
     });
     sessionId = registerRes.body.sessionId;
   });
 
-  describe("Successful Cases", () => {
-    test("adminUserDetails: successful returning of user information", () => {
-      const detailsRes = get("/v1/admin/user/details", { sessionId });
+  describe('Successful Cases', () => {
+    test('adminUserDetails: successful returning of user information', () => {
+      const detailsRes = get('/v1/admin/user/details', { sessionId });
       expect(detailsRes.statusCode).toStrictEqual(200);
 
       const data = getData();
@@ -275,50 +275,21 @@ describe("Testing adminUserDetails", () => {
       expect(JSON.parse(detailsRes.body.toString())).toStrictEqual({
         user: {
           userId: userId,
-          name: "Franz Goseco",
-          email: "email@sample.com",
+          name: 'Franz Goseco',
+          email: 'email@sample.com',
           numSuccessfulLogins: 1,
           numFailedPasswordsSinceLastLogin: 0,
         },
       });
     });
-    /** 
-     * -----------------------------------------------------------
-     * This test is no longer valid, as the user that is currently 
-     * logged in can only view their own details
-     * -----------------------------------------------------------
-     * test("adminUserDetails: successful returning of information of multiple users", () => {
-      const sampleUser2 = adminAuthRegister(
-        "email2@sample.com",
-        "samplePassword2",
-        "Ronald",
-        "McDonald"
-      );
-      expect(adminUserDetails(sampleUser.userId)).toStrictEqual({
-        user: {
-          userId: sampleUser.userId,
-          name: "Franz Goseco",
-          email: "email@sample.com",
-          numSuccessfulLogins: expect.any(Number),
-          numFailedPasswordsSinceLastLogin: expect.any(Number),
-        },
-      });
-      expect(adminUserDetails(sampleUser2.userId)).toStrictEqual({
-        user: {
-          userId: sampleUser2.userId,
-          name: "Ronald McDonald",
-          email: "email2@sample.com",
-          numSuccessfulLogins: expect.any(Number),
-          numFailedPasswordsSinceLastLogin: expect.any(Number),
-        },
-      });
-    });
-     */
   });
 
-  describe("Failure Cases", () => {
-    test("adminUserDetails: return error message for invalid userId", () => {
-      expect(adminUserDetails(sampleUser.userId)).toStrictEqual({ error: expect.any(String) });
+  describe('Failure Cases', () => {
+    test('adminUserDetails: return error message for invalid userId', () => {
+      const falseSessId = sessionId + '1';
+      const detailsRes = get('/v1/admin/user/details', { falseSessId });
+      expect(detailsRes.statusCode).toStrictEqual(401);
+      expect(JSON.parse(detailsRes.body.toString())).toStrictEqual({ error: expect.any(String) });
     });
   });
 });
