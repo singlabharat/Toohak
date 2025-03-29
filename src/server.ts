@@ -8,7 +8,7 @@ import sui from 'swagger-ui-express';
 import fs from 'fs';
 import path from 'path';
 import process from 'process';
-import { adminAuthRegister, adminUserDetails } from './auth';
+import { adminAuthRegister, adminUserDetails, adminUserDetailsUpdate } from './auth';
 import { adminQuizList } from './quiz';
 import { clear } from './other';
 // import request from 'sync-request-curl';
@@ -75,6 +75,25 @@ app.get('/v1/admin/user/details', (req: Request, res: Response) => {
 
   if ('error' in result) {
     res.status(401).json(result);
+    return;
+  }
+
+  res.status(200).json(result);
+});
+
+// Server function for adminUserDetailsUpdate
+
+app.put('/v1/admin/user/details', (req: Request, res: Response) => {
+  const { sessionId, email, nameFirst, nameLast } = req.body;
+
+  const result = adminUserDetailsUpdate(sessionId, email, nameFirst, nameLast);
+
+  if ('error' in result) {
+    if (result.error.includes('User')) {
+      res.status(401).json(result);
+      return;
+    }
+    res.status(400).json(result);
     return;
   }
 
