@@ -26,7 +26,7 @@ interface UserIdObj {
 }
 
 interface UserSessionObj {
-  sessionId: string;
+  session: string;
 }
 
 interface DataStore {

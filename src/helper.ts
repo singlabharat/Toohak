@@ -17,6 +17,7 @@ const data = getData();
  * Wrapper function to make POST requests
  *
  * @param {string} route
+ * @param {object} headers
  * @param {object} json
  *
  * @returns {object}
@@ -47,6 +48,7 @@ const get = (route: string, headers: any): ResponseObj => {
  * Wrapper function to make PUT requests
  *
  * @param {string} route
+ * @param {object} headers
  * @param {object} json
  *
  * @returns {object}
@@ -86,12 +88,12 @@ function getCurrentTime(): number {
  *
  * @returns {string} Randomly generated session ID
  */
-const generateSessionId = (length: number = 6): string => {
-  let sessionId = '';
+const generateSession = (length: number = 6): string => {
+  let session = '';
   for (let i = 0; i < length; i++) {
-    sessionId += Math.floor(Math.random() * 10);
+    session += Math.floor(Math.random() * 10);
   }
-  return sessionId;
+  return session;
 };
 
 /** Checks if an email address is valid.
@@ -170,15 +172,15 @@ function isPasswordCorrect(email: string, password: string): boolean {
 }
 
 /**
- * Returns user object based on a sessionId,
+ * Returns user object based on a session,
  * or undefined if the session is invalid.
  *
- * @param {string} sessionId - The session ID to validate.
+ * @param {string} session - The session ID to validate.
  * @returns {UserObj | undefined} - The user object if valid, else undefined.
  */
-function getUser(sessionId: string): UserObj | undefined {
+function getUser(session: string): UserObj | undefined {
   const data = getData();
-  const userId = data.sessionMap[sessionId];
+  const userId = data.sessionMap[session];
   if (!userId) return undefined;
 
   return data.users.find((user) => user.userId === userId);
@@ -229,7 +231,7 @@ export {
   put,
   del,
   getCurrentTime,
-  generateSessionId,
+  generateSession,
   isEmailValid,
   isEmailExists,
   isAuthNameValid,

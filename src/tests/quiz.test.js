@@ -1,13 +1,3 @@
-// import {
-//   adminQuizCreate,
-//   adminQuizRemove,
-//   adminQuizList,
-//   adminQuizInfo,
-//   adminQuizNameUpdate,
-//   adminQuizDescriptionUpdate,
-// } from '../quiz';
-
-import { execPath } from 'process';
 import { del, post, get } from '../helper';
 
 beforeEach(() => {
@@ -21,29 +11,29 @@ Testing for adminQuizRemove
 */
 
 describe('adminQuizRemove', () => {
-  let user, quiz;
-  beforeEach(() => {
-    user = post(
-      '/v1/admin/auth/register',
-      {},
-      {
-        email: 'brad@gmail.com',
-        password: 'programmer@123',
-        nameFirst: 'Brad',
-        nameLast: 'Smith',
-      }
-    );
-    quiz = post(
-      '/v1/admin/quiz',
-      {
-        session: user.session,
-      },
-      {
-        name: 'Random quiz name',
-        description: 'Random quiz description',
-      }
-    );
-  });
+  // let user, quiz;
+  // beforeEach(() => {
+  //   user = post(
+  //     '/v1/admin/auth/register',
+  //     {},
+  //     {
+  //       email: 'brad@gmail.com',
+  //       password: 'programmer@123',
+  //       nameFirst: 'Brad',
+  //       nameLast: 'Smith',
+  //     }
+  //   );
+  //   quiz = post(
+  //     '/v1/admin/quiz',
+  //     {
+  //       session: user.session,
+  //     },
+  //     {
+  //       name: 'Random quiz name',
+  //       description: 'Random quiz description',
+  //     }
+  //   );
+  // });
   describe('error cases', () => {
     // test('invalid session', () => {
     //   const { body, statusCode } = del(`/v1/admin/quiz/${quiz.quizId}`, {
@@ -83,15 +73,19 @@ describe('adminQuizRemove', () => {
 describe('adminQuizList', () => {
   describe('Successfull cases', () => {
     test('Returns empty quiz list for a user with no quizzes', () => {
-      const registerRes = post('/v1/admin/auth/register', {
-        email: 'maanit@example.com',
-        password: 'Apple@123',
-        nameFirst: 'Maanit',
-        nameLast: 'Goyal',
-      });
+      const registerRes = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'maanit@example.com',
+          password: 'Apple@123',
+          nameFirst: 'Maanit',
+          nameLast: 'Goyal',
+        }
+      );
       expect(registerRes.statusCode).toBe(200);
-      const sessionId = registerRes.body.sessionId;
-      const quizListRes = get('/v1/admin/quiz/list', { sessionId });
+      const session = registerRes.body.session;
+      const quizListRes = get('/v1/admin/quiz/list', { session });
       expect(quizListRes.statusCode).toBe(200);
       expect(quizListRes.body).toStrictEqual({ quizzes: [] });
     });
@@ -114,14 +108,18 @@ describe('adminQuizList', () => {
     //   });
   });
   describe('Failure cases', () => {
-    test('Return error for invalid sessionId', () => {
-      post('/v1/admin/auth/register', {
-        email: 'mgoyal@gmail.com',
-        password: 'Apple@12345',
-        nameFirst: 'Maanit',
-        nameLast: 'Goyal',
-      });
-      const res = get('/v1/admin/quiz/list', { sessionId: 'abcdefgh' });
+    test('Return error for invalid session', () => {
+      post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'mgoyal@gmail.com',
+          password: 'Apple@12345',
+          nameFirst: 'Maanit',
+          nameLast: 'Goyal',
+        }
+      );
+      const res = get('/v1/admin/quiz/list', { session: 'abcdefgh' });
       expect(res.statusCode).toBe(401);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });

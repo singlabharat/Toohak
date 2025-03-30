@@ -116,14 +116,14 @@ describe('Helper Functions', () => {
   });
 
   describe('getUser', () => {
-    let sessionId;
+    let session;
     beforeEach(() => {
       const result = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
-      sessionId = result.sessionId;
+      session = result.session;
     });
     describe('Successful Cases', () => {
-      test('Returns the correct user for a valid sessionId', () => {
-        expect(getUser(sessionId)).toStrictEqual({
+      test('Returns the correct user for a valid session', () => {
+        expect(getUser(session)).toStrictEqual({
           userId: 1,
           email: 'maanit@gmail.com',
           password: 'Apple@123',
@@ -137,7 +137,7 @@ describe('Helper Functions', () => {
       });
     });
     describe('Failure Cases', () => {
-      test('Returns undefined for an invalid sessionId', () => {
+      test('Returns undefined for an invalid session', () => {
         expect(getUser('invalidsession123')).toStrictEqual(undefined);
       });
     });

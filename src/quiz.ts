@@ -28,7 +28,7 @@ import {
 function adminQuizRemove(session: string, quizId: number): EmptyObj | ErrorObj {
   const data = getData();
   const user = getUser(session);
-  if (!user) return { error: 'User does not exist' };
+  if (!user) return { error: 'Session invalid' };
 
   if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
 
@@ -153,7 +153,7 @@ function adminQuizRemove(session: string, quizId: number): EmptyObj | ErrorObj {
 
 /** Provide a list of all quizzes that are owned by the currently logged in user.
  *
- * @param {string} sessionId
+ * @param {string} session
  * @returns {object} - Object that stores info of all quizzes that are owned
  * by the currently logged in user.
  *
@@ -161,8 +161,8 @@ function adminQuizRemove(session: string, quizId: number): EmptyObj | ErrorObj {
  * {string} name - Quiz name
  *
  */
-const adminQuizList = (sessionId: string): ErrorObj | QuizListObj => {
-  const user = getUser(sessionId);
+const adminQuizList = (session: string): ErrorObj | QuizListObj => {
+  const user = getUser(session);
 
   if (!user) return { error: 'User does not exist!' };
 
