@@ -13,6 +13,7 @@ import {
   adminUserDetails,
   adminUserDetailsUpdate,
   adminAuthLogin,
+  adminUserPasswordUpdate
 } from './auth';
 import { adminQuizList } from './quiz';
 import { clear } from './other';
@@ -93,10 +94,11 @@ app.post('/v1/admin/auth/login', (req: Request, res: Response) => {
   const result = adminAuthLogin(email, password);
 
   if ('error' in result) {
-    return res.status(400).json({ error: result.error });
+    res.status(400).json(result);
+    return;
   }
 
-  return res.status(200).json({ session: result.sessionId });
+  res.status(200).json({ session: result.sessionId });
 });
 
 // Server function for adminUserDetailsUpdate
@@ -116,6 +118,24 @@ app.put('/v1/admin/user/details', (req: Request, res: Response) => {
   }
 
   res.status(200).json(result);
+});
+
+// server function for adminUserPasswordUpdate
+app.put('/v1/admin/user/password', (req: Request, res: Response) => {
+  const { sessionId, oldPassword, newPassword } = req.body;
+
+  const result = adminUserPasswordUpdate(sessionId, oldPassword, newPassword);
+
+  if ('error' in result) {
+    if (result.error.includes('Session')) {
+      res.status(401).json(result);
+      return;
+    }
+    res.status(400).json(result);
+    return;
+  }
+
+  res.status(200).json({});
 });
 
 // Server function for clear
