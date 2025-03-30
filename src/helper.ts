@@ -23,8 +23,8 @@ const data = getData();
  *   {object} body
  *   {integer} statusCode
  */
-const post = (route: string, json: any): ResponseObj => {
-  const res = request('POST', SERVER_URL + route, { json, timeout: TIMEOUT_MS });
+const post = (route: string, headers: any, json: any): ResponseObj => {
+  const res = request('POST', SERVER_URL + route, { headers, json, timeout: TIMEOUT_MS });
   return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
 };
 
@@ -53,8 +53,8 @@ const get = (route: string, headers: any): ResponseObj => {
  *   {object} body
  *   {integer} statusCode
  */
-const put = (route: string, json: any): ResponseObj => {
-  const res = request('PUT', SERVER_URL + route, { json, timeout: TIMEOUT_MS });
+const put = (route: string, headers: any, json: any): ResponseObj => {
+  const res = request('PUT', SERVER_URL + route, { headers, json, timeout: TIMEOUT_MS });
   return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
 };
 

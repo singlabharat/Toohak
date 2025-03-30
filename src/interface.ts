@@ -2,6 +2,7 @@ interface EmptyObj {}
 
 interface ErrorObj {
   error: string;
+  statusCode: number;
 }
 
 interface ResponseObj {
@@ -77,5 +78,5 @@ export {
   QuizListObj,
   QuizIdObj,
   UserSessionObj,
-  DataStore
+  DataStore,
 };
