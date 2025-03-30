@@ -112,7 +112,7 @@ describe('adminQuizCreate', () => {
   describe('Successful cases', () => {
     test('Returns quizId when a quiz is successfully created', () => {
       const quizCreateRes = post('v1/admin/quiz', {
-        sessionId: sessionId,
+        sessionId,
         name: 'Quiz',
         description: 'Description',
       });
@@ -121,7 +121,7 @@ describe('adminQuizCreate', () => {
     });
     test('Returns quizId when a quiz is created with empty description', () => {
       const quizCreateRes = post('v1/admin/quiz', {
-        sessionId: sessionId,
+        sessionId,
         name: 'Quiz',
         description: '',
       });
@@ -130,7 +130,19 @@ describe('adminQuizCreate', () => {
     });
   });
   describe('Failure cases', () => {
-    
+    const invalidId = 999999;
+    const invalidName = 'badName$$';
+    const shortName = 'no';
+    const longName = 'super long quiz name that is way too long and not allowed';
+    const longDescription = `super long quiz description 
+    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`;
+    test('Returns error for invalid sessionId', () => {
+      const quizCreateRes = post('v1/admin/quiz', {
+        sessionId: sessionId+10,
+        name: 'Quiz',
+        description: 'Description',
+      })
+    });
 
   })
 });
