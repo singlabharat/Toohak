@@ -1,6 +1,6 @@
 import { getData } from './dataStore';
 import {
-  // EmptyObj,
+  EmptyObj,
   ErrorObj,
   // QuizObj,
   QuizListObj,
@@ -11,13 +11,13 @@ import {
   // getCurrentTime,
   getUser,
   // isQuizNameValid,
-  // isQuizIdValid
+  isQuizIdValid,
 } from './helper';
 
 /**
  * Given a particular quiz, permanently remove the quiz
  *
- * @param {integer} userId - Unique identifier for user
+ * @param {string} session - Login identifier for user
  * @param {integer} quizId - Unique identifier for quiz
  *
  * @returns {object}
@@ -25,25 +25,25 @@ import {
  * @returns {object} - empty object otherwise
  */
 
-// function adminQuizRemove(userId: number, quizId: number): EmptyObj | ErrorObj {
-//   const data = getData();
-//   const user = getUser(userId);
-//   if (!user) return { error: 'User does not exist' };
+function adminQuizRemove(session: string, quizId: number): EmptyObj | ErrorObj {
+  const data = getData();
+  const user = getUser(session);
+  if (!user) return { error: 'User does not exist' };
 
-//   if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
+  if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
 
-//   const index = user.ownedQuizzes.indexOf(quizId);
+  const index = user.ownedQuizzes.indexOf(quizId);
 
-//   if (index === -1) return { error: 'Quiz not owned' };
+  if (index === -1) return { error: 'Quiz not owned' };
 
-//   // Remove from user's owned quizzes
-//   user.ownedQuizzes.splice(index, 1);
+  // Remove from user's owned quizzes
+  user.ownedQuizzes.splice(index, 1);
 
-//   // Remove from list of quizzes
-//   data.quizzes = data.quizzes.filter((quiz) => quiz.quizId !== quizId);
+  // Remove from list of quizzes
+  data.quizzes = data.quizzes.filter((quiz) => quiz.quizId !== quizId);
 
-//   return {};
-// }
+  return {};
+}
 
 /**
  * Get all of the relevant information about the current quiz
@@ -237,10 +237,10 @@ const adminQuizList = (sessionId: string): ErrorObj | QuizListObj => {
 // }
 
 export {
-//   adminQuizCreate,
-//   adminQuizRemove,
+  //   adminQuizCreate,
+  adminQuizRemove,
   adminQuizList,
-//   adminQuizInfo,
-//   adminQuizNameUpdate,
-//   adminQuizDescriptionUpdate,
+  //   adminQuizInfo,
+  //   adminQuizNameUpdate,
+  //   adminQuizDescriptionUpdate,
 };
