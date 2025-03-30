@@ -13,9 +13,9 @@ import {
   adminUserDetails,
   adminUserDetailsUpdate,
   adminAuthLogin,
-  adminUserPasswordUpdate
+  adminUserPasswordUpdate,
 } from './auth';
-import { adminQuizList } from './quiz';
+import { adminQuizList, adminQuizRemove } from './quiz';
 import { clear } from './other';
 // import request from 'sync-request-curl';
 
@@ -155,6 +155,21 @@ app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
   if ('error' in result) {
     res.status(401).json(result);
     return;
+  }
+
+  res.status(200).json(result);
+});
+
+// Server function for adminQuizRemove
+app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+
+  const result = adminQuizRemove(session, quizId);
+
+  if ('error' in result) {
+    if (result.error.includes('User')) return res.status(401).json(result);
+    return res.status(403).json(result);
   }
 
   res.status(200).json(result);
