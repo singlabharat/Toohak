@@ -1,18 +1,18 @@
-import { getData } from './dataStore';
+import { getData } from "./dataStore";
 import {
   // EmptyObj,
   ErrorObj,
   // QuizObj,
   QuizListObj,
-  // QuizIdObj
-} from './interface';
+  QuizIdObj,
+} from "./interface";
 
 import {
-  // getCurrentTime,
+  getCurrentTime,
   getUser,
-  // isQuizNameValid,
+  isQuizNameValid,
   // isQuizIdValid
-} from './helper';
+} from "./helper";
 
 /**
  * Given a particular quiz, permanently remove the quiz
@@ -164,7 +164,7 @@ import {
 const adminQuizList = (sessionId: string): ErrorObj | QuizListObj => {
   const user = getUser(sessionId);
 
-  if (!user) return { error: 'User does not exist!' };
+  if (!user) return { error: "User does not exist!" };
 
   const data = getData();
   const quizzes = [];
@@ -183,64 +183,68 @@ const adminQuizList = (sessionId: string): ErrorObj | QuizListObj => {
 
 /** Given basic details about a new quiz, create one for the logged in user.
  *
- * @param {integer} userId
+ * @param {string} sessionId
  * @param {string} name
  * @param {string} description
  *
- * @returns {object}
+ * @returns {integer} quizId
  *
  * {integer} quizId - Unique identifier for quiz
  */
 
-// function adminQuizCreate(userId: number, name: string, description: string):
-// ErrorObj | QuizIdObj {
-//   const data = getData();
-//   const user = getUser(userId);
-//   if (!user) {
-//     return { error: 'User does not exist' };
-//   }
-//   if (!isQuizNameValid(name)) {
-//     return { error: 'Quiz name is not valid' };
-//   }
+const adminQuizCreate = (
+  sessionId: string,
+  name: string,
+  description: string
+): ErrorObj | QuizIdObj => {
+  const user = getUser(sessionId);
+  if (!user) {
+    return { error: "User does not exist" };
+  }
+  const data = getData();
+  if (!isQuizNameValid(name)) {
+    return { error: "Quiz name is not valid" };
+  }
 
-//   if (description.length > 100) {
-//     return { error: 'Description too long' };
-//   }
+  if (description.length > 100) {
+    return { error: "Description too long" };
+  }
 
-//   // Iterates through user's ownedQuizzes to check if there is overlap in quiz names
-//   for (const i of user.ownedQuizzes) {
-//     const quiz = data.quizzes.find((q) => q.quizId === i);
-//     if (quiz.name === name) {
-//       return { error: 'Quiz name already exists' };
-//     }
-//   }
+  // Iterates through user's ownedQuizzes to check if there is overlap in quiz names
+  for (const i of user.ownedQuizzes) {
+    const quiz = data.quizzes.find((q) => q.quizId === i);
+    if (quiz.name === name) {
+      return { error: "Quiz name already exists" };
+    }
+  }
 
-//   const quizId = data.quizzes.length ?
-// Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1 : 1;
-//   const timeCreated = getCurrentTime();
+  const quizId = data.quizzes.length
+    ? Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1
+    : 1;
+  const timeCreated = getCurrentTime();
 
-//   const quiz = {
-//     name: name,
-//     quizId: quizId,
-//     description: description,
-//     timeCreated: timeCreated,
-//     timeLastEdited: timeCreated,
-//   };
+  const quiz = {
+    name: name,
+    quizId: quizId,
+    description: description,
+    timeCreated: timeCreated,
+    timeLastEdited: timeCreated,
+  };
 
-//   // Pushes quizId to user's ownedQuizzes array
-//   user.ownedQuizzes.push(quizId);
+  // Pushes quizId to user's ownedQuizzes array
+  user.ownedQuizzes.push(quizId);
 
-//   // Pushes quiz to quizzes array
-//   data.quizzes.push(quiz);
+  // Pushes quiz to quizzes array
+  data.quizzes.push(quiz);
 
-//   return { quizId: quizId };
-// }
+  return { quizId: quizId };
+};
 
 export {
-//   adminQuizCreate,
-//   adminQuizRemove,
+  adminQuizCreate,
+  //   adminQuizRemove,
   adminQuizList,
-//   adminQuizInfo,
-//   adminQuizNameUpdate,
-//   adminQuizDescriptionUpdate,
+  //   adminQuizInfo,
+  //   adminQuizNameUpdate,
+  //   adminQuizDescriptionUpdate,
 };
