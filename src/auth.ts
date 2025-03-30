@@ -104,9 +104,9 @@ const adminAuthLogin = (email: string, password: string): ErrorObj | UserSession
 };
 
 /**
- * Given a user Id, returns information on the user
+ * Given a session Id, returns information on the user
  *
- * @param {integer} userId - Unique identifier for user
+ * @param {integer} sessionId - Unique identifier for user's current session
  *
  * @returns {object} user - Object that holds user's information
  *   {integer} userId - Unique identifier for user (same as Id passed to function)
@@ -203,8 +203,7 @@ const adminUserPasswordUpdate = (
   // check if the new password is valid
   if (!isPasswordValid(newPassword)) {
     return {
-      error:
-        'invalid new password',
+      error: 'invalid new password',
     };
   }
 
