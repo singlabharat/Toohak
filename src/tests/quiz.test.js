@@ -98,6 +98,43 @@ describe('adminQuizList', () => {
 // ----------------------------
 // */
 
+describe('adminQuizCreate', () => {
+  let sessionId;
+  beforeEach(() => {
+    const res = post('v1/admin/auth/register', {
+      email: 'email@sample.com',
+      password: 'Password@123',
+      nameFirst: 'Vidumini',
+      nameLast: 'Malalagama',
+    });
+    sessionId = res.body.sessionId;
+  });
+  describe('Successful cases', () => {
+    test('Returns quizId when a quiz is successfully created', () => {
+      const quizCreateRes = post('v1/admin/quiz', {
+        sessionId: sessionId,
+        name: 'Quiz',
+        description: 'Description',
+      });
+      expect(quizCreateRes.statusCode).toBe(200);
+      expect(quizCreateRes.body).toStrictEqual({ quizId: expect.any(Number) });
+    });
+    test('Returns quizId when a quiz is created with empty description', () => {
+      const quizCreateRes = post('v1/admin/quiz', {
+        sessionId: sessionId,
+        name: 'Quiz',
+        description: '',
+      });
+      expect(quizCreateRes.statusCode).toBe(200);
+      expect(quizCreateRes.body).toStrictEqual({ quizId: expect.any(Number) });
+    });
+  });
+  describe('Failure cases', () => {
+    
+
+  })
+});
+
 // describe('adminQuizCreate', () => {
 //   let user;
 //   beforeEach(() => {
