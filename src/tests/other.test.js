@@ -2,39 +2,51 @@ import { del, post } from '../helper';
 
 describe('clear', () => {
   test('Clear resets user data, allowing re-registration with same email', () => {
-    const res1 = post('/v1/admin/auth/register', {
-      email: 'maanit@gmail.com',
-      password: 'Apple@123',
-      nameFirst: 'Maanit',
-      nameLast: 'Goyal'
-    });
+    const res1 = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'maanit@gmail.com',
+        password: 'Apple@123',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
+      }
+    );
     expect(res1.statusCode).toBe(200);
-    expect(res1.body).toHaveProperty('sessionId');
+    expect(res1.body).toHaveProperty('session');
     const clearRes = del('/v1/clear', {});
     expect(clearRes.statusCode).toBe(200);
     expect(clearRes.body).toStrictEqual({});
-    const res2 = post('/v1/admin/auth/register', {
-      email: 'maanit@gmail.com',
-      password: 'Apple@123',
-      nameFirst: 'Maanit',
-      nameLast: 'Goyal'
-    });
+    const res2 = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'maanit@gmail.com',
+        password: 'Apple@123',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
+      }
+    );
     expect(res2.statusCode).toBe(200);
-    expect(res2.body).toHaveProperty('sessionId');
+    expect(res2.body).toHaveProperty('session');
   });
 
   test('Calling clear before register allows fresh user creation', () => {
     const clearRes = del('/v1/clear', {});
     expect(clearRes.statusCode).toBe(200);
     expect(clearRes.body).toStrictEqual({});
-    const registerRes = post('/v1/admin/auth/register', {
-      email: 'freshstart@gmail.com',
-      password: 'CleanPass123',
-      nameFirst: 'Fresh',
-      nameLast: 'Start'
-    });
+    const registerRes = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'freshstart@gmail.com',
+        password: 'CleanPass123',
+        nameFirst: 'Fresh',
+        nameLast: 'Start',
+      }
+    );
     expect(registerRes.statusCode).toBe(200);
-    expect(registerRes.body).toHaveProperty('sessionId');
+    expect(registerRes.body).toHaveProperty('session');
   });
 
   test('Calling clear multiple times does not cause errors', () => {

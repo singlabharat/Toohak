@@ -26,7 +26,7 @@ interface UserIdObj {
 }
 
 interface UserSessionObj {
-  sessionId: string;
+  session: string;
 }
 
 interface DataStore {
@@ -77,5 +77,5 @@ export {
   QuizListObj,
   QuizIdObj,
   UserSessionObj,
-  DataStore
+  DataStore,
 };
