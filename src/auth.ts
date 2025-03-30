@@ -106,7 +106,7 @@ const adminAuthLogin = (email: string, password: string): ErrorObj | UserSession
 /**
  * Given a session Id, returns information on the user
  *
- * @param {integer} sessionId - Unique identifier for user's current session
+ * @param {string} sessionId - Unique identifier for user's current session
  *
  * @returns {object} user - Object that holds user's information
  *   {integer} userId - Unique identifier for user (same as Id passed to function)
@@ -134,7 +134,7 @@ const adminUserDetails = (sessionId: string): ErrorObj | UserDetailsObj => {
 /**
  * Directly modifies the admin user's information given the user's current details
  *
- * @param {integer} userId - Unique identifier for user
+ * @param {string} sessionId - Unique identifier for user's current session
  * @param {string} email - User's email
  * @param {string} nameFirst - User's first name
  * @param {string} nameLast - User's last name
