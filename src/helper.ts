@@ -17,10 +17,10 @@ const data = getData();
  * Wrapper function to make POST requests
  *
  * @param {string} route
- * @param {object} json - details to pass to the request
+ * @param {object} json
  *
  * @returns {object}
- *   {object} body - the response
+ *   {object} body
  *   {integer} statusCode
  */
 const post = (route: string, json: any): ResponseObj => {
@@ -32,14 +32,14 @@ const post = (route: string, json: any): ResponseObj => {
  * Wrapper function to make GET requests
  *
  * @param {string} route
- * @param {object} qs - query string parameters in the request
+ * @param {object} headers
  *
  * @returns {object}
- *   {object} body - the response
+ *   {object} body
  *   {integer} statusCode
  */
-const get = (route: string, qs: any): ResponseObj => {
-  const res = request('GET', SERVER_URL + route, { qs, timeout: TIMEOUT_MS });
+const get = (route: string, headers: any): ResponseObj => {
+  const res = request('GET', SERVER_URL + route, { headers, timeout: TIMEOUT_MS });
   return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
 };
 
@@ -47,10 +47,10 @@ const get = (route: string, qs: any): ResponseObj => {
  * Wrapper function to make PUT requests
  *
  * @param {string} route
- * @param {object} json - details to pass to the request
+ * @param {object} json
  *
  * @returns {object}
- *   {object} body - the response
+ *   {object} body
  *   {integer} statusCode
  */
 const put = (route: string, json: any): ResponseObj => {
@@ -62,14 +62,14 @@ const put = (route: string, json: any): ResponseObj => {
  * Wrapper function to make DELETE requests
  *
  * @param {string} route
- * @param {object} qs - query string parameters in the request
+ * @param {object} headers
  *
  * @returns {object}
- *   {object} body - the response
+ *   {object} body
  *   {integer} statusCode
  */
-const del = (route: string, qs: any): ResponseObj => {
-  const res = request('DELETE', SERVER_URL + route, { qs, timeout: TIMEOUT_MS });
+const del = (route: string, headers: any): ResponseObj => {
+  const res = request('DELETE', SERVER_URL + route, { headers, timeout: TIMEOUT_MS });
   return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
 };
 
