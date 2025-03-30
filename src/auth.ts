@@ -104,11 +104,12 @@ const adminAuthLogin = (email: string, password: string): ErrorObj | UserSession
 };
 
 /**
- * Given a user Id, returns information on the user
+ * Given a session Id, returns information on the user
  *
- * @param {integer} userId - Unique identifier for user
+ * @param {string} sessionId - Unique identifier for user's current session
  *
- * @returns {object} user - Object that holds user's information
+ * @returns {object} ErrorObj - If error detected | UserDetailsObj - If successful:
+ *    user - Object that holds user's information
  *   {integer} userId - Unique identifier for user (same as Id passed to function)
  *   {string} name - User's full name, made by nameFirst + ' ' + nameLast
  *   {string} email - User's email
@@ -134,12 +135,12 @@ const adminUserDetails = (sessionId: string): ErrorObj | UserDetailsObj => {
 /**
  * Directly modifies the admin user's information given the user's current details
  *
- * @param {integer} userId - Unique identifier for user
+ * @param {string} sessionId - Unique identifier for user's current session
  * @param {string} email - User's email
  * @param {string} nameFirst - User's first name
  * @param {string} nameLast - User's last name
  *
- * @returns {Object}
+ * @returns {object} EmptyObj | ErrorObj - EmptyObj if successful , ErrorObj if error detected
  */
 
 const adminUserDetailsUpdate = (
@@ -203,8 +204,7 @@ const adminUserPasswordUpdate = (
   // check if the new password is valid
   if (!isPasswordValid(newPassword)) {
     return {
-      error:
-        'invalid new password',
+      error: 'invalid new password',
     };
   }
 
