@@ -8,7 +8,12 @@ import sui from 'swagger-ui-express';
 import fs from 'fs';
 import path from 'path';
 import process from 'process';
-import { adminAuthRegister, adminUserDetails, adminUserDetailsUpdate } from './auth';
+import {
+  adminAuthRegister,
+  adminUserDetails,
+  adminUserDetailsUpdate,
+  adminAuthLogin,
+} from './auth';
 import { adminQuizList } from './quiz';
 import { clear } from './other';
 // import request from 'sync-request-curl';
@@ -79,6 +84,19 @@ app.get('/v1/admin/user/details', (req: Request, res: Response) => {
   }
 
   res.status(200).json(result);
+});
+
+// server function for adminAuthLogin
+app.post('/v1/admin/auth/login', (req: Request, res: Response) => {
+  const { email, password } = req.body;
+
+  const result = adminAuthLogin(email, password);
+
+  if ('error' in result) {
+    return res.status(400).json({ error: result.error });
+  }
+
+  return res.status(200).json({ session: result.sessionId });
 });
 
 // Server function for adminUserDetailsUpdate

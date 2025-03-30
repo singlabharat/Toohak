@@ -2,7 +2,7 @@ import {
   EmptyObj,
   ErrorObj,
   UserObj,
-  UserIdObj,
+  // UserIdObj,
   UserDetailsObj,
   UserSessionObj,
 } from './interface';
@@ -73,25 +73,35 @@ const adminAuthRegister = (
  *
  */
 
-function adminAuthLogin(email: string, password: string): ErrorObj | UserIdObj {
+const adminAuthLogin = (email: string, password: string): ErrorObj | UserSessionObj => {
   const data = getData();
-  // check if email exists
+
+  // see if email exists
   if (!isEmailExists(email)) {
-    return { error: 'Email address is non-existent' };
+    return { error: 'Email address does not exist' };
   }
   const user = data.users.find((user) => user.email === email);
-  // check if password correct for the email provided
-  if (!isPasswordCorrect(email, password)) {
-    user.numFailedPasswordsSinceLastLogin++;
-    return { error: 'Incorrect password entered' };
+
+  // if no user was found, return an error
+  if (!user) {
+    return { error: 'User not found' }; // This should not happen if isEmailExists works correctly
   }
 
-  // for valid entries
+  // check if the password is correct for the given email
+  if (!isPasswordCorrect(email, password)) {
+    user.numFailedPasswordsSinceLastLogin++;
+    return { error: 'Password is not correct for the given email' };
+  }
 
   user.numSuccessfulLogins++;
   user.numFailedPasswordsSinceLastLogin = 0;
-  return { userId: user.userId };
-}
+
+  // generating a session
+  const sessionId = generateSessionId();
+  data.sessionMap[sessionId] = user.userId;
+
+  return { sessionId: sessionId };
+};
 
 /**
  * Given a user Id, returns information on the user

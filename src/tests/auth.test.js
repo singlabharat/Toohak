@@ -178,72 +178,118 @@ describe('adminAuthRegister', () => {
 Testing for adminAuthLogin
 ----------------------------------
 **/
-// describe('adminAuthLogin', () => {
-//   // resert data store before each test
-//   let registeredUser;
-//   beforeEach(() => {
-//     clear();
-//     registeredUser = adminAuthRegister('validemail@gmail.com', 'Abc@123!', 'Yumna', 'Zaheed');
-//   });
 
-//   describe('success case', () => {
-//     // test case one: successful login (valid email address and password)
-//     test('should login in if given valid email and password', () => {
-//       const login = adminAuthLogin('validemail@gmail.com', 'Abc@123!');
-//       expect(login).toEqual({ userId: registeredUser.userId });
+describe('adminAuthLogin', () => {
+  beforeEach(() => {
+    post('/v1/clear', {});
+    post('/v1/admin/auth/register', {
+      email: 'validemail@gmail.com',
+      password: 'Abc@123!',
+      nameFirst: 'Yumna',
+      nameLast: 'Zaheed',
+    });
+  });
 
-//       // checking whether numSuccessfulLogins has been updated
-//       const userDetails = adminUserDetails(registeredUser.userId);
-//       expect(userDetails.user.numSuccessfulLogins).toStrictEqual(2);
-//     });
+  describe('Success Cases', () => {
+    // test case one: valid email and password entered
+    test('logs in successfully with valid email and password', () => {
+      const res = post('/v1/admin/auth/login', {
+        email: 'validemail@gmail.com',
+        password: 'Abc@123!',
+      });
 
-//     // test case two: numSuccessfulLogins should be updated after second successful log in
-//     test('should update numSuccessfulLogins after logging in for the second time', () => {
-//       adminAuthLogin('validemail@gmail.com', 'Abc@123!');
-//       adminAuthLogin('validemail@gmail.com', 'Abc@123!');
-//       const userDetails = adminUserDetails(registeredUser.userId);
-//       expect(userDetails.user.numSuccessfulLogins).toStrictEqual(3);
-//     });
-//   });
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toStrictEqual({
+        session: expect.any(String),
+      });
+    });
 
-//   describe('Failure case', () => {
-//     // test case three: email doesn't exist
-//     test('should give error if email does not exist', () => {
-//       const login = adminAuthLogin('nonexistentvalidemail@gmail.com', 'Abc@123!');
-//       expect(login).toEqual({ error: expect.any(String) });
-//     });
+    // test case two: allow multiple logins
+    test('should allow multiple logins and returns a new session each time', () => {
+      const firstLogin = post('/v1/admin/auth/login', {
+        email: 'validemail@gmail.com',
+        password: 'Abc@123!',
+      });
 
-//     // test case four: empty email field
-//     test('should throw error if nothing is entered for email', () => {
-//       const login = adminAuthLogin('', 'Abc@123!');
-//       expect(login).toEqual({ error: expect.any(String) });
-//     });
+      const secondLogin = post('/v1/admin/auth/login', {
+        email: 'validemail@gmail.com',
+        password: 'Abc@123!',
+      });
 
-//     // test case five: case-sensitive email entered
-//     test('should throw error if case-sensitive email entered', () => {
-//       const login = adminAuthLogin('VALIDEMAIL@gmail.com', 'Abc@123!');
-//       expect(login).toEqual({ error: expect.any(String) });
-//     });
+      expect(firstLogin.statusCode).toBe(200);
+      expect(secondLogin.statusCode).toBe(200);
+      expect(firstLogin.body.session).not.toBe(secondLogin.body.session);
+    });
+  });
 
-//     // test case six: incorrect password
-//     test('should throw error if incorrect password entered', () => {
-//       const login = adminAuthLogin('validemail@gmail.com', 'incorrectPassword');
-//       expect(login).toEqual({ error: expect.any(String) });
-//     });
+  describe('Failure case', () => {
+    // test case three: email doesn't exist
+    test('should give error if email does not exist', () => {
+      const res = post('/v1/admin/auth/login', {
+        email: 'nonexistentemail@gmail.com',
+        password: 'Abc@123!',
+      });
 
-//     // test case seven: case-sensitive password entered
-//     test('should throw error if case-sensitive password entered', () => {
-//       const login = adminAuthLogin('validemail@gmail.com', 'ABC@123!');
-//       expect(login).toEqual({ error: expect.any(String) });
-//     });
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
 
-//     // test case eight: empty password entered
-//     test('should throw error if nothing entered for password', () => {
-//       const login = adminAuthLogin('validemail@gmail.com', '');
-//       expect(login).toEqual({ error: expect.any(String) });
-//     });
-//   });
-// });
+    // test case four: empty email field
+    test('should throw error if nothing is entered for email', () => {
+      const res = post('/v1/admin/auth/login', {
+        email: '',
+        password: 'Abc@123!',
+      });
+
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    // test case five: case-sensitive email entered
+    test('should throw error if case-sensitive email entered', () => {
+      const res = post('/v1/admin/auth/login', {
+        email: 'VALIDEMAIL@gmail.com',
+        password: 'Abc@123!',
+      });
+
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    // test case six: incorrect password
+    test('should throw error if incorrect password entered', () => {
+      const res = post('/v1/admin/auth/login', {
+        email: 'validemail@gmail.com',
+        password: 'WrongPassword',
+      });
+
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    // test case seven: case-sensitive password entered
+    test('should throw error if case-sensitive password entered', () => {
+      const res = post('/v1/admin/auth/login', {
+        email: 'validemail@gmail.com',
+        password: 'ABC@123!',
+      });
+
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    // test case eight: empty password entered
+    test('should throw error if nothing entered for password', () => {
+      const res = post('/v1/admin/auth/login', {
+        email: 'validemail@gmail.com',
+        password: '',
+      });
+
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
+});
 
 // /*
 // ----------------------------
