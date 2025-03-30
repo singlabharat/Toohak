@@ -727,7 +727,7 @@ describe('adminUserPasswordUpdate', () => {
     test('should throw error if invalid session entered', () => {
       const res = put(
         '/v1/admin/user/password',
-        { session },
+        { session: '' },
         {
           oldPassword: 'Abc@123!',
           newPassword: 'newPassword@123',

@@ -123,7 +123,8 @@ app.put('/v1/admin/user/details', (req: Request, res: Response) => {
 
 // server function for adminUserPasswordUpdate
 app.put('/v1/admin/user/password', (req: Request, res: Response) => {
-  const { session, oldPassword, newPassword } = req.body;
+  const session = req.headers.session as string;
+  const { oldPassword, newPassword } = req.body;
 
   const result = adminUserPasswordUpdate(session, oldPassword, newPassword);
 
