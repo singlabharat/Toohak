@@ -2,7 +2,7 @@ import { getData } from './dataStore';
 import {
   EmptyObj,
   ErrorObj,
-  // QuizObj,
+  QuizObj,
   QuizListObj,
   // QuizIdObj
 } from './interface';
@@ -48,27 +48,22 @@ function adminQuizRemove(session: string, quizId: number): EmptyObj | ErrorObj {
 /**
  * Get all of the relevant information about the current quiz
  *
- * @param {integer} userId - Unique identifier for user
+ * @param {string} session - Login identifier for user
  * @param {integer} quizId - Unique identifier for quiz
  *
  * @returns {object} - Object that holds current quiz's information
- *   {integer} quizId - Unique identifier for user (same as Id passed to function)
- *   {string} name - Quiz name
- *   {integer} timeCreated - Time when quiz was created
- *   {integer} timeLastEdited - Time when quiz was last edited
- *   {string} description - Description of quiz
  */
-// function adminQuizInfo(userId: number, quizId: number): ErrorObj | QuizObj {
-//   const data = getData();
-//   const user = getUser(userId);
-//   if (!user) return { error: 'User does not exist' };
-//   if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
+function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
+  const data = getData();
+  const user = getUser(session);
+  if (!user) return { error: 'Session invalid' };
+  if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
 
-//   // Checks if user doesn't own this quiz
-//   if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
+  // Checks if user doesn't own this quiz
+  if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
 
-//   return data.quizzes.find((quiz) => quiz.quizId === quizId);
-// }
+  return data.quizzes.find((quiz) => quiz.quizId === quizId);
+}
 
 /**
  * Update the name of the relevant quiz.
@@ -240,7 +235,7 @@ export {
   //   adminQuizCreate,
   adminQuizRemove,
   adminQuizList,
-  //   adminQuizInfo,
+  adminQuizInfo,
   //   adminQuizNameUpdate,
   //   adminQuizDescriptionUpdate,
 };

@@ -14,14 +14,18 @@ let data = {
     passwordsUsed:
   },
   quiz: {
-    name:
     quizId:
-    description:
+    name:
     timeCreated:
     timeLastEdited:
+    description:
+    numQuestions:
+    questions:
+    timeLimit:
   }
 };
 ```
 
 [Optional] short description:
 ownedQuizzes is an array of quizIds
+questions is an array of question objects
