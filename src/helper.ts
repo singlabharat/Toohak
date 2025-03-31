@@ -89,11 +89,12 @@ function getCurrentTime(): number {
  * @returns {string} Randomly generated session ID
  */
 const generateSession = (length: number = 6): string => {
+  const data = getData();
   let session = '';
   for (let i = 0; i < length; i++) {
     session += Math.floor(Math.random() * 10);
   }
-  return session;
+  return session in data.sessionMap ? generateSession() : session;
 };
 
 /** Checks if an email address is valid.
