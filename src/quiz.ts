@@ -52,11 +52,6 @@ function adminQuizRemove(session: string, quizId: number): EmptyObj | ErrorObj {
  * @param {integer} quizId - Unique identifier for quiz
  *
  * @returns {object} - Object that holds current quiz's information
- *   {integer} quizId - Unique identifier for user (same as Id passed to function)
- *   {string} name - Quiz name
- *   {integer} timeCreated - Time when quiz was created
- *   {integer} timeLastEdited - Time when quiz was last edited
- *   {string} description - Description of quiz
  */
 function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
   const data = getData();
