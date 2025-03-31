@@ -45,12 +45,30 @@ interface UserDetailsObj {
   };
 }
 
+interface OptionObj {
+  answerId: number;
+  answer: string;
+  colour: string;
+  correct: boolean;
+}
+
+interface QuestionObj {
+  questionId: number;
+  question: string;
+  timeLimit: number;
+  points: number;
+  answerOptions: OptionObj[];
+}
+
 interface QuizObj {
-  name: string;
   quizId: number;
-  description: string;
+  name: string;
   timeCreated: number;
   timeLastEdited: number;
+  description: string;
+  numQuestions: number;
+  questions: QuestionObj[];
+  timeLimit: number;
 }
 
 interface QuizDetailsObj {
