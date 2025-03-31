@@ -178,7 +178,7 @@ app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
 });
 
 // Server function for adminQuizInfo
-app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
+app.get('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
 
