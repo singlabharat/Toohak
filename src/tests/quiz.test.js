@@ -22,7 +22,7 @@ describe('adminQuizRemove', () => {
   //       nameFirst: 'Brad',
   //       nameLast: 'Smith',
   //     }
-  //   );
+  //   ).body;
   //   quiz = post(
   //     '/v1/admin/quiz',
   //     {
@@ -32,12 +32,12 @@ describe('adminQuizRemove', () => {
   //       name: 'Random quiz name',
   //       description: 'Random quiz description',
   //     }
-  //   );
+  //   ).body;
   // });
   describe('error cases', () => {
     // test('invalid session', () => {
     //   const { body, statusCode } = del(`/v1/admin/quiz/${quiz.quizId}`, {
-    //     session: user.session + 1,
+    //     session: '',
     //   });
     //   expect(body).toStrictEqual({ error: expect.any(String) });
     //   expect(statusCode).toBe(401);
@@ -204,49 +204,116 @@ describe('adminQuizList', () => {
 //     });
 //   });
 // });
-// /*
-// ----------------------------
-// Testing for adminQuizInfo
-// ----------------------------
-// */
 
-// describe('adminQuizInfo', () => {
-//   describe('error cases', () => {
-//     const INF = 1000000000;
-//     test('invalid user id', () => {
-//       expect(adminQuizInfo(INF, 1)).toEqual({ error: expect.any(String) });
-//     });
-//     test('invalid quiz id', () => {
-//       const user = adminAuthRegister('email@sample.com', 'Password@123', 'Bharat', 'Singla');
-//       expect(adminQuizInfo(user.userId, INF)).toEqual({ error: expect.any(String) });
-//     });
-//   });
+/*
+----------------------------
+Testing for adminQuizInfo
+----------------------------
+*/
 
-//   describe('success cases', () => {
-//     test('gives quiz info', () => {
-//       const user1 = adminAuthRegister('email@sample.com', 'Password@123', 'Bharat', 'Singla');
-//       adminAuthRegister('email2@sample.com', 'Password@12345', 'Brad', 'Singla');
-//       const quiz1 = adminQuizCreate(user1.userId, 'First Quiz', 'This is a test description');
-//       const quiz2 = adminQuizCreate(user1.userId, 'Second Quiz', '');
-
-//       expect(adminQuizInfo(user1.userId, quiz1.quizId)).toEqual({
-//         quizId: quiz1.quizId,
-//         name: 'First Quiz',
-//         timeCreated: expect.any(Number),
-//         timeLastEdited: expect.any(Number),
-//         description: 'This is a test description',
-//       });
-
-//       expect(adminQuizInfo(user1.userId, quiz2.quizId)).toEqual({
-//         quizId: quiz2.quizId,
-//         name: 'Second Quiz',
-//         timeCreated: expect.any(Number),
-//         timeLastEdited: expect.any(Number),
-//         description: '',
-//       });
-//     });
-//   });
-// });
+describe('adminQuizInfo', () => {
+  let user;
+  beforeEach(() => {
+    user = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'email@sample.com',
+        password: 'Password@123',
+        nameFirst: 'Bharat',
+        nameLast: 'Singla',
+      }
+    ).body;
+  });
+  describe('error cases', () => {
+    // test('invalid session', () => {
+    //   const quiz = post(
+    //     '/v1/admin/quiz',
+    //     { session: user.session },
+    //     {
+    //       name: 'My Quiz Name',
+    //       description: 'A description of my quiz',
+    //     }
+    //   ).body;
+    //   const { body, statusCode } = get(`/v1/admin/quiz/${quiz.quizId}`, { session: '' });
+    //   expect(statusCode).toBe(401);
+    //   expect(body).toStrictEqual({ error: expect.any(String) });
+    // });
+    test('invalid quiz id', () => {
+      const { body, statusCode } = get('/v1/admin/quiz/0', { session: user.session });
+      expect(statusCode).toBe(403);
+      expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
+  describe('success cases', () => {
+    // test('gives quiz info', () => {
+    //   const user1 = post(
+    //     '/v1/admin/auth/register',
+    //     {},
+    //     {
+    //       email: 'email@sample.com',
+    //       password: 'Password@123',
+    //       nameFirst: 'Bharat',
+    //       nameLast: 'Singla',
+    //     }
+    //   ).body;
+    //   post(
+    //     '/v1/admin/auth/register',
+    //     {},
+    //     {
+    //       email: 'email2@sample.com',
+    //       password: 'Password@12345',
+    //       nameFirst: 'Brad',
+    //       nameLast: 'Singla',
+    //     }
+    //   );
+    //   const quiz1 = post(
+    //     '/v1/admin/quiz',
+    //     { session: user1.session },
+    //     {
+    //       name: 'First Quiz',
+    //       description: 'This is a test description',
+    //     }
+    //   ).body;
+    //   const quiz2 = post(
+    //     '/v1/admin/quiz',
+    //     { session: user1.session },
+    //     {
+    //       name: 'Second Quiz',
+    //       description: '',
+    //     }
+    //   ).body;
+    //   const { body1, statusCode1 } = get(`/v1/admin/quiz/${quiz1.quizId}`, {
+    //     session: user1.session,
+    //   });
+    //   expect(statusCode1).toBe(200);
+    //   expect(body1).toStrictEqual({
+    //     quizId: quiz1.quizId,
+    //     name: 'First Quiz',
+    //     timeCreated: expect.any(Number),
+    //     timeLastEdited: expect.any(Number),
+    //     description: 'This is a test description',
+    //     numQuestions: 0,
+    //     questions: [],
+    //     timeLimit: 0,
+    //   });
+    //   const { body2, statusCode2 } = get(`/v1/admin/quiz/${quiz2.quizId}`, {
+    //     session: user1.session,
+    //   });
+    //   expect(statusCode2).toBe(200);
+    //   expect(body2).toStrictEqual({
+    //     quizId: quiz2.quizId,
+    //     name: 'Second Quiz',
+    //     timeCreated: expect.any(Number),
+    //     timeLastEdited: expect.any(Number),
+    //     description: '',
+    //     numQuestions: 0,
+    //     questions: [],
+    //     timeLimit: 0,
+    //   });
+    // });
+  });
+});
 
 // /*
 // -------------------------------
