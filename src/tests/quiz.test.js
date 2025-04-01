@@ -455,3 +455,29 @@ describe('adminQuizInfo', () => {
 //     });
 //   });
 // });
+/*
+-----------------------------------
+Testing for adminQuizQuestionDelete
+-----------------------------------
+*/
+
+describe('adminQuizQuestionDelete', () => {
+  let session;
+  beforeEach(() => {
+    session = post(
+      '/v1/admin/auth/register',
+      { session },
+      {
+        email: 'email@sample.com',
+        password: 'samplePassword123',
+        nameFirst: 'Franz',
+        nameLast: 'Goseco',
+      }
+
+      //Stubbed for now
+    );
+  });
+  describe('Successful Cases', () => {
+    test('Quiz Question Successfully Deleted', () => {});
+  });
+});
