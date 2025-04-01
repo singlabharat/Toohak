@@ -162,7 +162,7 @@ describe('adminQuizCreate', () => {
   });
   describe('Failure cases', () => {
     test('Returns error for invalid session', () => {
-      const invalidId = '99999999';
+      const invalidId = 'invalid'.repeat(100);
       const quizCreateRes = post('/v1/admin/quiz', { session: invalidId }, {
         name: 'Quiz',
         description: 'Description',
