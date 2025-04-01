@@ -631,5 +631,51 @@ describe('adminQuizQuestionCreate', () => {
       expect(questionRes.statusCode).toStrictEqual(403);
       expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
     });
+
+    test('Session is empty', () => {
+      const emptySession = '';
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId + 1}/question`,
+        { session: emptySession },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(401);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('Session invalid', () => {
+      const invalidSession = '!@#$'.repeat(100);
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId + 1}/question`,
+        { session: invalidSession },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(401);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
   });
 });
