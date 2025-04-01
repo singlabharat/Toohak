@@ -218,12 +218,15 @@ const adminQuizCreate = (
     : 1;
   const timeCreated = getCurrentTime();
 
-  const quiz = {
+  const quiz: QuizObj = {
     name: name,
     quizId: quizId,
     description: description,
     timeCreated: timeCreated,
     timeLastEdited: timeCreated,
+    numQuestions: 0,
+    questions: [],
+    timeLimit: 0,
   };
 
   // Pushes quizId to user's ownedQuizzes array
