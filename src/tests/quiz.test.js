@@ -1024,4 +1024,34 @@ describe('adminQuizQuestionCreate', () => {
     expect(questionRes.statusCode).toStrictEqual(400);
     expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
   });
+
+  test('No correct answers', () => {
+    const questionRes = post(
+      `/v1/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'Who is the Monarch of England?',
+          timeLimit: 4,
+          points: 5,
+          answerOptions: [
+            {
+              answer: 'Prince Charles',
+              correct: false,
+            },
+            {
+              answer: 'Queen Elizabeth',
+              correct: false,
+            },
+            {
+              answer: 'Prince William',
+              correct: false,
+            },
+          ],
+        },
+      }
+    );
+    expect(questionRes.statusCode).toStrictEqual(400);
+    expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+  });
 });
