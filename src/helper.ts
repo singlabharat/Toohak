@@ -79,9 +79,9 @@ const del = (route: string, headers: any): ResponseObj => {
  *
  * @returns {number} time
  */
-function getCurrentTime(): number {
+const getCurrentTime = (): number => {
   return Math.floor(Date.now() / 1000);
-}
+};
 
 /**
  * Generates a random numeric session ID of a given length.
@@ -102,25 +102,25 @@ const generateSession = (length: number = 6): string => {
  * @param {string} email - The email to check.
  * @returns {boolean} True if email is valid, false otherwise.
  */
-function isEmailValid(email: string): boolean {
+const isEmailValid = (email: string): boolean => {
   return isEmail(email);
-}
+};
 
 /** Checks if an email address already exists.
  *
  * @param {string} email - The email to check.
  * @returns {boolean} True if email exists, false otherwise.
  */
-function isEmailExists(email: string): boolean {
+const isEmailExists = (email: string): boolean => {
   return data.users.find((user) => user.email === email) !== undefined;
-}
+};
 
 /** Checks if a name is valid.
  *
  * @param {string} name - The name to validate.
  * @returns {boolean} True if the name is valid, false otherwise.
  */
-function isAuthNameValid(name: string): boolean {
+const isAuthNameValid = (name: string): boolean => {
   if (name.length < 2 || name.length > 20) {
     return false;
   }
@@ -128,26 +128,25 @@ function isAuthNameValid(name: string): boolean {
   for (const char of name.toLowerCase()) {
     if (char >= 'a' && char <= 'z') {
       continue;
-    } else if (" '-".includes(char)) {
+    } else if (' \'-'.includes(char)) {
       continue;
     } else {
       return false;
     }
   }
   return true;
-}
+};
 
 /** Checks if a password meets security requirements.
  *
  * @param {string} password - The password to validate.
  * @returns {boolean} True if the password is valid, false otherwise.
  */
-function isPasswordValid(password: string): boolean {
+const isPasswordValid = (password: string): boolean => {
   if (password.length < 8) {
     return false;
   }
   let hasNumber = false;
-
   let hasLetter = false;
 
   for (const char of password.toLowerCase()) {
@@ -159,7 +158,7 @@ function isPasswordValid(password: string): boolean {
   }
 
   return hasLetter && hasNumber;
-}
+};
 
 /** Checks if the provided password is correct for the given email.
  *
@@ -167,10 +166,10 @@ function isPasswordValid(password: string): boolean {
  * @param {string} password - The password to check.
  * @returns {boolean} True if the password is correct, false otherwise.
  */
-function isPasswordCorrect(email: string, password: string): boolean {
+const isPasswordCorrect = (email: string, password: string): boolean => {
   const user = data.users.find((user) => user.email === email);
   return user.password === password;
-}
+};
 
 /**
  * Returns user object based on a session,
@@ -179,20 +178,20 @@ function isPasswordCorrect(email: string, password: string): boolean {
  * @param {string} session - The session ID to validate.
  * @returns {UserObj | undefined} - The user object if valid, else undefined.
  */
-function getUser(session: string): UserObj | undefined {
+const getUser = (session: string): UserObj | undefined => {
   const data = getData();
   const userId = data.sessionMap[session];
   if (!userId) return undefined;
 
   return data.users.find((user) => user.userId === userId);
-}
+};
 
 /** Checks if a quiz name is valid.
  *
  * @param {string} quizName - The quiz name to validate.
  * @returns {boolean} True if the quiz name is valid, false otherwise.
  */
-function isQuizNameValid(quizName: string): boolean {
+const isQuizNameValid = (quizName: string): boolean => {
   if (quizName.length < 3 || quizName.length > 30) {
     return false;
   }
@@ -215,18 +214,18 @@ function isQuizNameValid(quizName: string): boolean {
     }
   }
   return true;
-}
+};
 
 /** Checks if a quizId is valid.
  *
  * @param {number} quizId - The quiz ID to validate.
  * @returns {boolean} True if the quiz ID is valid, false otherwise.
  */
-function isQuizIdValid(quizId: number): boolean {
+const isQuizIdValid = (quizId: number): boolean => {
   return data.quizzes.find((quiz) => quiz.quizId === quizId) !== undefined;
-}
+};
 
-/**
+/** Generates an array of numOptions randomly shuffled colors.
  * @param {number} numOptions - number of options for a question
  * @returns {string[]} - returns an array of numOptions randomly shuffled colors.
  */
@@ -234,11 +233,36 @@ const randomColor = (numOptions: number): string[] => {
   return [];
 };
 
-/**
+/** Checks if question is valid or not.
  * @param {QuestionObj} question
  * @returns {boolean} - return true or false based on the conditions.
  */
 const isQuestionValid = (question: QuestionObj): boolean => {
+  return true;
+};
+
+/** Gets the user from email
+ * @param {string} email - email to find the user
+ * @returns {UserObj}
+ */
+const getUserFromEmail = (email: string): UserObj => {
+  return;
+};
+
+/** Gets question from question id.
+ * @param {number} quesId
+ * @returns {QuestionObj}
+ */
+const getQuestionFromQuestionId = (quesId: number): QuestionObj => {
+  return;
+};
+
+/** Checks if new position is valid or not
+ * @param {QuestionObj} ques
+ * @param {number} newPosition
+ * @returns {boolean}
+ */
+const isNewPositionValid = (ques: QuestionObj, newPosition: number): boolean => {
   return true;
 };
 
@@ -258,5 +282,8 @@ export {
   isQuizNameValid,
   isQuizIdValid,
   randomColor,
-  isQuestionValid
+  isQuestionValid,
+  getUserFromEmail,
+  getQuestionFromQuestionId,
+  isNewPositionValid
 };
