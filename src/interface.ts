@@ -60,6 +60,13 @@ interface QuestionObj {
   answerOptions: OptionObj[];
 }
 
+interface CheckQuestionObj {
+  question: string;
+  timeLimit: number;
+  points: number;
+  answerOptions: OptionObj[];
+}
+
 interface QuizObj {
   quizId: number;
   name: string;
@@ -97,5 +104,6 @@ export {
   UserSessionObj,
   DataStore,
   QuestionObj,
-  OptionObj
+  OptionObj,
+  CheckQuestionObj
 };
