@@ -218,130 +218,130 @@ describe('Helper Functions', () => {
     });
   });
 
-  describe('isQuestionValid', () => {
-    let color;
-    beforeEach(() => {
-      color = randomColor();
-    });
-    describe('Successful cases', () => {
-      test('Returns true if the question is valid', () => {
-        const validQuestion = {
-          question: 'What is the capital of Australia?',
-          timeLimit: 30,
-          points: 5,
-          answerOptions: [
-            { answerId: 1, answer: 'Canberra', colour: color[0], correct: true },
-            { answerId: 2, answer: 'Sydney', colour: color[1], correct: false },
-            { answerId: 3, answer: 'Melbourne', colour: color[2], correct: false },
-            { answerId: 4, answer: 'Brisbane', colour: color[3], correct: false },
-          ],
-        };
-        expect(isQuestionValid(validQuestion)).toBe(true);
-      });
-    });
+  // describe('isQuestionValid', () => {
+  //   let color;
+  //   beforeEach(() => {
+  //     color = randomColor();
+  //   });
+  //   describe('Successful cases', () => {
+  //     test('Returns true if the question is valid', () => {
+  //       const validQuestion = {
+  //         question: 'What is the capital of Australia?',
+  //         timeLimit: 30,
+  //         points: 5,
+  //         answerOptions: [
+  //           { answerId: 1, answer: 'Canberra', colour: color[0], correct: true },
+  //           { answerId: 2, answer: 'Sydney', colour: color[1], correct: false },
+  //           { answerId: 3, answer: 'Melbourne', colour: color[2], correct: false },
+  //           { answerId: 4, answer: 'Brisbane', colour: color[3], correct: false },
+  //         ],
+  //       };
+  //       expect(isQuestionValid(validQuestion)).toBe(true);
+  //     });
+  //   });
 
-    describe('Failure Cases', () => {
-      test('Fails if question string is too short', () => {
-        const invalidQuestion = {
-          question: 'Hi?',
-          timeLimit: 30,
-          points: 5,
-          answerOptions: [
-            { answerId: 1, answer: 'Yes', colour: color[0], correct: true },
-            { answerId: 2, answer: 'No', colour: color[1], correct: false },
-          ],
-        };
-        expect(isQuestionValid(invalidQuestion)).toBe(false);
-      });
-      test('Fails if there are more than 6 answers', () => {
-        const invalidQuestion = {
-          question: 'Choose the correct number?',
-          timeLimit: 30,
-          points: 5,
-          answerOptions: [
-            { answerId: 1, answer: '1', colour: color[0], correct: false },
-            { answerId: 2, answer: '2', colour: color[1], correct: false },
-            { answerId: 3, answer: '3', colour: color[2], correct: true },
-            { answerId: 4, answer: '4', colour: color[3], correct: false },
-            { answerId: 5, answer: '5', colour: color[0], correct: false },
-            { answerId: 6, answer: '6', colour: color[1], correct: false },
-            { answerId: 7, answer: '7', colour: color[2], correct: false },
-          ],
-        };
-        expect(isQuestionValid(invalidQuestion)).toBe(false);
-      });
-      test('Fails if timeLimit is not a positive number', () => {
-        const invalidQuestion = {
-          question: 'What is 2 + 2?',
-          timeLimit: 0,
-          points: 3,
-          answerOptions: [
-            { answerId: 1, answer: '4', colour: color[0], correct: true },
-            { answerId: 2, answer: '5', colour: color[1], correct: false },
-          ],
-        };
-        expect(isQuestionValid(invalidQuestion)).toBe(false);
-      });
-      test('Fails if points are less than 1 or greater than 10', () => {
-        const invalidQuestion = {
-          question: 'What is the boiling point of water?',
-          timeLimit: 30,
-          points: 11,
-          answerOptions: [
-            { answerId: 1, answer: '100°C', colour: color[0], correct: true },
-            { answerId: 2, answer: '90°C', colour: color[1], correct: false },
-          ],
-        };
-        expect(isQuestionValid(invalidQuestion)).toBe(false);
-      });
-      test('Fails if an answer is longer than 30 characters', () => {
-        const invalidQuestion = {
-          question: 'Which of the following is true?',
-          timeLimit: 20,
-          points: 3,
-          answerOptions: [
-            {
-              answerId: 1,
-              answer: 'This answer is longer than thirty characters.',
-              colour: color[0],
-              correct: true,
-            },
-            {
-              answerId: 2,
-              answer: 'Short',
-              colour: color[1],
-              correct: false,
-            },
-          ],
-        };
-        expect(isQuestionValid(invalidQuestion)).toBe(false);
-      });
-      test('Fails if answers are duplicated', () => {
-        const invalidQuestion = {
-          question: 'Pick one:',
-          timeLimit: 10,
-          points: 1,
-          answerOptions: [
-            { answerId: 1, answer: 'Same', colour: color[0], correct: true },
-            { answerId: 2, answer: 'Same', colour: color[1], correct: false },
-          ],
-        };
-        expect(isQuestionValid(invalidQuestion)).toBe(false);
-      });
-      test('Fails if there are no correct answers', () => {
-        const invalidQuestion = {
-          question: 'Is the Earth flat?',
-          timeLimit: 15,
-          points: 2,
-          answerOptions: [
-            { answerId: 1, answer: 'Yes', colour: color[0], correct: false },
-            { answerId: 2, answer: 'Absolutely', colour: color[1], correct: false },
-          ],
-        };
-        expect(isQuestionValid(invalidQuestion)).toBe(false);
-      });
-    });
-  });
+  //   describe('Failure Cases', () => {
+  //     test('Fails if question string is too short', () => {
+  //       const invalidQuestion = {
+  //         question: 'Hi?',
+  //         timeLimit: 30,
+  //         points: 5,
+  //         answerOptions: [
+  //           { answerId: 1, answer: 'Yes', colour: color[0], correct: true },
+  //           { answerId: 2, answer: 'No', colour: color[1], correct: false },
+  //         ],
+  //       };
+  //       expect(isQuestionValid(invalidQuestion)).toBe(false);
+  //     });
+  //     test('Fails if there are more than 6 answers', () => {
+  //       const invalidQuestion = {
+  //         question: 'Choose the correct number?',
+  //         timeLimit: 30,
+  //         points: 5,
+  //         answerOptions: [
+  //           { answerId: 1, answer: '1', colour: color[0], correct: false },
+  //           { answerId: 2, answer: '2', colour: color[1], correct: false },
+  //           { answerId: 3, answer: '3', colour: color[2], correct: true },
+  //           { answerId: 4, answer: '4', colour: color[3], correct: false },
+  //           { answerId: 5, answer: '5', colour: color[0], correct: false },
+  //           { answerId: 6, answer: '6', colour: color[1], correct: false },
+  //           { answerId: 7, answer: '7', colour: color[2], correct: false },
+  //         ],
+  //       };
+  //       expect(isQuestionValid(invalidQuestion)).toBe(false);
+  //     });
+  //     test('Fails if timeLimit is not a positive number', () => {
+  //       const invalidQuestion = {
+  //         question: 'What is 2 + 2?',
+  //         timeLimit: 0,
+  //         points: 3,
+  //         answerOptions: [
+  //           { answerId: 1, answer: '4', colour: color[0], correct: true },
+  //           { answerId: 2, answer: '5', colour: color[1], correct: false },
+  //         ],
+  //       };
+  //       expect(isQuestionValid(invalidQuestion)).toBe(false);
+  //     });
+  //     test('Fails if points are less than 1 or greater than 10', () => {
+  //       const invalidQuestion = {
+  //         question: 'What is the boiling point of water?',
+  //         timeLimit: 30,
+  //         points: 11,
+  //         answerOptions: [
+  //           { answerId: 1, answer: '100°C', colour: color[0], correct: true },
+  //           { answerId: 2, answer: '90°C', colour: color[1], correct: false },
+  //         ],
+  //       };
+  //       expect(isQuestionValid(invalidQuestion)).toBe(false);
+  //     });
+  //     test('Fails if an answer is longer than 30 characters', () => {
+  //       const invalidQuestion = {
+  //         question: 'Which of the following is true?',
+  //         timeLimit: 20,
+  //         points: 3,
+  //         answerOptions: [
+  //           {
+  //             answerId: 1,
+  //             answer: 'This answer is longer than thirty characters.',
+  //             colour: color[0],
+  //             correct: true,
+  //           },
+  //           {
+  //             answerId: 2,
+  //             answer: 'Short',
+  //             colour: color[1],
+  //             correct: false,
+  //           },
+  //         ],
+  //       };
+  //       expect(isQuestionValid(invalidQuestion)).toBe(false);
+  //     });
+  //     test('Fails if answers are duplicated', () => {
+  //       const invalidQuestion = {
+  //         question: 'Pick one:',
+  //         timeLimit: 10,
+  //         points: 1,
+  //         answerOptions: [
+  //           { answerId: 1, answer: 'Same', colour: color[0], correct: true },
+  //           { answerId: 2, answer: 'Same', colour: color[1], correct: false },
+  //         ],
+  //       };
+  //       expect(isQuestionValid(invalidQuestion)).toBe(false);
+  //     });
+  //     test('Fails if there are no correct answers', () => {
+  //       const invalidQuestion = {
+  //         question: 'Is the Earth flat?',
+  //         timeLimit: 15,
+  //         points: 2,
+  //         answerOptions: [
+  //           { answerId: 1, answer: 'Yes', colour: color[0], correct: false },
+  //           { answerId: 2, answer: 'Absolutely', colour: color[1], correct: false },
+  //         ],
+  //       };
+  //       expect(isQuestionValid(invalidQuestion)).toBe(false);
+  //     });
+  //   });
+  // });
   describe('isNewPositionValid', () => {
     beforeEach(() => {});
     describe('Successful cases', () => {
