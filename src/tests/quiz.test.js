@@ -677,5 +677,49 @@ describe('adminQuizQuestionCreate', () => {
       expect(questionRes.statusCode).toStrictEqual(401);
       expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
     });
+
+    test('Question string too short (< 5 characters)', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('Question string too lonng (> 50 characters)', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?'.repeat(20),
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
   });
 });
