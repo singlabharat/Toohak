@@ -60,6 +60,10 @@ interface QuestionObj {
   answerOptions: OptionObj[];
 }
 
+interface QuestionIdObj {
+  questionId: number;
+}
+
 interface QuizObj {
   quizId: number;
   name: string;
@@ -94,6 +98,8 @@ export {
   QuizObj,
   QuizListObj,
   QuizIdObj,
+  QuestionObj,
+  QuestionIdObj,
   UserSessionObj,
   DataStore,
 };
