@@ -610,6 +610,14 @@ describe('adminQuizQuestionCreate', () => {
                 answer: 'Prince Charles',
                 correct: true,
               },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
             ],
           },
         }
@@ -632,6 +640,14 @@ describe('adminQuizQuestionCreate', () => {
                 answer: 'Prince Charles',
                 correct: true,
               },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
             ],
           },
         }
@@ -643,7 +659,7 @@ describe('adminQuizQuestionCreate', () => {
     test('Session is empty', () => {
       const emptySession = '';
       const questionRes = post(
-        `/v1/admin/quiz/${quizId + 1}/question`,
+        `/v1/admin/quiz/${quizId}/question`,
         { session: emptySession },
         {
           questionBody: {
@@ -654,6 +670,14 @@ describe('adminQuizQuestionCreate', () => {
               {
                 answer: 'Prince Charles',
                 correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
               },
             ],
           },
@@ -666,7 +690,7 @@ describe('adminQuizQuestionCreate', () => {
     test('Session invalid', () => {
       const invalidSession = '!@#$'.repeat(100);
       const questionRes = post(
-        `/v1/admin/quiz/${quizId + 1}/question`,
+        `/v1/admin/quiz/${quizId}/question`,
         { session: invalidSession },
         {
           questionBody: {
@@ -677,6 +701,14 @@ describe('adminQuizQuestionCreate', () => {
               {
                 answer: 'Prince Charles',
                 correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
               },
             ],
           },
@@ -700,6 +732,14 @@ describe('adminQuizQuestionCreate', () => {
                 answer: 'Prince Charles',
                 correct: true,
               },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
             ],
           },
         }
@@ -721,6 +761,14 @@ describe('adminQuizQuestionCreate', () => {
               {
                 answer: 'Prince Charles',
                 correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
               },
             ],
           },
