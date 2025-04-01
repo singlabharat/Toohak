@@ -9,9 +9,9 @@ import {
   isQuizNameValid,
   isQuizIdValid,
   randomColor,
-  isQuestionValid,
-  isNewPositionValid,
-  getQuestionFromQuestionId,
+  // isQuestionValid,
+  // isNewPositionValid,
+  // getQuestionFromQuestionId,
 } from '../helper';
 import { clear } from '../other';
 import { adminQuizCreate } from '../quiz';
