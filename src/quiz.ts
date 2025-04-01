@@ -1,8 +1,8 @@
 import { getData } from "./dataStore";
 import {
-  // EmptyObj,
+  EmptyObj,
   ErrorObj,
-  // QuizObj,
+  QuizObj,
   QuizListObj,
   QuizIdObj,
 } from "./interface";
@@ -10,14 +10,14 @@ import {
 import {
   getCurrentTime,
   getUser,
-  isQuizNameValid,
-  // isQuizIdValid
+  // isQuizNameValid,
+  isQuizIdValid,
 } from "./helper";
 
 /**
  * Given a particular quiz, permanently remove the quiz
  *
- * @param {integer} userId - Unique identifier for user
+ * @param {string} session - Login identifier for user
  * @param {integer} quizId - Unique identifier for quiz
  *
  * @returns {object}
@@ -25,50 +25,45 @@ import {
  * @returns {object} - empty object otherwise
  */
 
-// function adminQuizRemove(userId: number, quizId: number): EmptyObj | ErrorObj {
-//   const data = getData();
-//   const user = getUser(userId);
-//   if (!user) return { error: 'User does not exist' };
+function adminQuizRemove(session: string, quizId: number): EmptyObj | ErrorObj {
+  const data = getData();
+  const user = getUser(session);
+  if (!user) return { error: "Session invalid" };
 
-//   if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
+  if (!isQuizIdValid(quizId)) return { error: "Quiz does not exist" };
 
-//   const index = user.ownedQuizzes.indexOf(quizId);
+  const index = user.ownedQuizzes.indexOf(quizId);
 
-//   if (index === -1) return { error: 'Quiz not owned' };
+  if (index === -1) return { error: "Quiz not owned" };
 
-//   // Remove from user's owned quizzes
-//   user.ownedQuizzes.splice(index, 1);
+  // Remove from user's owned quizzes
+  user.ownedQuizzes.splice(index, 1);
 
-//   // Remove from list of quizzes
-//   data.quizzes = data.quizzes.filter((quiz) => quiz.quizId !== quizId);
+  // Remove from list of quizzes
+  data.quizzes = data.quizzes.filter((quiz) => quiz.quizId !== quizId);
 
-//   return {};
-// }
+  return {};
+}
 
 /**
  * Get all of the relevant information about the current quiz
  *
- * @param {integer} userId - Unique identifier for user
+ * @param {string} session - Login identifier for user
  * @param {integer} quizId - Unique identifier for quiz
  *
  * @returns {object} - Object that holds current quiz's information
- *   {integer} quizId - Unique identifier for user (same as Id passed to function)
- *   {string} name - Quiz name
- *   {integer} timeCreated - Time when quiz was created
- *   {integer} timeLastEdited - Time when quiz was last edited
- *   {string} description - Description of quiz
  */
-// function adminQuizInfo(userId: number, quizId: number): ErrorObj | QuizObj {
-//   const data = getData();
-//   const user = getUser(userId);
-//   if (!user) return { error: 'User does not exist' };
-//   if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
+function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
+  const data = getData();
+  const user = getUser(session);
+  if (!user) return { error: "Session invalid" };
+  if (!isQuizIdValid(quizId)) return { error: "Quiz does not exist" };
 
-//   // Checks if user doesn't own this quiz
-//   if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
+  // Checks if user doesn't own this quiz
+  if (!user.ownedQuizzes.includes(quizId)) return { error: "Quiz not owned" };
 
-//   return data.quizzes.find((quiz) => quiz.quizId === quizId);
-// }
+  return data.quizzes.find((quiz) => quiz.quizId === quizId);
+}
 
 /**
  * Update the name of the relevant quiz.
@@ -153,7 +148,7 @@ import {
 
 /** Provide a list of all quizzes that are owned by the currently logged in user.
  *
- * @param {string} sessionId
+ * @param {string} session
  * @returns {object} - Object that stores info of all quizzes that are owned
  * by the currently logged in user.
  *
@@ -161,8 +156,8 @@ import {
  * {string} name - Quiz name
  *
  */
-const adminQuizList = (sessionId: string): ErrorObj | QuizListObj => {
-  const user = getUser(sessionId);
+const adminQuizList = (session: string): ErrorObj | QuizListObj => {
+  const user = getUser(session);
 
   if (!user) return { error: "User does not exist!" };
 
@@ -241,10 +236,10 @@ const adminQuizCreate = (
 };
 
 export {
-  adminQuizCreate,
-  //   adminQuizRemove,
+  //   adminQuizCreate,
+  adminQuizRemove,
   adminQuizList,
-  //   adminQuizInfo,
+  adminQuizInfo,
   //   adminQuizNameUpdate,
   //   adminQuizDescriptionUpdate,
 };

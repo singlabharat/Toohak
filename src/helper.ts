@@ -17,14 +17,15 @@ const data = getData();
  * Wrapper function to make POST requests
  *
  * @param {string} route
- * @param {object} json - details to pass to the request
+ * @param {object} headers
+ * @param {object} json
  *
  * @returns {object}
- *   {object} body - the response
+ *   {object} body
  *   {integer} statusCode
  */
-const post = (route: string, json: any): ResponseObj => {
-  const res = request('POST', SERVER_URL + route, { json, timeout: TIMEOUT_MS });
+const post = (route: string, headers: any, json: any): ResponseObj => {
+  const res = request('POST', SERVER_URL + route, { headers, json, timeout: TIMEOUT_MS });
   return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
 };
 
@@ -32,14 +33,14 @@ const post = (route: string, json: any): ResponseObj => {
  * Wrapper function to make GET requests
  *
  * @param {string} route
- * @param {object} qs - query string parameters in the request
+ * @param {object} headers
  *
  * @returns {object}
- *   {object} body - the response
+ *   {object} body
  *   {integer} statusCode
  */
-const get = (route: string, qs: any): ResponseObj => {
-  const res = request('GET', SERVER_URL + route, { qs, timeout: TIMEOUT_MS });
+const get = (route: string, headers: any): ResponseObj => {
+  const res = request('GET', SERVER_URL + route, { headers, timeout: TIMEOUT_MS });
   return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
 };
 
@@ -47,14 +48,15 @@ const get = (route: string, qs: any): ResponseObj => {
  * Wrapper function to make PUT requests
  *
  * @param {string} route
- * @param {object} json - details to pass to the request
+ * @param {object} headers
+ * @param {object} json
  *
  * @returns {object}
- *   {object} body - the response
+ *   {object} body
  *   {integer} statusCode
  */
-const put = (route: string, json: any): ResponseObj => {
-  const res = request('PUT', SERVER_URL + route, { json, timeout: TIMEOUT_MS });
+const put = (route: string, headers: any, json: any): ResponseObj => {
+  const res = request('PUT', SERVER_URL + route, { headers, json, timeout: TIMEOUT_MS });
   return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
 };
 
@@ -62,14 +64,14 @@ const put = (route: string, json: any): ResponseObj => {
  * Wrapper function to make DELETE requests
  *
  * @param {string} route
- * @param {object} qs - query string parameters in the request
+ * @param {object} headers
  *
  * @returns {object}
- *   {object} body - the response
+ *   {object} body
  *   {integer} statusCode
  */
-const del = (route: string, qs: any): ResponseObj => {
-  const res = request('DELETE', SERVER_URL + route, { qs, timeout: TIMEOUT_MS });
+const del = (route: string, headers: any): ResponseObj => {
+  const res = request('DELETE', SERVER_URL + route, { headers, timeout: TIMEOUT_MS });
   return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
 };
 
@@ -86,12 +88,13 @@ function getCurrentTime(): number {
  *
  * @returns {string} Randomly generated session ID
  */
-const generateSessionId = (length: number = 6): string => {
-  let sessionId = '';
+const generateSession = (length: number = 6): string => {
+  const data = getData();
+  let session = '';
   for (let i = 0; i < length; i++) {
-    sessionId += Math.floor(Math.random() * 10);
+    session += Math.floor(Math.random() * 10);
   }
-  return sessionId;
+  return session in data.sessionMap ? generateSession() : session;
 };
 
 /** Checks if an email address is valid.
@@ -170,15 +173,15 @@ function isPasswordCorrect(email: string, password: string): boolean {
 }
 
 /**
- * Returns user object based on a sessionId,
+ * Returns user object based on a session,
  * or undefined if the session is invalid.
  *
- * @param {string} sessionId - The session ID to validate.
+ * @param {string} session - The session ID to validate.
  * @returns {UserObj | undefined} - The user object if valid, else undefined.
  */
-function getUser(sessionId: string): UserObj | undefined {
+function getUser(session: string): UserObj | undefined {
   const data = getData();
-  const userId = data.sessionMap[sessionId];
+  const userId = data.sessionMap[session];
   if (!userId) return undefined;
 
   return data.users.find((user) => user.userId === userId);
@@ -229,7 +232,7 @@ export {
   put,
   del,
   getCurrentTime,
-  generateSessionId,
+  generateSession,
   isEmailValid,
   isEmailExists,
   isAuthNameValid,
