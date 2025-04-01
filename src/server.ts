@@ -15,7 +15,7 @@ import {
   adminAuthLogin,
   adminUserPasswordUpdate
 } from './auth';
-import { adminQuizList } from './quiz';
+import { adminQuizCreate, adminQuizList } from './quiz';
 import { clear } from './other';
 // import request from 'sync-request-curl';
 
@@ -159,6 +159,37 @@ app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
 
   res.status(200).json(result);
 });
+
+// Server function for adminQuizCreate
+
+app.post('/v1/admin/quiz', (req: Request, res: Response) => {
+  const sessionId = req.query.sessionId as string;
+  const { name, description } = req.body;
+
+  const result = adminQuizCreate(sessionId, name, description);
+
+  if ( in result) {
+    res.status(401).json(result);
+    return;
+  }
+
+  if ('error')
+
+
+});
+
+// (req: Request, res: Response) => {
+//   const { email, password, nameFirst, nameLast } = req.body;
+
+//   const result = adminAuthRegister(email, password, nameFirst, nameLast);
+
+//   if ('error' in result) {
+//     res.status(400).json(result);
+//     return;
+//   }
+
+//   res.status(200).json(result);
+// });
 
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
