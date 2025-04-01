@@ -96,4 +96,6 @@ export {
   QuizIdObj,
   UserSessionObj,
   DataStore,
+  QuestionObj,
+  OptionObj
 };
