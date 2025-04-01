@@ -5,14 +5,11 @@ import {
   QuizObj,
   QuizListObj,
   QuizIdObj,
+  QuestionIdObj,
+  QuestionObj,
 } from './interface';
 
-import {
-  getCurrentTime,
-  getUser,
-  isQuizNameValid,
-  isQuizIdValid,
-} from './helper';
+import { getCurrentTime, getUser, isQuizNameValid, isQuizIdValid } from './helper';
 
 /**
  * Given a particular quiz, permanently remove the quiz
@@ -213,9 +210,7 @@ const adminQuizCreate = (
     }
   }
 
-  const quizId = data.quizzes.length
-    ? Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1
-    : 1;
+  const quizId = data.quizzes.length ? Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1 : 1;
   const timeCreated = getCurrentTime();
 
   const quiz: QuizObj = {
@@ -238,6 +233,20 @@ const adminQuizCreate = (
   return { quizId: quizId };
 };
 
+/** Given details about a question, creates and pushes a question into a specified quiz
+ *
+ * @param {string} session - Identifies the logged-in user
+ * @param {integer} quizId - Identifies the quiz the user wants to make a question for
+ * @param {object} questionBody - Holds information about the question
+ *  {string} question - Question being asked
+ *  {integer} timeLimit - How long players have to answer the question before the next question is present
+ *  {integer} points - How many points the player(s) will get for getting the question correct
+ *  {array} answerOptions - Array of objects, where the objects are the answers and whether they are correct
+ *          {string} answer - Choice of answer
+ *          {boolean} correct - Determines if the answer is correct or incorrect
+ *
+ * @returns {object} ErrorObj - If any errors are encounters| QuestionIdObj - Unique identifier for the quest made
+ */
 export {
   adminQuizCreate,
   adminQuizRemove,
@@ -245,4 +254,5 @@ export {
   adminQuizInfo,
   //   adminQuizNameUpdate,
   //   adminQuizDescriptionUpdate,
+  adminQuizQuestionCreate,
 };
