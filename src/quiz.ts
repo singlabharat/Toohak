@@ -1,18 +1,7 @@
 import { getData } from './dataStore';
-import {
-  EmptyObj,
-  ErrorObj,
-  QuizObj,
-  QuizListObj,
-  QuizIdObj,
-} from './interface';
+import { EmptyObj, ErrorObj, QuizObj, QuizListObj, QuizIdObj } from './interface';
 
-import {
-  getCurrentTime,
-  getUser,
-  isQuizNameValid,
-  isQuizIdValid,
-} from './helper';
+import { getCurrentTime, getUser, isQuizNameValid, isQuizIdValid } from './helper';
 
 /**
  * Given a particular quiz, permanently remove the quiz
@@ -68,7 +57,7 @@ function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
 /**
  * Update the name of the relevant quiz.
  *
- * @param {integer} userId - Unique identifier for user
+ * @param {string} session - Login identifier for user
  * @param {integer} quizId - Unique identifier for quiz
  * @param {string} name - New name for quiz
  *
@@ -77,30 +66,30 @@ function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
  *    or name is already used
  * @returns {object} - empty object otherwise
  */
-// function adminQuizNameUpdate(userId: number, quizId: number, name: string): EmptyObj | ErrorObj {
-//   const data = getData();
-//   const user = getUser(userId);
-//   if (!user) return { error: 'User does not exist' };
-//   if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
-//   if (!isQuizNameValid(name)) return { error: 'Quiz name is not valid' };
+function adminQuizNameUpdate(session: string, quizId: number, name: string): EmptyObj | ErrorObj {
+  const data = getData();
+  const user = getUser(session);
+  if (!user) return { error: 'Session invalid' };
+  if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
+  if (!isQuizNameValid(name)) return { error: 'Name invalid' };
 
-//   // Checks if user doesn't own this quiz
-//   if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
+  // Checks if user doesn't own this quiz
+  if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
 
-//   // checks for quiz name already being used by this user for another quiz
-//   const nameUsed = data.quizzes.some(
-//     (quiz) =>
-//       quiz.quizId !== quizId && quiz.name === name && user.ownedQuizzes.includes(quiz.quizId)
-//   );
-//   if (nameUsed) return { error: 'Name already used' };
+  // checks for quiz name already being used by this user for another quiz
+  const nameUsed = data.quizzes.some(
+    (quiz) =>
+      quiz.quizId !== quizId && quiz.name === name && user.ownedQuizzes.includes(quiz.quizId)
+  );
+  if (nameUsed) return { error: 'Name already used' };
 
-//   const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
-//   const timeLastEdited = getCurrentTime();
-//   quiz.timeLastEdited = timeLastEdited;
-//   quiz.name = name;
+  const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
+  const timeLastEdited = getCurrentTime();
+  quiz.timeLastEdited = timeLastEdited;
+  quiz.name = name;
 
-//   return {};
-// }
+  return {};
+}
 
 /**
  * Update the description of the relevant quiz.
@@ -213,9 +202,7 @@ const adminQuizCreate = (
     }
   }
 
-  const quizId = data.quizzes.length
-    ? Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1
-    : 1;
+  const quizId = data.quizzes.length ? Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1 : 1;
   const timeCreated = getCurrentTime();
 
   const quiz: QuizObj = {
