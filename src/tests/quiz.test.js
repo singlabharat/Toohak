@@ -163,7 +163,7 @@ describe('adminQuizCreate', () => {
   describe('Failure cases', () => {
     test('Returns error for invalid session', () => {
       const invalidId = '99999999';
-      const quizCreateRes = post('/v1/admin/quiz', { invalidId }, {
+      const quizCreateRes = post('/v1/admin/quiz', { session: invalidId }, {
         name: 'Quiz',
         description: 'Description',
       });
@@ -171,7 +171,8 @@ describe('adminQuizCreate', () => {
       expect(quizCreateRes.body).toStrictEqual({ error: expect.any(String) });
     });
     test('Returns error for empty session', () => {
-      const quizCreateRes = post('/v1/admin/quiz', {}, {
+      const emptySession = '';
+      const quizCreateRes = post('/v1/admin/quiz', { session: emptySession }, {
         name: 'Quiz',
         description: 'Description',
       });
@@ -206,11 +207,9 @@ describe('adminQuizCreate', () => {
       expect(quizCreateRes.body).toStrictEqual({ error: expect.any(String) });
     });
     test('Returns error for long quiz description', () => {
-      const longDescription = `super long quiz description
-      aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`;
       const quizCreateRes = post('/v1/admin/quiz', { session }, {
         name: 'Quiz',
-        description: longDescription,
+        description: 'long'.repeat(30),
       });
       expect(quizCreateRes.statusCode).toBe(400);
       expect(quizCreateRes.body).toStrictEqual({ error: expect.any(String) });
