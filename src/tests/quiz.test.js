@@ -1,4 +1,4 @@
-import { del, post, get } from '../helper';
+import { post, get, put, del } from '../helper';
 
 beforeEach(() => {
   del('/v1/clear', {});

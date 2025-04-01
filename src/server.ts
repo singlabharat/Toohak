@@ -20,6 +20,7 @@ import {
   adminQuizRemove,
   adminQuizInfo,
   adminQuizCreate,
+  adminQuizNameUpdate,
 } from './quiz';
 import { clear } from './other';
 // import request from 'sync-request-curl';
@@ -207,6 +208,23 @@ app.post('/v1/admin/quiz', (req: Request, res: Response) => {
   if ('error' in result) {
     if (result.error.includes('Session')) return res.status(401).json(result);
     return res.status(400).json(result);
+  }
+
+  res.status(200).json(result);
+});
+
+// Server function for adminQuizNameUpdate
+app.put('/v1/admin/quiz/:quizId/name', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+  const name = req.body.name;
+
+  const result = adminQuizNameUpdate(session, quizId, name);
+
+  if ('error' in result) {
+    if (result.error.includes('Session')) return res.status(401).json(result);
+    if (result.error.includes('Name')) return res.status(400).json(result);
+    return res.status(403).json(result);
   }
 
   res.status(200).json(result);

@@ -230,6 +230,6 @@ export {
   adminQuizRemove,
   adminQuizList,
   adminQuizInfo,
-  //   adminQuizNameUpdate,
+  adminQuizNameUpdate,
   //   adminQuizDescriptionUpdate,
 };
