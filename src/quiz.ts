@@ -43,15 +43,15 @@ function adminQuizRemove(session: string, quizId: number): EmptyObj | ErrorObj {
  * @returns {object} - Object that holds current quiz's information
  */
 function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
-  const data = getData();
   const user = getUser(session);
   if (!user) return { error: 'Session invalid' };
-  if (!getQuizFromQuizId(quizId)) return { error: 'Quiz does not exist' };
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) return { error: 'Quiz does not exist' };
 
   // Checks if user doesn't own this quiz
   if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
 
-  return data.quizzes.find((quiz) => quiz.quizId === quizId);
+  return quiz;
 }
 
 /**
