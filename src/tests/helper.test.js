@@ -176,10 +176,8 @@ describe('Helper Functions', () => {
   describe('isQuizIdValid', () => {
     let session;
     let quiz;
-    let user;
     beforeEach(() => {
       session = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
-      user = getUser(session.session);
       quiz = adminQuizCreate(session.session, 'quiz1', 'quiz1');
     });
 
