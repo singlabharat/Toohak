@@ -530,4 +530,26 @@ describe('adminQuizInfo', () => {
 // */
 describe('adminQuizQuestionCreate', () => {
   let session;
+  let quizId;
+  beforeEach(() => {
+    session = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'email@sample.com',
+        password: 'samplePassword123',
+        nameFirst: 'Franz',
+        nameLast: 'Goseco',
+      }
+    );
+    const quizCreateRes = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'Quiz',
+        description: 'Description',
+      }
+    );
+    quizId = quizCreateRes.quizId;
+  });
 });
