@@ -2,7 +2,7 @@
  */
 
 import { getData } from './dataStore';
-import { ResponseObj, UserObj, QuestionObj, CheckQuestionObj } from './interface';
+import { ResponseObj, UserObj, QuestionObj, CheckQuestionObj, QuizObj } from './interface';
 import isEmail from 'validator/lib/isEmail';
 
 import request from 'sync-request-curl';
@@ -127,7 +127,7 @@ const isAuthNameValid = (name: string): boolean => {
   for (const char of name.toLowerCase()) {
     if (char >= 'a' && char <= 'z') {
       continue;
-    } else if (' \'-'.includes(char)) {
+    } else if (" '-".includes(char)) {
       continue;
     } else {
       return false;
@@ -217,10 +217,10 @@ const isQuizNameValid = (quizName: string): boolean => {
 /** Checks if a quizId is valid.
  *
  * @param {number} quizId - The quiz ID to validate.
- * @returns {boolean} True if the quiz ID is valid, false otherwise.
+ * @returns {QuizObj | undefined} True if the quiz ID is valid, false otherwise.
  */
-const isQuizIdValid = (quizId: number): boolean => {
-  return data.quizzes.find((quiz) => quiz.quizId === quizId) !== undefined;
+const getQuizFromQuizId = (quizId: number): QuizObj | undefined => {
+  return data.quizzes.find((quiz) => quiz.quizId === quizId);
 };
 
 /** Generates an array of numOptions randomly shuffled colors.
@@ -238,7 +238,7 @@ const randomColor = (numOptions: number): string[] => {
     'teal',
     'pink',
     'indigo',
-    'lime'
+    'lime',
   ];
   const shuffled = [...quizColors];
   for (let i = shuffled.length - 1; i > 0; i--) {
@@ -270,7 +270,7 @@ const isQuestionValid = (quizId: number, ques: CheckQuestionObj): boolean => {
   }
   if (correctOrNot === false) return false;
 
-  const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
+  const quiz = getQuizFromQuizId(quizId);
   let timeLimit = 0;
   for (const q of quiz.questions) timeLimit += q.timeLimit;
   if (timeLimit + ques.timeLimit > 180) return false;
@@ -292,7 +292,7 @@ const getUserFromEmail = (email: string): UserObj => {
  * @returns {QuestionObj | undefined}
  */
 const getQuestionFromQuestionId = (quizId: number, quesId: number): QuestionObj | undefined => {
-  const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
+  const quiz = getQuizFromQuizId(quizId);
   return quiz.questions.find((ques) => ques.questionId === quesId);
 };
 
@@ -303,7 +303,7 @@ const getQuestionFromQuestionId = (quizId: number, quesId: number): QuestionObj 
  * @returns {boolean}
  */
 const isNewPositionValid = (quizId: number, quesId: number, newPosition: number): boolean => {
-  const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
+  const quiz = getQuizFromQuizId(quizId);
   const ques = quiz.questions.find((ques) => ques.questionId === quesId);
   if (newPosition < 0 || newPosition > quiz.questions.length - 1) return false;
   if (ques.position === newPosition) return false;
@@ -324,10 +324,10 @@ export {
   isPasswordCorrect,
   getUser,
   isQuizNameValid,
-  isQuizIdValid,
+  getQuizFromQuizId,
   randomColor,
   isQuestionValid,
   getUserFromEmail,
   getQuestionFromQuestionId,
-  isNewPositionValid
+  isNewPositionValid,
 };

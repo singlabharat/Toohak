@@ -7,7 +7,7 @@ import {
   isPasswordCorrect,
   getUser,
   isQuizNameValid,
-  isQuizIdValid,
+  getQuizFromQuizId,
   randomColor,
   // isQuestionValid,
   // isNewPositionValid,
@@ -173,7 +173,7 @@ describe('Helper Functions', () => {
     });
   });
 
-  describe('isQuizIdValid', () => {
+  describe('getQuizFromQuizId', () => {
     let session;
     let quiz;
     beforeEach(() => {
@@ -183,13 +183,22 @@ describe('Helper Functions', () => {
 
     describe('Successful Cases', () => {
       test('Returns true for a valid quiz ID', () => {
-        expect(isQuizIdValid(quiz.quizId)).toBe(true);
+        expect(getQuizFromQuizId(quiz.quizId)).toStrictEqual({
+          quizId: 1,
+          name: 'quiz1',
+          timeCreated: expect.any(Number),
+          timeLastEdited: expect.any(Number),
+          description: 'quiz1',
+          numQuestions: 0,
+          questions: [],
+          timeLimit: 0
+        });
       });
     });
 
     describe('Failure Cases', () => {
       test('Returns false for an invalid quiz ID', () => {
-        expect(isQuizIdValid(quiz.quizId + 1)).toBe(false);
+        expect(getQuizFromQuizId(quiz.quizId + 1)).toBe(undefined);
       });
     });
   });
@@ -200,7 +209,7 @@ describe('Helper Functions', () => {
       expect(Array.isArray(result)).toBe(true);
       expect(result).toHaveLength(3);
 
-      result.forEach(color => {
+      result.forEach((color) => {
         expect(typeof color).toBe('string');
       });
     });
@@ -210,7 +219,7 @@ describe('Helper Functions', () => {
       expect(Array.isArray(result)).toBe(true);
       expect(result).toHaveLength(6);
 
-      result.forEach(color => {
+      result.forEach((color) => {
         expect(typeof color).toBe('string');
       });
     });
