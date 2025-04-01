@@ -526,38 +526,3 @@ describe('adminQuizInfo', () => {
 //     });
 //   });
 // });
-/*
------------------------------------
-Testing for adminQuizQuestionDelete
------------------------------------
-*/
-
-describe('adminQuizQuestionDelete', () => {
-  let session;
-  let quizId;
-  beforeEach(() => {
-    session = post(
-      '/v1/admin/auth/register',
-      { session },
-      {
-        email: 'email@sample.com',
-        password: 'samplePassword123',
-        nameFirst: 'Franz',
-        nameLast: 'Goseco',
-      }
-    );
-    const quizCreateRes = post(
-      '/v1/admin/quiz',
-      { session },
-      {
-        name: 'Quiz',
-        description: 'Description',
-      }
-    );
-    quizId = quizCreateRes.body.quizId;
-
-    //Stubbing quiz question create function
-    const data = getData();
-    const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
-  });
-});
