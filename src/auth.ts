@@ -1,11 +1,4 @@
-import {
-  EmptyObj,
-  ErrorObj,
-  UserObj,
-  // UserIdObj,
-  UserDetailsObj,
-  UserSessionObj,
-} from './interface';
+import { EmptyObj, ErrorObj, UserObj, UserDetailsObj, UserSessionObj } from './interface';
 import { getData } from './dataStore';
 
 import {
@@ -15,8 +8,9 @@ import {
   isPasswordCorrect,
   isPasswordValid,
   getUser,
-  generateSessionId,
+  generateSession,
 } from './helper';
+
 /**
  * Register a user with an email, password, and names, then return their userId value.
  *
@@ -42,7 +36,7 @@ const adminAuthRegister = (
 
   const data = getData();
   const userId = data.users.length + 1;
-  const sessionId = generateSessionId();
+  const session = generateSession();
 
   const user: UserObj = {
     userId: userId,
@@ -57,9 +51,9 @@ const adminAuthRegister = (
   };
 
   data.users.push(user);
-  data.sessionMap[sessionId] = userId;
+  data.sessionMap[session] = userId;
   return {
-    sessionId: sessionId,
+    session: session,
   };
 };
 
@@ -97,16 +91,16 @@ const adminAuthLogin = (email: string, password: string): ErrorObj | UserSession
   user.numFailedPasswordsSinceLastLogin = 0;
 
   // generating a session
-  const sessionId = generateSessionId();
-  data.sessionMap[sessionId] = user.userId;
+  const session = generateSession();
+  data.sessionMap[session] = user.userId;
 
-  return { sessionId: sessionId };
+  return { session: session };
 };
 
 /**
  * Given a session Id, returns information on the user
  *
- * @param {string} sessionId - Unique identifier for user's current session
+ * @param {string} session - Login identifier for user
  *
  * @returns {object} ErrorObj - If error detected | UserDetailsObj - If successful:
  *    user - Object that holds user's information
@@ -116,8 +110,8 @@ const adminAuthLogin = (email: string, password: string): ErrorObj | UserSession
  *   {integer} numSuccessfulLogins - Number of successful logins into specific user's Toohak account
  *   {integer} numFailedPasswordsSinceLastLogin - Number of failed passwords before logging in
  */
-const adminUserDetails = (sessionId: string): ErrorObj | UserDetailsObj => {
-  const user = getUser(sessionId);
+const adminUserDetails = (session: string): ErrorObj | UserDetailsObj => {
+  const user = getUser(session);
   if (!user) {
     return { error: 'User does not exist' };
   }
@@ -135,7 +129,7 @@ const adminUserDetails = (sessionId: string): ErrorObj | UserDetailsObj => {
 /**
  * Directly modifies the admin user's information given the user's current details
  *
- * @param {string} sessionId - Unique identifier for user's current session
+ * @param {string} session - Login identifier for user
  * @param {string} email - User's email
  * @param {string} nameFirst - User's first name
  * @param {string} nameLast - User's last name
@@ -144,12 +138,12 @@ const adminUserDetails = (sessionId: string): ErrorObj | UserDetailsObj => {
  */
 
 const adminUserDetailsUpdate = (
-  sessionId: string,
+  session: string,
   email: string,
   nameFirst: string,
   nameLast: string
 ): EmptyObj | ErrorObj => {
-  const user = getUser(sessionId);
+  const user = getUser(session);
 
   if (!user) return { error: 'User does not exist' };
   if (isEmailExists(email) && user.email !== email) return { error: 'Email already in use' };
@@ -175,11 +169,11 @@ const adminUserDetailsUpdate = (
  * @returns {Object}
  */
 const adminUserPasswordUpdate = (
-  sessionId: string,
+  session: string,
   oldPassword: string,
   newPassword: string
 ): EmptyObj | ErrorObj => {
-  const user = getUser(sessionId);
+  const user = getUser(session);
 
   // check if valid session
   if (!user) {

@@ -15,7 +15,7 @@ import {
   adminAuthLogin,
   adminUserPasswordUpdate,
 } from './auth';
-import { adminQuizList } from './quiz';
+import { adminQuizList, adminQuizRemove, adminQuizInfo } from './quiz';
 import { clear } from './other';
 // import request from 'sync-request-curl';
 
@@ -75,9 +75,9 @@ app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
 // Server function for adminUserDetails
 
 app.get('/v1/admin/user/details', (req: Request, res: Response) => {
-  const sessionId = req.query.sessionId as string;
+  const session = req.headers.session as string;
 
-  const result = adminUserDetails(sessionId);
+  const result = adminUserDetails(session);
 
   if ('error' in result) {
     res.status(401).json(result);
@@ -98,15 +98,16 @@ app.post('/v1/admin/auth/login', (req: Request, res: Response) => {
     return;
   }
 
-  res.status(200).json({ session: result.sessionId });
+  res.status(200).json({ session: result.session });
 });
 
 // Server function for adminUserDetailsUpdate
 
 app.put('/v1/admin/user/details', (req: Request, res: Response) => {
-  const { sessionId, email, nameFirst, nameLast } = req.body;
+  const session = req.headers.session as string;
+  const { email, nameFirst, nameLast } = req.body;
 
-  const result = adminUserDetailsUpdate(sessionId, email, nameFirst, nameLast);
+  const result = adminUserDetailsUpdate(session, email, nameFirst, nameLast);
 
   if ('error' in result) {
     if (result.error.includes('User')) {
@@ -122,9 +123,10 @@ app.put('/v1/admin/user/details', (req: Request, res: Response) => {
 
 // server function for adminUserPasswordUpdate
 app.put('/v1/admin/user/password', (req: Request, res: Response) => {
-  const { sessionId, oldPassword, newPassword } = req.body;
+  const session = req.headers.session as string;
+  const { oldPassword, newPassword } = req.body;
 
-  const result = adminUserPasswordUpdate(sessionId, oldPassword, newPassword);
+  const result = adminUserPasswordUpdate(session, oldPassword, newPassword);
 
   if ('error' in result) {
     if (result.error.includes('Session')) {
@@ -148,13 +150,43 @@ app.delete('/v1/clear', (req: Request, res: Response) => {
 // Server function for adminQuizList
 
 app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
-  const sessionId = req.query.sessionId as string;
+  const session = req.headers.session as string;
 
-  const result = adminQuizList(sessionId);
+  const result = adminQuizList(session);
 
   if ('error' in result) {
     res.status(401).json(result);
     return;
+  }
+
+  res.status(200).json(result);
+});
+
+// Server function for adminQuizRemove
+app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+
+  const result = adminQuizRemove(session, quizId);
+
+  if ('error' in result) {
+    if (result.error.includes('Session')) return res.status(401).json(result);
+    return res.status(403).json(result);
+  }
+
+  res.status(200).json(result);
+});
+
+// Server function for adminQuizInfo
+app.get('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+
+  const result = adminQuizInfo(session, quizId);
+
+  if ('error' in result) {
+    if (result.error.includes('Session')) return res.status(401).json(result);
+    return res.status(403).json(result);
   }
 
   res.status(200).json(result);
