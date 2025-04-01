@@ -729,5 +729,73 @@ describe('adminQuizQuestionCreate', () => {
       expect(questionRes.statusCode).toStrictEqual(400);
       expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
     });
+
+    test('Question has more than 6 answers', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Bronny James',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+              {
+                answer: 'Prince Henry',
+                correct: false,
+              },
+              {
+                answer: 'Princess Diana',
+                correct: false,
+              },
+              {
+                answer: 'LeBron James',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('Question has less than 2 answers', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
   });
 });
