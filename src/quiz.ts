@@ -10,7 +10,7 @@ import {
 import {
   getCurrentTime,
   getUser,
-  // isQuizNameValid,
+  isQuizNameValid,
   isQuizIdValid,
 } from "./helper";
 
@@ -178,7 +178,7 @@ const adminQuizList = (session: string): ErrorObj | QuizListObj => {
 
 /** Given basic details about a new quiz, create one for the logged in user.
  *
- * @param {string} sessionId
+ * @param {string} session
  * @param {string} name
  * @param {string} description
  *
@@ -188,21 +188,21 @@ const adminQuizList = (session: string): ErrorObj | QuizListObj => {
  */
 
 const adminQuizCreate = (
-  sessionId: string,
+  session: string,
   name: string,
   description: string
 ): ErrorObj | QuizIdObj => {
-  const user = getUser(sessionId);
+  const user = getUser(session);
   if (!user) {
-    return { error: "User does not exist" };
+    return { error: "Session invalid" };
   }
   const data = getData();
   if (!isQuizNameValid(name)) {
-    return { error: "Quiz name is not valid" };
+    return { error: "Quiz name is invalid" };
   }
 
   if (description.length > 100) {
-    return { error: "Description too long" };
+    return { error: "Description is too long" };
   }
 
   // Iterates through user's ownedQuizzes to check if there is overlap in quiz names
@@ -236,7 +236,7 @@ const adminQuizCreate = (
 };
 
 export {
-  //   adminQuizCreate,
+  adminQuizCreate,
   adminQuizRemove,
   adminQuizList,
   adminQuizInfo,

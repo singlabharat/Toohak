@@ -132,7 +132,7 @@ describe('adminQuizList', () => {
 // */
 
 describe('adminQuizCreate', () => {
-  let sessionId;
+  let session;
   beforeEach(() => {
     const res = post('/v1/admin/auth/register', {
       email: 'email@sample.com',
@@ -140,12 +140,12 @@ describe('adminQuizCreate', () => {
       nameFirst: 'Vidumini',
       nameLast: 'Malalagama',
     });
-    sessionId = res.body.sessionId;
+    session = res.body.session;
   });
   describe('Successful cases', () => {
     test('Returns quizId when a quiz is successfully created', () => {
       const quizCreateRes = post('/v1/admin/quiz', {
-        sessionId,
+        session,
         name: 'Quiz',
         description: 'Description',
       });
@@ -154,7 +154,7 @@ describe('adminQuizCreate', () => {
     });
     test('Returns quizId when a quiz is created with empty description', () => {
       const quizCreateRes = post('/v1/admin/quiz', {
-        sessionId,
+        session,
         name: 'Quiz',
         description: '',
       });
@@ -163,7 +163,7 @@ describe('adminQuizCreate', () => {
     });
   });
   describe('Failure cases', () => {
-    test('Returns error for invalid sessionId', () => {
+    test('Returns error for invalid session', () => {
       const invalidId = '99999999';
       const quizCreateRes = post('/v1/admin/quiz', {
         invalidId,
@@ -173,7 +173,7 @@ describe('adminQuizCreate', () => {
       expect(quizCreateRes.statusCode).toBe(401);
       expect(quizCreateRes.body).toStrictEqual({ error: expect.any(String) });
     });
-    test('Returns error for empty sessionId', () => {
+    test('Returns error for empty session', () => {
       const emptyId = '';
       const quizCreateRes = post('/v1/admin/quiz', {
         emptyId,
@@ -186,7 +186,7 @@ describe('adminQuizCreate', () => {
     test('Returns error for invalid quiz name', () => {
       const invalidName = 'badName$$';
       const quizCreateRes = post('/v1/admin/quiz', {
-        sessionId,
+        session,
         name: invalidName,
         description: 'Description',
       });
@@ -196,7 +196,7 @@ describe('adminQuizCreate', () => {
     test('Returns error for short quiz name', () => {
       const shortName = 'no';
       const quizCreateRes = post('/v1/admin/quiz', {
-        sessionId,
+        session,
         name: shortName,
         description: 'Description',
       });
@@ -206,7 +206,7 @@ describe('adminQuizCreate', () => {
     test('Returns error for long quiz name', () => {
       const longName = 'super long quiz name that is way too long and not allowed';
       const quizCreateRes = post('/v1/admin/quiz', {
-        sessionId,
+        session,
         name: longName,
         description: 'Description',
       });
@@ -217,7 +217,7 @@ describe('adminQuizCreate', () => {
       const longDescription = `super long quiz description
       aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`;
       const quizCreateRes = post('/v1/admin/quiz', {
-        sessionId,
+        session,
         name: 'Quiz',
         description: longDescription,
       });
@@ -226,12 +226,12 @@ describe('adminQuizCreate', () => {
     });
     test('Returns error for quiz name already in-use', () => {
       post('/v1/admin/quiz', {
-        sessionId,
+        session,
         name: 'Quiz',
         description: 'Description',
       });
       const quizCreateRes = post('/v1/admin/quiz', {
-        sessionId,
+        session,
         name: 'Quiz',
         description: 'duplicate name',
       });
