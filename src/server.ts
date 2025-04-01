@@ -13,7 +13,7 @@ import {
   adminUserDetails,
   adminUserDetailsUpdate,
   adminAuthLogin,
-  adminUserPasswordUpdate
+  adminUserPasswordUpdate,
 } from './auth';
 import { adminQuizList } from './quiz';
 import { clear } from './other';
