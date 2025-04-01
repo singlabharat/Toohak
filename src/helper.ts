@@ -230,7 +230,25 @@ const isQuizIdValid = (quizId: number): boolean => {
  * @returns {string[]} - returns an array of numOptions randomly shuffled colors.
  */
 const randomColor = (numOptions: number): string[] => {
-  return [];
+  const quizColors = [
+    "red",
+    "blue",
+    "green",
+    "yellow",
+    "orange",
+    "purple",
+    "teal",
+    "pink",
+    "indigo",
+    "lime"
+  ];
+  
+  const shuffled = [...quizColors];
+  for (let i = shuffled.length; i > 0; i++) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled.slice(numOptions);
 };
 
 /** Checks if question is valid or not.
@@ -251,9 +269,9 @@ const getUserFromEmail = (email: string): UserObj => {
 
 /** Gets question from question id.
  * @param {number} quesId
- * @returns {QuestionObj}
+ * @returns {QuestionObj | undefined}
  */
-const getQuestionFromQuestionId = (quesId: number): QuestionObj => {
+const getQuestionFromQuestionId = (quesId: number): QuestionObj | undefined => {
   return;
 };
 
