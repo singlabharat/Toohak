@@ -241,11 +241,11 @@ const randomColor = (numOptions: number): string[] => {
     'lime'
   ];
   const shuffled = [...quizColors];
-  for (let i = shuffled.length; i > 0; i--) {
+  for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  return shuffled.slice(numOptions);
+  return shuffled.slice(0, numOptions);
 };
 
 /** Checks if question is valid or not.
