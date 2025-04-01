@@ -576,4 +576,60 @@ describe('adminQuizQuestionCreate', () => {
       expect(questionRes.body).toStrictEqual({ questionId: expect.any(Number) });
     });
   });
+
+  describe('Failure Cases', () => {
+    test('User does not own quiz', () => {
+      const secondSession = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'email@sample2.com',
+          password: 'sample2Password123',
+          nameFirst: 'Ronald',
+          nameLast: 'McDonald',
+        }
+      );
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { secondSession },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(403);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('Quiz does not exist', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId + 1}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(403);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
 });
