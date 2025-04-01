@@ -1,6 +1,3 @@
-// IMPORTING getData() BECAUSE STUBBING quizQuestionCreate
-import { getData } from '../dataStore';
-
 import { del, post, get } from '../helper';
 
 beforeEach(() => {
@@ -526,3 +523,11 @@ describe('adminQuizInfo', () => {
 //     });
 //   });
 // });
+// /*
+// -----------------------------------
+// Testing for adminQuizQuestionCreate
+// -----------------------------------
+// */
+describe('adminQuizQuestionCreate', () => {
+  let session;
+});
