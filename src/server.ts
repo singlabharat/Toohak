@@ -1,4 +1,4 @@
-import express, { json, Request, Response } from 'express';
+import express, { json, Request, response, Response } from 'express';
 import { echo } from './newecho';
 import morgan from 'morgan';
 import config from './config.json';
@@ -20,6 +20,7 @@ import {
   adminQuizRemove,
   adminQuizInfo,
   adminQuizCreate,
+  adminQuizQuestionCreate,
 } from './quiz';
 import { clear } from './other';
 // import request from 'sync-request-curl';
@@ -115,7 +116,7 @@ app.put('/v1/admin/user/details', (req: Request, res: Response) => {
   const result = adminUserDetailsUpdate(session, email, nameFirst, nameLast);
 
   if ('error' in result) {
-    if (result.error.includes('User')) {
+    if (result.error.includes('Session')) {
       res.status(401).json(result);
       return;
     }
@@ -206,6 +207,23 @@ app.post('/v1/admin/quiz', (req: Request, res: Response) => {
 
   if ('error' in result) {
     if (result.error.includes('Session')) return res.status(401).json(result);
+    return res.status(400).json(result);
+  }
+
+  res.status(200).json(result);
+});
+
+// Server function for adminQuizQuestionCreate
+app.post('/v1/admin/quiz/:quizId/question', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+  const questionBody = req.body.questionBody;
+
+  const result = adminQuizQuestionCreate(session, quizId, questionBody);
+
+  if ('error' in result) {
+    if (result.error.includes('Session')) return res.status(401).json(result);
+    if (result.error.includes('Quiz')) return res.status(403).json(result);
     return res.status(400).json(result);
   }
 
