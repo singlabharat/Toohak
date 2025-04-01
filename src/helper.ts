@@ -2,7 +2,7 @@
  */
 
 import { getData } from './dataStore';
-import { ResponseObj, UserObj } from './interface';
+import { ResponseObj, UserObj, QuestionObj } from './interface';
 import isEmail from 'validator/lib/isEmail';
 
 import request from 'sync-request-curl';
@@ -226,6 +226,22 @@ function isQuizIdValid(quizId: number): boolean {
   return data.quizzes.find((quiz) => quiz.quizId === quizId) !== undefined;
 }
 
+/**
+ * @param {number} numOptions - number of options for a question
+ * @returns {string[]} - returns an array of numOptions randomly shuffled colors.
+ */
+const randomColor = (numOptions: number): string[] => {
+  return [];
+};
+
+/**
+ * @param {QuestionObj} question
+ * @returns {boolean} - return true or false based on the conditions.
+ */
+const isQuestionValid = (question: QuestionObj): boolean => {
+  return true;
+};
+
 export {
   post,
   get,
@@ -241,4 +257,6 @@ export {
   getUser,
   isQuizNameValid,
   isQuizIdValid,
+  randomColor,
+  isQuestionValid
 };
