@@ -2,7 +2,7 @@
  */
 
 import { getData } from './dataStore';
-import { ResponseObj, UserObj, QuestionObj } from './interface';
+import { ResponseObj, UserObj, QuestionObj, CheckQuestionObj } from './interface';
 import isEmail from 'validator/lib/isEmail';
 
 import request from 'sync-request-curl';
@@ -231,20 +231,19 @@ const isQuizIdValid = (quizId: number): boolean => {
  */
 const randomColor = (numOptions: number): string[] => {
   const quizColors = [
-    "red",
-    "blue",
-    "green",
-    "yellow",
-    "orange",
-    "purple",
-    "teal",
-    "pink",
-    "indigo",
-    "lime"
+    'red',
+    'blue',
+    'green',
+    'yellow',
+    'orange',
+    'purple',
+    'teal',
+    'pink',
+    'indigo',
+    'lime'
   ];
-  
   const shuffled = [...quizColors];
-  for (let i = shuffled.length; i > 0; i++) {
+  for (let i = shuffled.length; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
@@ -252,10 +251,31 @@ const randomColor = (numOptions: number): string[] => {
 };
 
 /** Checks if question is valid or not.
- * @param {QuestionObj} question
+ * @param {number} quizId
+ * @param {CheckQuestionObj} ques
  * @returns {boolean} - return true or false based on the conditions.
  */
-const isQuestionValid = (question: QuestionObj): boolean => {
+const isQuestionValid = (quizId: number, ques: CheckQuestionObj): boolean => {
+  if (ques.question.length > 50 || ques.question.length < 5) return false;
+  if (ques.answerOptions.length > 6 || ques.answerOptions.length < 2) return false;
+  if (ques.timeLimit <= 0) return false;
+  if (ques.points < 1 || ques.points > 10) return false;
+
+  const map: Record<string, boolean> = {};
+  let correctOrNot = false;
+  for (const ans of ques.answerOptions) {
+    const ansDesc = ans.answer;
+    if (ansDesc.length < 1 || ansDesc.length > 30) return false;
+    if (ans.correct === true) correctOrNot = true;
+    if (ansDesc in map) return false;
+    map[ansDesc] = true;
+  }
+  if (correctOrNot === false) return false;
+
+  const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
+  let timeLimit = 0;
+  for (const q of quiz.questions) timeLimit += q.timeLimit;
+  if (timeLimit + ques.timeLimit > 180) return false;
   return true;
 };
 
