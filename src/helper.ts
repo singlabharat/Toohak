@@ -89,7 +89,6 @@ const getCurrentTime = (): number => {
  * @returns {string} Randomly generated session ID
  */
 const generateSession = (length: number = 6): string => {
-  const data = getData();
   let session = '';
   for (let i = 0; i < length; i++) {
     session += Math.floor(Math.random() * 10);
@@ -179,7 +178,6 @@ const isPasswordCorrect = (email: string, password: string): boolean => {
  * @returns {UserObj | undefined} - The user object if valid, else undefined.
  */
 const getUser = (session: string): UserObj | undefined => {
-  const data = getData();
   const userId = data.sessionMap[session];
   if (!userId) return undefined;
 
@@ -280,11 +278,12 @@ const isQuestionValid = (quizId: number, ques: CheckQuestionObj): boolean => {
 };
 
 /** Gets the user from email
+ * The functions assume that email exists.
  * @param {string} email - email to find the user
  * @returns {UserObj}
  */
 const getUserFromEmail = (email: string): UserObj => {
-  return;
+  return data.users.find((user) => user.email === email);
 };
 
 /** Gets question from question id.
