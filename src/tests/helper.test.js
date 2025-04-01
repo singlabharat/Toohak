@@ -179,26 +179,26 @@ describe('Helper Functions', () => {
     let user;
     beforeEach(() => {
       session = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
-      user = getUser(session);
-      quiz = adminQuizCreate(user.userId, 'quiz1', 'quiz1');
+      user = getUser(session.session);
+      quiz = adminQuizCreate(session.session, 'quiz1', 'quiz1');
     });
 
     describe('Successful Cases', () => {
       test('Returns true for a valid quiz ID', () => {
-        expect(isQuizIdValid(quiz.quizId)).toStrictEqual(true);
+        expect(isQuizIdValid(quiz.quizId)).toBe(true);
       });
     });
 
     describe('Failure Cases', () => {
       test('Returns false for an invalid quiz ID', () => {
-        expect(isQuizIdValid(quiz.quizId + 1)).toStrictEqual(false);
+        expect(isQuizIdValid(quiz.quizId + 1)).toBe(false);
       });
     });
   });
 
   describe('randomColor', () => {
     test('Returns an array of 3 random colors', () => {
-      const result = randomColor();
+      const result = randomColor(3);
       expect(Array.isArray(result)).toBe(true);
       expect(result).toHaveLength(3);
 
@@ -208,7 +208,7 @@ describe('Helper Functions', () => {
     });
 
     test('Returns an array of 6 random colors', () => {
-      const result = randomColor();
+      const result = randomColor(6);
       expect(Array.isArray(result)).toBe(true);
       expect(result).toHaveLength(6);
 
