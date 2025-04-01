@@ -552,4 +552,28 @@ describe('adminQuizQuestionCreate', () => {
     );
     quizId = quizCreateRes.quizId;
   });
+
+  describe('Successful Cases', () => {
+    test('Successfully Creates a Questions', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(200);
+      expect(questionRes.body).toStrictEqual({ questionId: expect.any(Number) });
+    });
+  });
 });
