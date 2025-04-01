@@ -57,6 +57,7 @@ interface QuestionObj {
   question: string;
   timeLimit: number;
   points: number;
+  position: number;
   answerOptions: OptionObj[];
 }
 
