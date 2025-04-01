@@ -568,6 +568,14 @@ describe('adminQuizQuestionCreate', () => {
                 answer: 'Prince Charles',
                 correct: true,
               },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
             ],
           },
         }
