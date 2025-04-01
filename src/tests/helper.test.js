@@ -12,7 +12,6 @@ import {
   isQuestionValid,
   isNewPositionValid,
   getQuestionFromQuestionId,
-  getUserFromEmail
 } from '../helper';
 import { clear } from '../other';
 import { adminQuizCreate } from '../quiz';
@@ -228,8 +227,8 @@ describe('Helper Functions', () => {
       test('Returns true if the question is valid', () => {
         const validQuestion = {
           question: 'What is the capital of Australia?',
-          timeLimit: 30, 
-          points: 5, 
+          timeLimit: 30,
+          points: 5,
           answerOptions: [
             { answerId: 1, answer: 'Canberra', colour: color[0], correct: true },
             { answerId: 2, answer: 'Sydney', colour: color[1], correct: false },
@@ -254,7 +253,6 @@ describe('Helper Functions', () => {
         };
         expect(isQuestionValid(invalidQuestion)).toBe(false);
       });
-    
       test('Fails if there are more than 6 answers', () => {
         const invalidQuestion = {
           question: 'Choose the correct number?',
@@ -272,7 +270,6 @@ describe('Helper Functions', () => {
         };
         expect(isQuestionValid(invalidQuestion)).toBe(false);
       });
-    
       test('Fails if timeLimit is not a positive number', () => {
         const invalidQuestion = {
           question: 'What is 2 + 2?',
@@ -285,7 +282,6 @@ describe('Helper Functions', () => {
         };
         expect(isQuestionValid(invalidQuestion)).toBe(false);
       });
-    
       test('Fails if points are less than 1 or greater than 10', () => {
         const invalidQuestion = {
           question: 'What is the boiling point of water?',
@@ -298,7 +294,6 @@ describe('Helper Functions', () => {
         };
         expect(isQuestionValid(invalidQuestion)).toBe(false);
       });
-    
       test('Fails if an answer is longer than 30 characters', () => {
         const invalidQuestion = {
           question: 'Which of the following is true?',
@@ -321,7 +316,6 @@ describe('Helper Functions', () => {
         };
         expect(isQuestionValid(invalidQuestion)).toBe(false);
       });
-    
       test('Fails if answers are duplicated', () => {
         const invalidQuestion = {
           question: 'Pick one:',
@@ -334,7 +328,6 @@ describe('Helper Functions', () => {
         };
         expect(isQuestionValid(invalidQuestion)).toBe(false);
       });
-    
       test('Fails if there are no correct answers', () => {
         const invalidQuestion = {
           question: 'Is the Earth flat?',
@@ -347,6 +340,38 @@ describe('Helper Functions', () => {
         };
         expect(isQuestionValid(invalidQuestion)).toBe(false);
       });
-    });      
+    });
+  });
+  describe('isNewPositionValid', () => {
+    beforeEach(() => {});
+    describe('Successful cases', () => {
+      test.todo('Returns true for correct newPosition');
+    });
+
+    describe('Failure cases', () => {
+      test.todo('NewPosition is the position of the current question');
+
+      test.todo('NewPosition is less than 0, or NewPosition is greater than number of questions');
+    });
+  });
+
+  describe('getQuestionFromQuestionId', () => {
+    describe('Successful cases', () => {
+      test.todo('Returns question for the respective question id');
+    });
+
+    describe('Failure cases', () => {
+      test.todo('Returns undefined for invalid question id');
+    });
+  });
+
+  describe('getQuestionFromQuestionId', () => {
+    describe('Successful cases', () => {
+      test.todo('Returns question for the respective question id');
+    });
+
+    describe('Failure cases', () => {
+      test.todo('Returns undefined for invalid question id');
+    });
   });
 });
