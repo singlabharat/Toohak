@@ -287,19 +287,26 @@ const getUserFromEmail = (email: string): UserObj => {
 };
 
 /** Gets question from question id.
+ * @param {number} quizId
  * @param {number} quesId
  * @returns {QuestionObj | undefined}
  */
-const getQuestionFromQuestionId = (quesId: number): QuestionObj | undefined => {
-  return;
+const getQuestionFromQuestionId = (quizId: number, quesId: number): QuestionObj | undefined => {
+  const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
+  return quiz.questions.find((ques) => ques.questionId === quesId);
 };
 
 /** Checks if new position is valid or not
- * @param {QuestionObj} ques
+ * @param {number} quizId
+ * @param {number} quesId
  * @param {number} newPosition
  * @returns {boolean}
  */
-const isNewPositionValid = (ques: QuestionObj, newPosition: number): boolean => {
+const isNewPositionValid = (quizId: number, quesId: number, newPosition: number): boolean => {
+  const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
+  const ques = quiz.questions.find((ques) => ques.questionId === quesId);
+  if (newPosition < 0 || newPosition > quiz.questions.length - 1) return false;
+  if (ques.position === newPosition) return false;
   return true;
 };
 
