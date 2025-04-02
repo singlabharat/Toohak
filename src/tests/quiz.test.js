@@ -1365,7 +1365,7 @@ describe('adminQuizQuestionMove', () => {
         timeCreated: expect.any(Number),
         timeLastEdited: expect.any(Number),
         description: 'Description',
-        numQuestions: 1,
+        numQuestions: 2,
         questions: [
           {
             question: 'Finish this line: "Once I make my move, then -"',
@@ -1413,8 +1413,67 @@ describe('adminQuizQuestionMove', () => {
             ],
           },
         ],
-        timeLimit: 4,
+        timeLimit: 9,
       });
+    });
+  });
+  describe('Failure cases', () => {
+    test('Invalid session', () => {
+      const invalidSession = '!@#$'.repeat(100);
+      const moveRes = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
+        { session: invalidSession },
+        {
+          newPosition: 1,
+        }
+      );
+      expect(moveRes.status).toStrictEqual(401);
+      expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Invalid session', () => {
+      const emptySess = '';
+      const moveRes = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
+        { session: emptySess },
+        {
+          newPosition: 1,
+        }
+      );
+      expect(moveRes.status).toStrictEqual(401);
+      expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Quiz does not exist', () => {
+      const moveRes = put(
+        `/v1/admin/quiz/${quizId + 1}/question/${questionId}/move`,
+        { session },
+        {
+          newPosition: 1,
+        }
+      );
+      expect(moveRes.status).toStrictEqual(403);
+      expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Quiz not owned', () => {
+      const userSecondSession = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'email@sample2.com',
+          password: 'sample2Password123',
+          nameFirst: 'Ronald',
+          nameLast: 'McDonald',
+        }
+      );
+      const secondSession = userSecondSession.body.session;
+      const moveRes = put(
+        `/v1/admin/quiz/${quizId + 1}/question/${questionId}/move`,
+        { session: secondSession },
+        {
+          newPosition: 1,
+        }
+      );
+      expect(moveRes.status).toStrictEqual(403);
+      expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
     });
   });
 });
