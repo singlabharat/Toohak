@@ -589,73 +589,6 @@ describe('adminQuizDescriptionUpdate', () => {
   });
 });
 
-// describe('adminQuizDescriptionUpdate', () => {
-//   let user;
-//   let quiz;
-//   beforeEach(() => {
-//     user = adminAuthRegister('email@sample.com', 'Password@123', 'Vidumini', 'Malalagama');
-//     quiz = adminQuizCreate(user.userId, 'Quiz', 'Description');
-//   });
-//   describe('Error cases', () => {
-//     const invalidId = 999999;
-//     const longDescription = `super long quiz description
-//       aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`;
-//     test('invalid userId', () => {
-//       expect(adminQuizDescriptionUpdate(invalidId, quiz.quizId, 'New Description')).toEqual({
-//         error: expect.any(String),
-//       });
-//     });
-
-//     test('invalid quizId', () => {
-//       expect(adminQuizDescriptionUpdate(user.userId, invalidId, 'New Description')).toEqual({
-//         error: expect.any(String),
-//       });
-//     });
-
-//     test('quiz not owned', () => {
-//       const user2 = adminAuthRegister(
-//         'email2@sample.com',
-//         'Password@123',
-//         'not Vidumini',
-//         'Malalagama'
-//       );
-//       expect(adminQuizDescriptionUpdate(user2.userId, quiz.quizId, 'New Description')).toEqual({
-//         error: expect.any(String),
-//       });
-//     });
-
-//     test('description length too long', () => {
-//       expect(adminQuizDescriptionUpdate(user.userId, quiz.quizId, longDescription)).toEqual({
-//         error: expect.any(String),
-//       });
-//     });
-//   });
-
-//   describe('Successful cases', () => {
-//     test('updates quiz description', () => {
-//       adminQuizDescriptionUpdate(user.userId, quiz.quizId, 'New Description');
-//       expect(adminQuizInfo(user.userId, quiz.quizId)).toEqual({
-//         quizId: quiz.quizId,
-//         name: 'Quiz',
-//         timeCreated: expect.any(Number),
-//         timeLastEdited: expect.any(Number),
-//         description: 'New Description',
-//       });
-//     });
-
-//     test('updates quiz description with empty string', () => {
-//       adminQuizDescriptionUpdate(user.userId, quiz.quizId, '');
-//       expect(adminQuizInfo(user.userId, quiz.quizId)).toEqual({
-//         quizId: quiz.quizId,
-//         name: 'Quiz',
-//         timeCreated: expect.any(Number),
-//         timeLastEdited: expect.any(Number),
-//         description: '',
-//       });
-//     });
-//   });
-// });
-// /*
 // -----------------------------------
 // Testing for adminQuizQuestionCreate
 // -----------------------------------
@@ -1258,5 +1191,165 @@ describe('adminQuizQuestionCreate', () => {
     );
     expect(questionRes.statusCode).toStrictEqual(400);
     expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+  });
+
+  describe('adminQuizQuestionUpdate', () => {
+    let session;
+    let quizId;
+    let questionId;
+    beforeEach(() => {
+      const userRes = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'maanit@gmail.com',
+          password: 'Apple@12345',
+          nameFirst: 'Maanit',
+          nameLast: 'Goyal',
+        }
+      );
+      session = userRes.body.session;
+      const quizCreateRes = post(
+        '/v1/admin/quiz',
+        { session },
+        {
+          name: 'Quiz',
+          description: 'This is a general knowledge quiz.',
+        }
+      );
+      quizId = quizCreateRes.body.quizId;
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      questionId = questionRes.questionId;
+    });
+
+    describe('Succesful cases', () => {
+      test('Succesfully updates the quiz question', () => {
+        const update = put(
+          `/v1/admin/quiz/${quizid}/question/${questionid}`,
+          { session },
+          {
+            questionBody: {
+              question: 'Who is the greatest basketball player of all time?',
+              timeLimit: 10,
+              points: 3,
+              answerOptions: [
+                {
+                  answer: 'Stephen Curry',
+                  correct: true,
+                },
+                {
+                  answer: 'Lebron James',
+                  correct: false,
+                },
+                {
+                  answer: 'Michael Jordan',
+                  correct: false,
+                },
+              ],
+            },
+          }
+        );
+
+        expect(update.body).toBe({});
+        expect(update.statusCode).toBe(200);
+
+        const infoRes = get(`/v1/admin/quiz/${quizId}`, { session });
+        expect(infoRes.statusCode).toStrictEqual(200);
+        expect(infoRes.body).toStrictEqual({
+          quizId: quizId,
+          name: 'Quiz',
+          timeCreated: expect.any(Number),
+          timeLastEdited: expect.any(Number),
+          description: 'This is a general knowledge quiz.',
+          numQuestions: 1,
+          questions: [
+            {
+              questionId: expect.any(Number),
+              question: 'Who is the greatest basketball player of all time?',
+              timeLimit: 10,
+              points: 3,
+              answerOptions: [
+                {
+                  answer: 'Stephen Curry',
+                  answerId: expect.any(Number),
+                  colour: expect.any(String),
+                  correct: true,
+                },
+                {
+                  answer: 'Lebron James',
+                  answerId: expect.any(Number),
+                  colour: expect.any(String),
+                  correct: false,
+                },
+                {
+                  answer: 'Michael Jordan',
+                  answerId: expect.any(Number),
+                  colour: expect.any(String),
+                  correct: false,
+                },
+              ],
+            },
+          ],
+          timeLimit: 10,
+        });
+      });
+    });
+
+    describe('Failure Cases', () => {
+      test('Return error when questionId does not refer to a valid question within the quiz', () => {
+        const invalid = questionId + 1;
+        const update = put(
+          `/v1/admin/quiz/${quizId}/question/${invalid}`,
+          { session },
+          {
+            questionBody: {
+              question: 'Who is the greatest basketball player of all time?',
+              timeLimit: 10,
+              points: 3,
+              answerOptions: [
+                {
+                  answer: 'Stephen Curry',
+                  correct: true,
+                },
+                {
+                  answer: 'Lebron James',
+                  correct: false,
+                },
+                {
+                  answer: 'Michael Jordan',
+                  correct: false,
+                },
+              ],
+            },
+          }
+        );
+        expect(update.statusCode).toBe(400);
+        expect(update.body).toStrictEqual({ error: expect.any(String) });
+      });
+    });
   });
 });
