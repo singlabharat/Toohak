@@ -313,7 +313,9 @@ const getQuestionFromQuestionId = (quizId: number, quesId: number): QuestionObj 
 const isNewPositionValid = (quizId: number, quesId: number, newPosition: number): boolean => {
   const quiz = getQuizFromQuizId(quizId);
   const quesPosition = quiz.questions.findIndex((ques) => ques.questionId === quesId);
-  if (quesPosition === -1 || newPosition < 0 || newPosition > quiz.questions.length - 1) return false;
+  if (quesPosition === -1 || newPosition < 0 || newPosition > quiz.questions.length - 1) {
+    return false;
+  }
   if (quesPosition === newPosition) return false;
   return true;
 };

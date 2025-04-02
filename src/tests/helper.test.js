@@ -191,7 +191,7 @@ describe('Helper Functions', () => {
           description: 'quiz1',
           numQuestions: 0,
           questions: [],
-          timeLimit: 0
+          timeLimit: 0,
         });
       });
     });
@@ -238,11 +238,11 @@ describe('Helper Functions', () => {
         const timeLimit = 30;
         const points = 5;
         const answerOptions = [
-            { answer: 'Canberra', correct: true },
-            { answer: 'Sydney', correct: false },
-            { answer: 'Melbourne', correct: false },
-            { answer: 'Brisbane', correct: false },
-          ];
+          { answer: 'Canberra', correct: true },
+          { answer: 'Sydney', correct: false },
+          { answer: 'Melbourne', correct: false },
+          { answer: 'Brisbane', correct: false },
+        ];
         expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(true);
       });
     });
@@ -255,9 +255,11 @@ describe('Helper Functions', () => {
           { answer: 'Yes', correct: true },
           { answer: 'No', correct: false },
         ];
-        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(false);
+        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
+          false
+        );
       });
-    
+
       test('Fails if there are more than 6 answers', () => {
         const question = 'Choose the correct number?';
         const timeLimit = 30;
@@ -271,9 +273,11 @@ describe('Helper Functions', () => {
           { answer: '6', correct: false },
           { answer: '7', correct: false },
         ];
-        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(false);
+        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
+          false
+        );
       });
-    
+
       test('Fails if timeLimit is not a positive number', () => {
         const question = 'What is 2 + 2?';
         const timeLimit = 0;
@@ -282,9 +286,11 @@ describe('Helper Functions', () => {
           { answer: '4', correct: true },
           { answer: '5', correct: false },
         ];
-        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(false);
+        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
+          false
+        );
       });
-    
+
       test('Fails if points are less than 1 or greater than 10', () => {
         const question = 'What is the boiling point of water?';
         const timeLimit = 30;
@@ -293,9 +299,11 @@ describe('Helper Functions', () => {
           { answer: '100°C', correct: true },
           { answer: '90°C', correct: false },
         ];
-        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(false);
+        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
+          false
+        );
       });
-    
+
       test('Fails if an answer is longer than 30 characters', () => {
         const question = 'Which of the following is true?';
         const timeLimit = 20;
@@ -310,9 +318,11 @@ describe('Helper Functions', () => {
             correct: false,
           },
         ];
-        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(false);
+        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
+          false
+        );
       });
-    
+
       test('Fails if answers are duplicated', () => {
         const question = 'Pick one:';
         const timeLimit = 10;
@@ -321,9 +331,11 @@ describe('Helper Functions', () => {
           { answer: 'Same', correct: true },
           { answer: 'Same', correct: false },
         ];
-        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(false);
+        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
+          false
+        );
       });
-    
+
       test('Fails if there are no correct answers', () => {
         const question = 'Is the Earth flat?';
         const timeLimit = 15;
@@ -332,9 +344,11 @@ describe('Helper Functions', () => {
           { answer: 'Yes', correct: false },
           { answer: 'Absolutely', correct: false },
         ];
-        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(false);
+        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
+          false
+        );
       });
-    });    
+    });
   });
   describe('isNewPositionValid', () => {
     beforeEach(() => {});
