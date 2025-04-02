@@ -1260,3 +1260,87 @@ describe('adminQuizQuestionCreate', () => {
     expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
   });
 });
+
+/*
+// -----------------------------------
+// Testing for adminQuizQuestionMove
+// -----------------------------------
+// */
+describe('adminQuizQuestionMove', () => {
+  let session;
+  let quizId;
+  let questionId;
+  beforeEach(() => {
+    const userRes = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'email@sample.com',
+        password: 'samplePassword123',
+        nameFirst: 'Franz',
+        nameLast: 'Goseco',
+      }
+    );
+    session = userRes.body.session;
+    const quizCreateRes = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'Quiz',
+        description: 'Description',
+      }
+    );
+    quizId = quizCreateRes.body.quizId;
+    post(
+      `/v1/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'Who is the Monarch of England?',
+          timeLimit: 4,
+          points: 5,
+          answerOptions: [
+            {
+              answer: 'Prince Charles',
+              correct: true,
+            },
+            {
+              answer: 'Queen Elizabeth',
+              correct: false,
+            },
+            {
+              answer: 'Prince William',
+              correct: false,
+            },
+          ],
+        },
+      }
+    );
+    const questionRes = post(
+      `/v1/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'Finish this line: "Once I make my move, then -"',
+          timeLimit: 5,
+          points: 8,
+          answerOptions: [
+            {
+              answer: 'No, Ron, no!',
+              correct: false,
+            },
+            {
+              answer: `you're free to check the king.`,
+              correct: true,
+            },
+            {
+              answer: 'There must be another way!',
+              correct: false,
+            },
+          ],
+        },
+      }
+    );
+    questionId = questionRes.body.questionId;
+  });
+});
