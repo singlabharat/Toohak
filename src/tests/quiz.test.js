@@ -1,4 +1,4 @@
-import { del, post, get, put } from '../helper';
+import { del, post, get, put, isNewPositionValid } from '../helper';
 
 beforeEach(() => {
   del('/v1/clear', {});
@@ -1342,5 +1342,79 @@ describe('adminQuizQuestionMove', () => {
       }
     );
     questionId = questionRes.body.questionId;
+  });
+
+  describe('Successful Case', () => {
+    test('Question chosen successful moves position', () => {
+      const moveRes = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
+        { session },
+        {
+          newPosition: 1,
+        }
+      );
+      expect(moveRes.statusCode).toStrictEqual(200);
+      expect(moveRes.body).toStrictEqual({});
+
+      // Sample output when viewing quiz after question is moved
+      const infoRes = get(`/v1/admin/quiz/${quizId}`, { session });
+      expect(infoRes.statusCode).toStrictEqual(200);
+      expect(infoRes.body).toStrictEqual({
+        quizId: quizId,
+        name: 'Quiz',
+        timeCreated: expect.any(Number),
+        timeLastEdited: expect.any(Number),
+        description: 'Description',
+        numQuestions: 1,
+        questions: [
+          {
+            question: 'Finish this line: "Once I make my move, then -"',
+            timeLimit: 5,
+            points: 8,
+            answerOptions: [
+              {
+                answer: 'No, Ron, no!',
+                correct: false,
+              },
+              {
+                answer: `you're free to check the king.`,
+                correct: true,
+              },
+              {
+                answer: 'There must be another way!',
+                correct: false,
+              },
+            ],
+          },
+          {
+            questionId: expect.any(Number),
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: false,
+              },
+            ],
+          },
+        ],
+        timeLimit: 4,
+      });
+    });
   });
 });
