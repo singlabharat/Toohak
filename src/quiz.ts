@@ -280,6 +280,7 @@ const adminQuizQuestionCreate = (
     return { error: 'One or more question elements invalid' };
   }
 
+  // Assign colours and answerId to each answer option
   const randomColors = randomColor(questionBody.answerOptions.length);
   const answerOptions = questionBody.answerOptions;
   for (let i = 0; i < questionBody.answerOptions.length; i++) {
@@ -289,7 +290,7 @@ const adminQuizQuestionCreate = (
     answerOptions[i].answerId = ansId;
     answerOptions[i].colour = randomColors[i];
   }
-
+  // Creating question to be pushed
   const questionId = quiz.questions.length
     ? Math.max(...quiz.questions.map((question) => question.questionId)) + 1
     : 1;
@@ -300,11 +301,13 @@ const adminQuizQuestionCreate = (
     points: questionBody.points,
     answerOptions: answerOptions,
   };
+
+  // Updating the quiz based on the new question
+  quiz.questions.push(question);
   const timeNow = getCurrentTime();
   quiz.timeLastEdited = timeNow;
   quiz.numQuestions++;
   quiz.timeLimit += questionBody.timeLimit;
-  quiz.questions.push(question);
 };
 export {
   adminQuizCreate,
