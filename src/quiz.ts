@@ -5,6 +5,8 @@ import {
   QuizObj,
   QuizListObj,
   QuizIdObj,
+  QuestionObj,
+  QuestionIdObj,
 } from './interface';
 
 import {
@@ -12,6 +14,8 @@ import {
   getUser,
   isQuizNameValid,
   getQuizFromQuizId,
+  isQuestionValid,
+  randomColor,
 } from './helper';
 
 /**
@@ -206,9 +210,7 @@ const adminQuizCreate = (
     }
   }
 
-  const quizId = data.quizzes.length
-    ? Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1
-    : 1;
+  const quizId = data.quizzes.length ? Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1 : 1;
   const timeCreated = getCurrentTime();
 
   const quiz: QuizObj = {
@@ -231,6 +233,76 @@ const adminQuizCreate = (
   return { quizId: quizId };
 };
 
+/** Given details about a question, creates and pushes a question into a specified quiz
+ *
+ * @param {string} session - Identifies the logged-in user
+ * @param {integer} quizId - Identifies the quiz the user wants to make a question for
+ * @param {object} questionBody - Holds information about the question
+ *  {string} question - Question being asked
+ *  {integer} timeLimit - How long players have to answer the question before the next
+ *  question is present
+ *  {integer} points - How many points the player(s) will get for getting the question correct
+ *  {array} answerOptions - Array of OptionObj
+ *
+ * @returns {object} ErrorObj - If any errors are encounters| QuestionIdObj -
+ * Unique identifier for the quest made
+ */
+const adminQuizQuestionCreate = (
+  session: string,
+  quizId: number,
+  questionBody: Omit<QuestionObj, 'questionId'>
+): ErrorObj | QuestionIdObj => {
+  const user = getUser(session);
+  if (!user) {
+    return { error: 'Session invalid' };
+  }
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
+    return { error: 'Quiz does not exist' };
+  }
+  if (!user.ownedQuizzes.includes(quizId)) {
+    return { error: 'Quiz not owned' };
+  }
+  if (
+    !isQuestionValid(
+      quizId,
+      questionBody.question,
+      questionBody.timeLimit,
+      questionBody.points,
+      questionBody.answerOptions
+    )
+  ) {
+    return { error: 'One or more question elements invalid' };
+  }
+
+  // Assign colours and answerId to each answer option
+  const randomColors = randomColor(questionBody.answerOptions.length);
+  const answerOptions = questionBody.answerOptions;
+  for (let i = 0; i < questionBody.answerOptions.length; i++) {
+    answerOptions[i].answerId = i;
+    answerOptions[i].colour = randomColors[i];
+  }
+  // Creating question to be pushed
+  const questionId = quiz.questions.length
+    ? Math.max(...quiz.questions.map((question) => question.questionId)) + 1
+    : 1;
+  const question: QuestionObj = {
+    questionId: questionId,
+    question: questionBody.question,
+    timeLimit: questionBody.timeLimit,
+    points: questionBody.points,
+    answerOptions: answerOptions,
+  };
+
+  // Updating the quiz based on the new question
+  quiz.questions.push(question);
+  const timeNow = getCurrentTime();
+  quiz.timeLastEdited = timeNow;
+  quiz.numQuestions++;
+  quiz.timeLimit += questionBody.timeLimit;
+
+  return { questionId: questionId };
+};
 export {
   adminQuizCreate,
   adminQuizRemove,
@@ -238,4 +310,5 @@ export {
   adminQuizInfo,
   //   adminQuizNameUpdate,
   adminQuizDescriptionUpdate,
+  adminQuizQuestionCreate,
 };

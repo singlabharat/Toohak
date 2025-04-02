@@ -226,8 +226,7 @@ describe('adminQuizCreate', () => {
       expect(quizCreateRes.body).toStrictEqual({ error: expect.any(String) });
     });
     test('Returns error for long quiz name', () => {
-      const longName =
-        'super long quiz name that is way too long and not allowed';
+      const longName = 'super long quiz name that is way too long and not allowed';
       const quizCreateRes = post(
         '/v1/admin/quiz',
         { session },
@@ -656,3 +655,608 @@ describe('adminQuizDescriptionUpdate', () => {
 //     });
 //   });
 // });
+// /*
+// -----------------------------------
+// Testing for adminQuizQuestionCreate
+// -----------------------------------
+// */
+describe('adminQuizQuestionCreate', () => {
+  let session;
+  let quizId;
+  beforeEach(() => {
+    const userRes = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'email@sample.com',
+        password: 'samplePassword123',
+        nameFirst: 'Franz',
+        nameLast: 'Goseco',
+      }
+    );
+    session = userRes.body.session;
+    const quizCreateRes = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'Quiz',
+        description: 'Description',
+      }
+    );
+    quizId = quizCreateRes.body.quizId;
+  });
+
+  describe('Successful Cases', () => {
+    test('Successfully Creates a Questions', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(200);
+      expect(questionRes.body).toStrictEqual({ questionId: expect.any(Number) });
+
+      // Sample output when viewing the quiz with new question added
+      const infoRes = get(`/v1/admin/quiz/${quizId}`, { session });
+      expect(infoRes.statusCode).toStrictEqual(200);
+      expect(infoRes.body).toStrictEqual({
+        quizId: quizId,
+        name: 'Quiz',
+        timeCreated: expect.any(Number),
+        timeLastEdited: expect.any(Number),
+        description: 'Description',
+        numQuestions: 1,
+        questions: [
+          {
+            questionId: expect.any(Number),
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: false,
+              },
+            ],
+          },
+        ],
+        timeLimit: 4,
+      });
+    });
+  });
+
+  describe('Failure Cases', () => {
+    test('User does not own quiz', () => {
+      const userSecondSession = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'email@sample2.com',
+          password: 'sample2Password123',
+          nameFirst: 'Ronald',
+          nameLast: 'McDonald',
+        }
+      );
+      const secondSession = userSecondSession.body.session;
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session: secondSession },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(403);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('Quiz does not exist', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId + 1}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(403);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('Session is empty', () => {
+      const emptySession = '';
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session: emptySession },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(401);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('Session invalid', () => {
+      const invalidSession = '!@#$'.repeat(100);
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session: invalidSession },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(401);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('Question string too short (< 5 characters)', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('Question string too lonng (> 50 characters)', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?'.repeat(20),
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('Question has more than 6 answers', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Bronny James',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+              {
+                answer: 'Prince Henry',
+                correct: false,
+              },
+              {
+                answer: 'Princess Diana',
+                correct: false,
+              },
+              {
+                answer: 'LeBron James',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('Question has less than 2 answers', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Question time limit is not positive', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: -10,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Points are less than 1', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 0,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
+
+  test('Points are greater than 10', () => {
+    const questionRes = post(
+      `/v1/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'Who is the Monarch of England?',
+          timeLimit: 4,
+          points: 20,
+          answerOptions: [
+            {
+              answer: 'Prince Charles',
+              correct: true,
+            },
+            {
+              answer: 'Queen Elizabeth',
+              correct: false,
+            },
+            {
+              answer: 'Prince William',
+              correct: false,
+            },
+          ],
+        },
+      }
+    );
+    expect(questionRes.statusCode).toStrictEqual(400);
+    expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+  });
+
+  test('Any answer string length is less than 1 character', () => {
+    const questionRes = post(
+      `/v1/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'Who is the Monarch of England?',
+          timeLimit: 4,
+          points: 5,
+          answerOptions: [
+            {
+              answer: '',
+              correct: true,
+            },
+            {
+              answer: 'Queen Elizabeth',
+              correct: false,
+            },
+            {
+              answer: 'Prince William',
+              correct: false,
+            },
+          ],
+        },
+      }
+    );
+    expect(questionRes.statusCode).toStrictEqual(400);
+    expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+  });
+
+  test('Any answer string length is greater than 30 characters', () => {
+    const questionRes = post(
+      `/v1/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'Who is the Monarch of England?',
+          timeLimit: 4,
+          points: 5,
+          answerOptions: [
+            {
+              answer: 'Prince Charles'.repeat(20),
+              correct: true,
+            },
+            {
+              answer: 'Queen Elizabeth',
+              correct: false,
+            },
+            {
+              answer: 'Prince William',
+              correct: false,
+            },
+          ],
+        },
+      }
+    );
+    expect(questionRes.statusCode).toStrictEqual(400);
+    expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+  });
+
+  test('Any answer strings are duplicates', () => {
+    const questionRes = post(
+      `/v1/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'Who is the Monarch of England?',
+          timeLimit: 4,
+          points: 5,
+          answerOptions: [
+            {
+              answer: 'Prince Charles',
+              correct: true,
+            },
+            {
+              answer: 'Prince Charles',
+              correct: false,
+            },
+            {
+              answer: 'Prince William',
+              correct: false,
+            },
+          ],
+        },
+      }
+    );
+    expect(questionRes.statusCode).toStrictEqual(400);
+    expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+  });
+
+  test('No correct answers', () => {
+    const questionRes = post(
+      `/v1/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'Who is the Monarch of England?',
+          timeLimit: 4,
+          points: 5,
+          answerOptions: [
+            {
+              answer: 'Prince Charles',
+              correct: false,
+            },
+            {
+              answer: 'Queen Elizabeth',
+              correct: false,
+            },
+            {
+              answer: 'Prince William',
+              correct: false,
+            },
+          ],
+        },
+      }
+    );
+    expect(questionRes.statusCode).toStrictEqual(400);
+    expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+  });
+
+  test('Quiz time limit exceeds 3 minutes', () => {
+    const questionRes = post(
+      `/v1/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'Who is the Monarch of England?',
+          timeLimit: 200,
+          points: 5,
+          answerOptions: [
+            {
+              answer: 'Prince Charles',
+              correct: false,
+            },
+            {
+              answer: 'Queen Elizabeth',
+              correct: false,
+            },
+            {
+              answer: 'Prince William',
+              correct: false,
+            },
+          ],
+        },
+      }
+    );
+    expect(questionRes.statusCode).toStrictEqual(400);
+    expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+  });
+});
