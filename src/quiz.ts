@@ -9,7 +9,14 @@ import {
   QuestionIdObj,
 } from './interface';
 
-import { getCurrentTime, getUser, isQuizNameValid, getQuizFromQuizId } from './helper';
+import {
+  getCurrentTime,
+  getUser,
+  isQuizNameValid,
+  getQuizFromQuizId,
+  isQuestionValid,
+  randomColor,
+} from './helper';
 
 /**
  * Given a particular quiz, permanently remove the quiz
@@ -261,6 +268,43 @@ const adminQuizQuestionCreate = (
   if (!user.ownedQuizzes.includes(quizId)) {
     return { error: 'Quiz not owned' };
   }
+  if (
+    !isQuestionValid(
+      quizId,
+      questionBody.question,
+      questionBody.timeLimit,
+      questionBody.points,
+      questionBody.answerOptions
+    )
+  ) {
+    return { error: 'One or more question elements invalid' };
+  }
+
+  const randomColors = randomColor(questionBody.answerOptions.length);
+  const answerOptions = questionBody.answerOptions;
+  for (let i = 0; i < questionBody.answerOptions.length; i++) {
+    const ansId = questionBody.answerOptions.length
+      ? Math.max(...questionBody.answerOptions.map((answer) => answer.answerId)) + 1
+      : 1;
+    answerOptions[i].answerId = ansId;
+    answerOptions[i].colour = randomColors[i];
+  }
+
+  const questionId = quiz.questions.length
+    ? Math.max(...quiz.questions.map((question) => question.questionId)) + 1
+    : 1;
+  const question: QuestionObj = {
+    questionId: questionId,
+    question: questionBody.question,
+    timeLimit: questionBody.timeLimit,
+    points: questionBody.points,
+    answerOptions: answerOptions,
+  };
+  const timeNow = getCurrentTime();
+  quiz.timeLastEdited = timeNow;
+  quiz.numQuestions++;
+  quiz.timeLimit += questionBody.timeLimit;
+  quiz.questions.push(question);
 };
 export {
   adminQuizCreate,
