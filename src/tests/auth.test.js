@@ -483,7 +483,7 @@ describe('Testing adminUserDetailsUpdate', () => {
       const falseSess = 'abcd';
       const detailsUpdateRes = put(
         '/v1/admin/user/details',
-        { falseSess },
+        { session: falseSess },
         {
           email: 'email@sample.com',
           nameFirst: 'Archduke',
@@ -498,7 +498,7 @@ describe('Testing adminUserDetailsUpdate', () => {
       const emptySess = '';
       const detailsUpdateRes = put(
         '/v1/admin/user/details',
-        { emptySess },
+        { session: emptySess },
         {
           email: 'email@sample.com',
           nameFirst: 'Archduke',
