@@ -532,7 +532,7 @@ describe('adminQuizQuestionCreate', () => {
   let session;
   let quizId;
   beforeEach(() => {
-    session = post(
+    const userRes = post(
       '/v1/admin/auth/register',
       {},
       {
@@ -542,6 +542,7 @@ describe('adminQuizQuestionCreate', () => {
         nameLast: 'Goseco',
       }
     );
+    session = userRes.body.session;
     const quizCreateRes = post(
       '/v1/admin/quiz',
       { session },
@@ -550,7 +551,7 @@ describe('adminQuizQuestionCreate', () => {
         description: 'Description',
       }
     );
-    quizId = quizCreateRes.quizId;
+    quizId = quizCreateRes.body.quizId;
   });
 
   describe('Successful Cases', () => {
@@ -587,7 +588,7 @@ describe('adminQuizQuestionCreate', () => {
 
   describe('Failure Cases', () => {
     test('User does not own quiz', () => {
-      const secondSession = post(
+      const userSecondSession = post(
         '/v1/admin/auth/register',
         {},
         {
@@ -597,9 +598,10 @@ describe('adminQuizQuestionCreate', () => {
           nameLast: 'McDonald',
         }
       );
+      const secondSession = userSecondSession.body.session;
       const questionRes = post(
         `/v1/admin/quiz/${quizId}/question`,
-        { secondSession },
+        { session: secondSession },
         {
           questionBody: {
             question: 'Who is the Monarch of England?',
@@ -976,7 +978,7 @@ describe('adminQuizQuestionCreate', () => {
           points: 5,
           answerOptions: [
             {
-              answer: 'Prince Charles'.repeated(20),
+              answer: 'Prince Charles'.repeat(20),
               correct: true,
             },
             {
