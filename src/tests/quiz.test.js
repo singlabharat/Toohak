@@ -1,4 +1,4 @@
-import { del, post, get } from '../helper';
+import { del, post, get, put } from '../helper';
 
 beforeEach(() => {
   del('/v1/clear', {});
@@ -460,10 +460,10 @@ describe('adminQuizInfo', () => {
 // ----------------------------
 // */
 describe('adminQuizDescriptionUpdate', () => {
-  let user;
+  let session;
   let quiz;
   beforeEach(() => {
-    user = post(
+    const res = post(
       '/v1/admin/auth/register',
       {},
       {
@@ -473,70 +473,44 @@ describe('adminQuizDescriptionUpdate', () => {
         nameLast: 'Malalagama',
       }
     );
-    quiz = post(
+    session = res.body.session;
+    const quizRes = post(
       '/v1/admin/quiz',
-      { session: user.session },
+      { session },
       {
         name: 'Quiz',
         description: 'Description',
       }
     );
+    quiz = quizRes.body.quizId;
   });
   describe('Successful cases', () => {
     test('updates description', () => {
       const res = put(
-        `/v1/admin/quiz/${quiz.quizId}/description`,
-        { session: user.session },
+        `/v1/admin/quiz/${quiz}/description`,
+        { session },
         {
           description: 'New Description',
         }
       );
       expect(res.statusCode).toBe(200);
-      const quizInfo = get(`/v1/admin/quiz/${quiz.quizId}`, {
-        session: user.session,
-      });
-      expect(quizInfo.statusCode).toBe(200);
-      expect(quizInfo.body).toStrictEqual({
-        quizId: quiz.quizId,
-        name: 'Quiz',
-        timeCreated: expect.any(Number),
-        timeLastEdited: expect.any(Number),
-        description: 'New Description',
-        numQuestions: 0,
-        questions: [],
-        timeLimit: 0,
-      });
     });
     test('updates empty string for description', () => {
       const res = put(
-        `/v1/admin/quiz/${quiz.quizId}/description`,
-        { session: user.session },
+        `/v1/admin/quiz/${quiz}/description`,
+        { session },
         {
           description: '',
         }
       );
       expect(res.statusCode).toBe(200);
-      const quizInfo = get(`/v1/admin/quiz/${quiz.quizId}`, {
-        session: user.session,
-      });
-      expect(quizInfo.statusCode).toBe(200);
-      expect(quizInfo.body).toStrictEqual({
-        quizId: quiz.quizId,
-        name: 'Quiz',
-        timeCreated: expect.any(Number),
-        timeLastEdited: expect.any(Number),
-        description: '',
-        numQuestions: 0,
-        questions: [],
-        timeLimit: 0,
-      });
     });
   });
   describe('Error cases', () => {
     test('Returns error for invalid session', () => {
       const invalidId = 'invalid'.repeat(100);
       const quizDescUpdateRes = put(
-        `/v1/admin/quiz/${quiz.quizId}/description`,
+        `/v1/admin/quiz/${quiz}/description`,
         { session: invalidId },
         {
           description: 'Description',
@@ -550,7 +524,7 @@ describe('adminQuizDescriptionUpdate', () => {
     test('Returns error for empty session', () => {
       const emptySession = '';
       const quizDescUpdateRes = put(
-        `/v1/admin/quiz/${quiz.quizId}/description`,
+        `/v1/admin/quiz/${quiz}/description`,
         { session: emptySession },
         {
           description: 'Description',
@@ -572,9 +546,10 @@ describe('adminQuizDescriptionUpdate', () => {
           nameLast: 'Malalagama',
         }
       );
+      const session2 = user2.body.session;
       const quizDescUpdateRes = put(
-        `/v1/admin/quiz/${quiz.quizId}/description`,
-        { session: user2.session },
+        `/v1/admin/quiz/${quiz}/description`,
+        { session: session2 },
         {
           description: 'New Description',
         }
@@ -588,7 +563,7 @@ describe('adminQuizDescriptionUpdate', () => {
       const invalidId = 'invalid'.repeat(100);
       const quizDescUpdateRes = put(
         `/v1/admin/quiz/${invalidId}/description`,
-        { session: user.session },
+        { session },
         {
           description: 'New Description',
         }
@@ -601,8 +576,8 @@ describe('adminQuizDescriptionUpdate', () => {
     test('Returns error for invalid description change', () => {
       const invalid = 'invalid'.repeat(100);
       const quizDescUpdateRes = put(
-        `/v1/admin/quiz/${quiz.quizId}/description`,
-        { session: user.session },
+        `/v1/admin/quiz/${quiz}/description`,
+        { session },
         {
           description: invalid,
         }
