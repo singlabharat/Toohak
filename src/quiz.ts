@@ -117,12 +117,12 @@ const adminQuizDescriptionUpdate = (
   quizId: number,
   description: string
 ): ErrorObj | EmptyObj => {
-  const data = getData();
   const user = getUser(session);
   if (!user) {
     return { error: 'Session invalid' };
   }
-  if (!getQuizFromQuizId(quizId)) {
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
     return { error: 'Quiz does not exist' };
   }
   const index = user.ownedQuizzes.indexOf(quizId);
@@ -133,7 +133,6 @@ const adminQuizDescriptionUpdate = (
     return { error: 'Description too long' };
   }
   const timeLastEdited = getCurrentTime();
-  const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
   quiz.description = description;
   quiz.timeLastEdited = timeLastEdited;
 
