@@ -863,4 +863,66 @@ describe("adminAuthLogout", () => {
       expect(res.body).toStrictEqual({});
     });
   });
+
+  describe("Failure cases", () => {
+    //test case two: invalid session
+    test("returns error for invalid session", () => {
+      const invalidSession = "";
+      const res = post("/v1/admin/auth/logout", { session: invalidSession });
+      expect(res.statusCode).toStrictEqual(401);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    //test case three: attempting to log out twice with the same session
+    test("returns error when attempting to log out twice with same session", () => {
+      const res = post("/v1/admin/auth/logout", { session });
+      expect(res.statusCode).toStrictEqual(200);
+      expect(res.body).toStrictEqual({});
+
+      const resTwo = post("/v1/admin/auth/logout", { session });
+      expect(resTwo.statusCode).toStrictEqual(401);
+      expect(resTwo.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    //test case four: attempting to log out with someone else's session
+    test("returns error for session belonging to another user", () => {
+      const RegisterResSecond = post(
+        "/v1/admin/auth/register",
+        {},
+        {
+          email: "janedoe@gmail.com",
+          password: "janedoe@2025",
+          nameFirst: "Jane",
+          nameLast: "Doe",
+        }
+      );
+      const SecondSession = RegisterResSecond.body.session;
+      const res = post("/v1/admin/auth/logout", { session: SecondSession });
+      expect(res.statusCode).toStrictEqual(401);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    //test case five: attempting to log out with an invalid session
+    test("returns error for invalid session format", () => {
+      const invalidFormatSession = "!@#$%^&*()";
+      const res = post("/v1/admin/auth/logout", { session: invalidFormatSession });
+      expect(res.statusCode).toStrictEqual(401);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    //test case six: session header is missing
+    test("returns error when session header is missing", () => {
+      const res = post("/v1/admin/auth/logout", {});
+      expect(res.statusCode).toStrictEqual(401);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    // test case seven: case-sensitve session should throw error
+    test("returns error for case-sensitive session entered", () => {
+      const CaseSensitiveSession = session.toUpperCase();
+      const res = post("/v1/admin/auth/logout", { session: CaseSensitiveSession });
+      expect(res.statusCode).toStrictEqual(401);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
 });
