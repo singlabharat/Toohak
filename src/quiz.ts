@@ -105,46 +105,40 @@ function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
 /**
  * Update the description of the relevant quiz.
  *
- * @param {integer} userId - Unique identifier for user
+ * @param {string} session - Login identifier for user
  * @param {integer} quizId - Unique identifier for quiz
  * @param {string} description - New description for quiz
  *
  * @returns {object}
  */
 
-// function adminQuizDescriptionUpdate(
-//   userId: number,
-//   quizId: number,
-//   description: string
-// ): EmptyObj | ErrorObj {
-//   const data = getData();
-//   const user = getUser(userId);
-//   if (!user) {
-//     return { error: 'User does not exist' };
-//   }
+const adminQuizDescriptionUpdate = (
+  session: string,
+  quizId: number,
+  description: string
+): ErrorObj | EmptyObj => {
+  const data = getData();
+  const user = getUser(session);
+  if (!user) {
+    return { error: 'Session invalid' };
+  }
+  if (!isQuizIdValid(quizId)) {
+    return { error: 'Quiz does not exist' };
+  }
+  const index = user.ownedQuizzes.indexOf(quizId);
+  if (index === -1) {
+    return { error: 'Quiz not owned' };
+  }
+  if (description.length > 100) {
+    return { error: 'Description too long' };
+  }
+  const timeLastEdited = getCurrentTime();
+  const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
+  quiz.description = description;
+  quiz.timeLastEdited = timeLastEdited;
 
-//   if (!isQuizIdValid(quizId)) {
-//     return { error: 'Quiz does not exist' };
-//   }
-
-//   const index = user.ownedQuizzes.indexOf(quizId);
-
-//   if (index === -1) {
-//     return { error: 'Quiz not owned' };
-//   }
-
-//   if (description.length > 100) {
-//     return { error: 'Description too long' };
-//   }
-
-//   const timeLastEdited = getCurrentTime();
-//   const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
-
-//   quiz.description = description;
-//   quiz.timeLastEdited = timeLastEdited;
-
-//   return {};
-// }
+  return {};
+};
 
 /** Provide a list of all quizzes that are owned by the currently logged in user.
  *
@@ -244,5 +238,5 @@ export {
   adminQuizList,
   adminQuizInfo,
   //   adminQuizNameUpdate,
-  //   adminQuizDescriptionUpdate,
+  adminQuizDescriptionUpdate,
 };
