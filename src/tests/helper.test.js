@@ -182,9 +182,9 @@ describe('Helper Functions', () => {
     });
 
     describe('Successful Cases', () => {
-      test('Returns true for a valid quiz ID', () => {
+      test('Returns quiz for a valid quiz ID', () => {
         expect(getQuizFromQuizId(quiz.quizId)).toStrictEqual({
-          quizId: 1,
+          quizId: quiz.quizId,
           name: 'quiz1',
           timeCreated: expect.any(Number),
           timeLastEdited: expect.any(Number),
@@ -197,7 +197,7 @@ describe('Helper Functions', () => {
     });
 
     describe('Failure Cases', () => {
-      test('Returns false for an invalid quiz ID', () => {
+      test('Returns undefined for an invalid quiz ID', () => {
         expect(getQuizFromQuizId(quiz.quizId + 1)).toBe(undefined);
       });
     });
