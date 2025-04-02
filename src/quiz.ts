@@ -246,11 +246,13 @@ const adminQuizCreate = (
  * @param {integer} quizId - Identifies the quiz the user wants to make a question for
  * @param {object} questionBody - Holds information about the question
  *  {string} question - Question being asked
- *  {integer} timeLimit - How long players have to answer the question before the next question is present
+ *  {integer} timeLimit - How long players have to answer the question before the next
+ *  question is present
  *  {integer} points - How many points the player(s) will get for getting the question correct
  *  {array} answerOptions - Array of OptionObj
  *
- * @returns {object} ErrorObj - If any errors are encounters| QuestionIdObj - Unique identifier for the quest made
+ * @returns {object} ErrorObj - If any errors are encounters| QuestionIdObj -
+ * Unique identifier for the quest made
  */
 const adminQuizQuestionCreate = (
   session: string,
