@@ -2,7 +2,7 @@
  */
 
 import { getData } from './dataStore';
-import { ResponseObj, UserObj, QuestionObj, CheckQuestionObj, QuizObj } from './interface';
+import { ResponseObj, UserObj, QuestionObj, QuizObj, OptionObj } from './interface';
 import isEmail from 'validator/lib/isEmail';
 
 import request from 'sync-request-curl';
@@ -250,18 +250,27 @@ const randomColor = (numOptions: number): string[] => {
 
 /** Checks if question is valid or not.
  * @param {number} quizId
- * @param {CheckQuestionObj} ques
+ * @param {string} question
+ * @param {number} timeLimit
+ * @param {number} points
+ * @param {Pick<OptionObj, 'answer' | 'correct'>[]} answerOptions
  * @returns {boolean} - return true or false based on the conditions.
  */
-const isQuestionValid = (quizId: number, ques: CheckQuestionObj): boolean => {
-  if (ques.question.length > 50 || ques.question.length < 5) return false;
-  if (ques.answerOptions.length > 6 || ques.answerOptions.length < 2) return false;
-  if (ques.timeLimit <= 0) return false;
-  if (ques.points < 1 || ques.points > 10) return false;
+const isQuestionValid = (
+  quizId: number,
+  question: string,
+  timeLimit: number,
+  points: number,
+  answerOptions: Pick<OptionObj, 'answer' | 'correct'>[]
+): boolean => {
+  if (question.length > 50 || question.length < 5) return false;
+  if (answerOptions.length > 6 || answerOptions.length < 2) return false;
+  if (timeLimit <= 0) return false;
+  if (points < 1 || points > 10) return false;
 
   const map: Record<string, boolean> = {};
   let correctOrNot = false;
-  for (const ans of ques.answerOptions) {
+  for (const ans of answerOptions) {
     const ansDesc = ans.answer;
     if (ansDesc.length < 1 || ansDesc.length > 30) return false;
     if (ans.correct === true) correctOrNot = true;
@@ -271,9 +280,8 @@ const isQuestionValid = (quizId: number, ques: CheckQuestionObj): boolean => {
   if (correctOrNot === false) return false;
 
   const quiz = getQuizFromQuizId(quizId);
-  let timeLimit = 0;
-  for (const q of quiz.questions) timeLimit += q.timeLimit;
-  if (timeLimit + ques.timeLimit > 180) return false;
+  if (!quiz) return false;
+  if (quiz.timeLimit + timeLimit > 180) return false;
   return true;
 };
 
