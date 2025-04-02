@@ -210,9 +210,7 @@ const adminQuizCreate = (
     }
   }
 
-  const quizId = data.quizzes.length
-    ? Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1
-    : 1;
+  const quizId = data.quizzes.length ? Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1 : 1;
   const timeCreated = getCurrentTime();
 
   const quiz: QuizObj = {
@@ -311,6 +309,6 @@ export {
   adminQuizList,
   adminQuizInfo,
   //   adminQuizNameUpdate,
-  //   adminQuizDescriptionUpdate,
+  adminQuizDescriptionUpdate,
   adminQuizQuestionCreate,
 };
