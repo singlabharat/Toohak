@@ -250,7 +250,7 @@ const adminQuizCreate = (
 const adminQuizQuestionCreate = (
   session: string,
   quizId: number,
-  questionBody: QuestionObj
+  questionBody: Omit<QuestionObj, 'questionId'>
 ): ErrorObj | QuestionIdObj => {
   const user = getUser(session);
   if (!user) {
