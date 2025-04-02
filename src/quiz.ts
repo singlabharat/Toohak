@@ -303,6 +303,22 @@ const adminQuizQuestionCreate = (
 
   return { questionId: questionId };
 };
+
+/** This function updates the question based on the given questionId.
+ * @param {number} quizId
+ * @param {number} questionId
+ * @param {string} session
+ * @param {Omit<QuestionObj, 'questionId'>} questionBody
+ * @returns {EmptyObj | ErrorObj}
+ */
+const adminQuizQuestionUpdate = (
+  quizId: number,
+  questionId: number,
+  session: string,
+  questionBody: Omit<QuestionObj, 'questionId'>
+): ErrorObj | EmptyObj => {
+  return;
+}
 export {
   adminQuizCreate,
   adminQuizRemove,
@@ -311,4 +327,5 @@ export {
   //   adminQuizNameUpdate,
   adminQuizDescriptionUpdate,
   adminQuizQuestionCreate,
+  adminQuizQuestionUpdate
 };
