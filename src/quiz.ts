@@ -284,10 +284,7 @@ const adminQuizQuestionCreate = (
   const randomColors = randomColor(questionBody.answerOptions.length);
   const answerOptions = questionBody.answerOptions;
   for (let i = 0; i < questionBody.answerOptions.length; i++) {
-    const ansId = questionBody.answerOptions.length
-      ? Math.max(...questionBody.answerOptions.map((answer) => answer.answerId)) + 1
-      : 1;
-    answerOptions[i].answerId = ansId;
+    answerOptions[i].answerId = i;
     answerOptions[i].colour = randomColors[i];
   }
   // Creating question to be pushed
