@@ -56,15 +56,7 @@ interface QuestionObj {
   questionId: number;
   question: string;
   timeLimit: number;
-  points: number;
   position: number;
-  answerOptions: OptionObj[];
-}
-
-interface CheckQuestionObj {
-  question: string;
-  timeLimit: number;
-  points: number;
   answerOptions: OptionObj[];
 }
 
@@ -106,5 +98,4 @@ export {
   DataStore,
   QuestionObj,
   OptionObj,
-  CheckQuestionObj
 };
