@@ -308,6 +308,8 @@ const adminQuizQuestionCreate = (
   quiz.timeLastEdited = timeNow;
   quiz.numQuestions++;
   quiz.timeLimit += questionBody.timeLimit;
+
+  return { questionId: questionId };
 };
 export {
   adminQuizCreate,
