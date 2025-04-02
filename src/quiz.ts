@@ -1,5 +1,13 @@
 import { getData } from './dataStore';
-import { EmptyObj, ErrorObj, QuizObj, QuizListObj, QuizIdObj } from './interface';
+import {
+  EmptyObj,
+  ErrorObj,
+  QuizObj,
+  QuizListObj,
+  QuizIdObj,
+  QuestionObj,
+  QuestionIdObj,
+} from './interface';
 
 import { getCurrentTime, getUser, isQuizNameValid, getQuizFromQuizId } from './helper';
 
@@ -246,7 +254,8 @@ const adminQuizQuestionCreate = (
   if (!user) {
     return { error: 'Session invalid' };
   }
-  if (!isQuizIdValid(quizId)) {
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
     return { error: 'Quiz does not exist' };
   }
   if (!user.ownedQuizzes.includes(quizId)) {

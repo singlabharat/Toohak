@@ -98,10 +98,9 @@ export {
   QuizObj,
   QuizListObj,
   QuizIdObj,
-  QuestionObj,
-  QuestionIdObj,
   UserSessionObj,
   DataStore,
   QuestionObj,
+  QuestionIdObj,
   OptionObj,
 };
