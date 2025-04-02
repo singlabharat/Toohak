@@ -113,7 +113,7 @@ const adminAuthLogin = (email: string, password: string): ErrorObj | UserSession
 const adminUserDetails = (session: string): ErrorObj | UserDetailsObj => {
   const user = getUser(session);
   if (!user) {
-    return { error: 'User does not exist' };
+    return { error: 'Session does not exist' };
   }
   return {
     user: {
@@ -145,7 +145,7 @@ const adminUserDetailsUpdate = (
 ): EmptyObj | ErrorObj => {
   const user = getUser(session);
 
-  if (!user) return { error: 'User does not exist' };
+  if (!user) return { error: 'Session invalid' };
   if (isEmailExists(email) && user.email !== email) return { error: 'Email already in use' };
   if (!isEmailValid(email)) return { error: 'Not an email' };
   if (!isAuthNameValid(nameFirst)) return { error: 'Invalid first name' };
