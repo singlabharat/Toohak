@@ -241,12 +241,26 @@ const adminQuizCreate = (
  *  {string} question - Question being asked
  *  {integer} timeLimit - How long players have to answer the question before the next question is present
  *  {integer} points - How many points the player(s) will get for getting the question correct
- *  {array} answerOptions - Array of objects, where the objects are the answers and whether they are correct
- *          {string} answer - Choice of answer
- *          {boolean} correct - Determines if the answer is correct or incorrect
+ *  {array} answerOptions - Array of OptionObj
  *
  * @returns {object} ErrorObj - If any errors are encounters| QuestionIdObj - Unique identifier for the quest made
  */
+const adminQuizQuestionCreate = (
+  session: string,
+  quizId: number,
+  questionBody: QuestionObj
+): ErrorObj | QuestionIdObj => {
+  const user = getUser(session);
+  if (!user) {
+    return { error: 'Session invalid' };
+  }
+  if (!isQuizIdValid(quizId)) {
+    return { error: 'Quiz does not exist' };
+  }
+  if (!user.ownedQuizzes.includes(quizId)) {
+    return { error: 'Quiz not owned' };
+  }
+};
 export {
   adminQuizCreate,
   adminQuizRemove,
