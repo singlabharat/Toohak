@@ -102,4 +102,6 @@ export {
   QuestionIdObj,
   UserSessionObj,
   DataStore,
+  QuestionObj,
+  OptionObj,
 };

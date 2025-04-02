@@ -1,15 +1,7 @@
 import { getData } from './dataStore';
-import {
-  EmptyObj,
-  ErrorObj,
-  QuizObj,
-  QuizListObj,
-  QuizIdObj,
-  QuestionIdObj,
-  QuestionObj,
-} from './interface';
+import { EmptyObj, ErrorObj, QuizObj, QuizListObj, QuizIdObj } from './interface';
 
-import { getCurrentTime, getUser, isQuizNameValid, isQuizIdValid } from './helper';
+import { getCurrentTime, getUser, isQuizNameValid, getQuizFromQuizId } from './helper';
 
 /**
  * Given a particular quiz, permanently remove the quiz
@@ -27,7 +19,7 @@ function adminQuizRemove(session: string, quizId: number): EmptyObj | ErrorObj {
   const user = getUser(session);
   if (!user) return { error: 'Session invalid' };
 
-  if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
+  if (!getQuizFromQuizId(quizId)) return { error: 'Quiz does not exist' };
 
   const index = user.ownedQuizzes.indexOf(quizId);
 
@@ -51,15 +43,15 @@ function adminQuizRemove(session: string, quizId: number): EmptyObj | ErrorObj {
  * @returns {object} - Object that holds current quiz's information
  */
 function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
-  const data = getData();
   const user = getUser(session);
   if (!user) return { error: 'Session invalid' };
-  if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) return { error: 'Quiz does not exist' };
 
   // Checks if user doesn't own this quiz
   if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
 
-  return data.quizzes.find((quiz) => quiz.quizId === quizId);
+  return quiz;
 }
 
 /**
@@ -78,7 +70,7 @@ function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
 //   const data = getData();
 //   const user = getUser(userId);
 //   if (!user) return { error: 'User does not exist' };
-//   if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
+//   if (!getQuizFromQuizId(quizId)) return { error: 'Quiz does not exist' };
 //   if (!isQuizNameValid(name)) return { error: 'Quiz name is not valid' };
 
 //   // Checks if user doesn't own this quiz
@@ -120,7 +112,7 @@ function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
 //     return { error: 'User does not exist' };
 //   }
 
-//   if (!isQuizIdValid(quizId)) {
+//   if (!getQuizFromQuizId(quizId)) {
 //     return { error: 'Quiz does not exist' };
 //   }
 
