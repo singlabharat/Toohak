@@ -358,14 +358,4 @@ describe('Helper Functions', () => {
       test.todo('Returns undefined for invalid question id');
     });
   });
-
-  describe('getQuestionFromQuestionId', () => {
-    describe('Successful cases', () => {
-      test.todo('Returns question for the respective question id');
-    });
-
-    describe('Failure cases', () => {
-      test.todo('Returns undefined for invalid question id');
-    });
-  });
 });
