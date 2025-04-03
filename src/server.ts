@@ -253,7 +253,7 @@ app.put('/v1/admin/quiz/:quizId/question/:questionId/move', (req: Request, res: 
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
   const questionId = parseInt(req.params.questionId);
-  const newPosition = parseInt(req.body);
+  const newPosition = req.body.newPosition;
 
   const result = adminQuizQuestionMove(session, quizId, questionId, newPosition);
 
