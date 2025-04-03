@@ -268,6 +268,23 @@ app.post('/v1/admin/quiz/:quizId/question', (req: Request, res: Response) => {
   res.status(200).json(result);
 });
 
+// Server function for adminQuizQuestionUpdate
+app.put('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+  const questionId = parseInt(req.params.questionId);
+  const questionBody = req.body.questionBody;
+
+  const result = adminQuizQuestionUpdate(quizId, questionId, session, questionBody);
+  if ('error' in result) {
+    if (result.error.includes('Session')) return res.status(401).json(result);
+    if (result.error.includes('Quiz')) return res.status(403).json(result);
+    return res.status(400).json(result);
+  }
+
+  return res.status(200).json(result);
+});
+
 // Server function for adminQuizQuestionMove
 app.put('/v1/admin/quiz/:quizId/question/:questionId/move', (req: Request, res: Response) => {
   const session = req.headers.session as string;
