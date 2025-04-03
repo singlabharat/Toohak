@@ -75,6 +75,7 @@ interface InputQuestionObj {
   points: number;
   answerOptions: InputOptionObj[];
 }
+
 interface QuizObj {
   quizId: number;
   name: string;
@@ -115,5 +116,5 @@ export {
   QuestionIdObj,
   OptionObj,
   InputOptionObj,
-  InputQuestionObj
+  InputQuestionObj,
 };
