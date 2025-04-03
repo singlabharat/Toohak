@@ -356,6 +356,7 @@ const adminQuizQuestionUpdate = (
   quiz.timeLimit += questionBody.timeLimit;
   return {};
 };
+
 /** Moves chosen question within quiz to a new, specified position
  *
  * @param {string} session - Identifies the logged-in user
