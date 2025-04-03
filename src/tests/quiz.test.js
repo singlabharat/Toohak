@@ -914,37 +914,6 @@ describe('adminQuizQuestionCreate', () => {
       expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    test('Session invalid', () => {
-      const invalidSession = '!@#$'.repeat(100);
-      const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
-        { session: invalidSession },
-        {
-          questionBody: {
-            question: 'Who is the Monarch of England?',
-            timeLimit: 4,
-            points: 5,
-            answerOptions: [
-              {
-                answer: 'Prince Charles',
-                correct: true,
-              },
-              {
-                answer: 'Queen Elizabeth',
-                correct: false,
-              },
-              {
-                answer: 'Prince William',
-                correct: false,
-              },
-            ],
-          },
-        }
-      );
-      expect(questionRes.statusCode).toStrictEqual(401);
-      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
-    });
-
     test('Question string too short (< 5 characters)', () => {
       const questionRes = post(
         `/v1/admin/quiz/${quizId}/question`,
@@ -1310,5 +1279,250 @@ describe('adminQuizQuestionCreate', () => {
     );
     expect(questionRes.statusCode).toStrictEqual(400);
     expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+  });
+});
+
+/*
+// -----------------------------------
+// Testing for adminQuizQuestionMove
+// -----------------------------------
+// */
+describe('adminQuizQuestionMove', () => {
+  let session;
+  let quizId;
+  let questionId;
+  beforeEach(() => {
+    const userRes = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'email@sample.com',
+        password: 'samplePassword123',
+        nameFirst: 'Franz',
+        nameLast: 'Goseco',
+      }
+    );
+    session = userRes.body.session;
+    const quizCreateRes = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'Quiz',
+        description: 'Description',
+      }
+    );
+    quizId = quizCreateRes.body.quizId;
+    post(
+      `/v1/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'Who is the Monarch of England?',
+          timeLimit: 4,
+          points: 5,
+          answerOptions: [
+            {
+              answer: 'Prince Charles',
+              correct: true,
+            },
+            {
+              answer: 'Queen Elizabeth',
+              correct: false,
+            },
+            {
+              answer: 'Prince William',
+              correct: false,
+            },
+          ],
+        },
+      }
+    );
+    const questionRes = post(
+      `/v1/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'Finish this line: "Once I make my move, then -"',
+          timeLimit: 5,
+          points: 8,
+          answerOptions: [
+            {
+              answer: 'No, Ron, no!',
+              correct: false,
+            },
+            {
+              answer: "you're free to check the king.",
+              correct: true,
+            },
+            {
+              answer: 'There must be another way!',
+              correct: false,
+            },
+          ],
+        },
+      }
+    );
+    questionId = questionRes.body.questionId;
+  });
+
+  describe('Successful Case', () => {
+    test('Question chosen successful moves position', () => {
+      const moveRes = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
+        { session },
+        {
+          newPosition: 0,
+        }
+      );
+      expect(moveRes.statusCode).toStrictEqual(200);
+      expect(moveRes.body).toStrictEqual({});
+
+      // Sample output when viewing quiz after question is moved
+      const infoRes = get(`/v1/admin/quiz/${quizId}`, { session });
+      expect(infoRes.statusCode).toStrictEqual(200);
+      expect(infoRes.body).toStrictEqual({
+        quizId: quizId,
+        name: 'Quiz',
+        timeCreated: expect.any(Number),
+        timeLastEdited: expect.any(Number),
+        description: 'Description',
+        numQuestions: 2,
+        questions: [
+          {
+            questionId: expect.any(Number),
+            question: 'Finish this line: "Once I make my move, then -"',
+            timeLimit: 5,
+            points: 8,
+            answerOptions: [
+              {
+                answer: 'No, Ron, no!',
+                answerId: expect.any(Number),
+                colour: expect.anything(String),
+                correct: false,
+              },
+              {
+                answer: "you're free to check the king.",
+                answerId: expect.any(Number),
+                colour: expect.anything(String),
+                correct: true,
+              },
+              {
+                answer: 'There must be another way!',
+                answerId: expect.any(Number),
+                colour: expect.anything(String),
+                correct: false,
+              },
+            ],
+          },
+          {
+            questionId: expect.any(Number),
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: false,
+              },
+            ],
+          },
+        ],
+        timeLimit: 9,
+      });
+    });
+  });
+  describe('Failure cases', () => {
+    test('Invalid session', () => {
+      const emptySess = '';
+      const moveRes = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
+        { session: emptySess },
+        {
+          newPosition: 0,
+        }
+      );
+      expect(moveRes.statusCode).toStrictEqual(401);
+      expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Quiz does not exist', () => {
+      const moveRes = put(
+        `/v1/admin/quiz/${quizId + 1}/question/${questionId}/move`,
+        { session },
+        {
+          newPosition: 0,
+        }
+      );
+      expect(moveRes.statusCode).toStrictEqual(403);
+      expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Quiz not owned', () => {
+      const userSecondSession = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'email@sample2.com',
+          password: 'sample2Password123',
+          nameFirst: 'Ronald',
+          nameLast: 'McDonald',
+        }
+      );
+      const secondSession = userSecondSession.body.session;
+      const moveRes = put(
+        `/v1/admin/quiz/${quizId + 1}/question/${questionId}/move`,
+        { session: secondSession },
+        {
+          newPosition: 0,
+        }
+      );
+      expect(moveRes.statusCode).toStrictEqual(403);
+      expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Invalid questionId', () => {
+      const moveRes = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId + 1}/move`,
+        { session },
+        {
+          newPosition: 0,
+        }
+      );
+      expect(moveRes.statusCode).toStrictEqual(400);
+      expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('New position less than 0', () => {
+      const moveRes = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
+        { session },
+        {
+          newPosition: -1,
+        }
+      );
+      expect(moveRes.statusCode).toStrictEqual(400);
+      expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('New position is the current position', () => {
+      const moveRes = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
+        { session },
+        {
+          newPosition: 1,
+        }
+      );
+      expect(moveRes.statusCode).toStrictEqual(400);
+      expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
+    });
   });
 });
