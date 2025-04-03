@@ -1368,6 +1368,7 @@ describe('adminQuizQuestionMove', () => {
         numQuestions: 2,
         questions: [
           {
+            questionId: expect.any(Number),
             question: 'Finish this line: "Once I make my move, then -"',
             timeLimit: 5,
             points: 8,
