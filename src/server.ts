@@ -253,8 +253,9 @@ app.put('/v1/admin/quiz/:quizId/question/:questionId/move', (req: Request, res: 
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
   const questionId = parseInt(req.params.questionId);
+  const newPosition = parseInt(req.body);
 
-  const result = adminQuizQuestionMove(session, quizId, questionId);
+  const result = adminQuizQuestionMove(session, quizId, questionId, newPosition);
 
   if ('error' in result) {
     if (result.error.includes('Session')) return res.status(401).json(result);
