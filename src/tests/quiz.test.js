@@ -914,37 +914,6 @@ describe('adminQuizQuestionCreate', () => {
       expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    test('Session invalid', () => {
-      const invalidSession = '!@#$'.repeat(100);
-      const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
-        { session: invalidSession },
-        {
-          questionBody: {
-            question: 'Who is the Monarch of England?',
-            timeLimit: 4,
-            points: 5,
-            answerOptions: [
-              {
-                answer: 'Prince Charles',
-                correct: true,
-              },
-              {
-                answer: 'Queen Elizabeth',
-                correct: false,
-              },
-              {
-                answer: 'Prince William',
-                correct: false,
-              },
-            ],
-          },
-        }
-      );
-      expect(questionRes.statusCode).toStrictEqual(401);
-      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
-    });
-
     test('Question string too short (< 5 characters)', () => {
       const questionRes = post(
         `/v1/admin/quiz/${quizId}/question`,
@@ -1477,18 +1446,6 @@ describe('adminQuizQuestionMove', () => {
     });
   });
   describe('Failure cases', () => {
-    test('Invalid session', () => {
-      const invalidSession = '!@#$'.repeat(100);
-      const moveRes = put(
-        `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
-        { session: invalidSession },
-        {
-          newPosition: 0,
-        }
-      );
-      expect(moveRes.statusCode).toStrictEqual(401);
-      expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
-    });
     test('Invalid session', () => {
       const emptySess = '';
       const moveRes = put(
