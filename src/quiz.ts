@@ -1,7 +1,22 @@
 import { getData } from './dataStore';
-import { EmptyObj, ErrorObj, QuizObj, QuizListObj, QuizIdObj } from './interface';
+import {
+  EmptyObj,
+  ErrorObj,
+  QuizObj,
+  QuizListObj,
+  QuizIdObj,
+  QuestionObj,
+  QuestionIdObj,
+} from './interface';
 
-import { getCurrentTime, getUser, isQuizNameValid, isQuizIdValid } from './helper';
+import {
+  getCurrentTime,
+  getUser,
+  isQuizNameValid,
+  getQuizFromQuizId,
+  isQuestionValid,
+  randomColor,
+} from './helper';
 
 /**
  * Given a particular quiz, permanently remove the quiz
@@ -19,7 +34,7 @@ function adminQuizRemove(session: string, quizId: number): EmptyObj | ErrorObj {
   const user = getUser(session);
   if (!user) return { error: 'Session invalid' };
 
-  if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
+  if (!getQuizFromQuizId(quizId)) return { error: 'Quiz does not exist' };
 
   const index = user.ownedQuizzes.indexOf(quizId);
 
@@ -43,15 +58,15 @@ function adminQuizRemove(session: string, quizId: number): EmptyObj | ErrorObj {
  * @returns {object} - Object that holds current quiz's information
  */
 function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
-  const data = getData();
   const user = getUser(session);
   if (!user) return { error: 'Session invalid' };
-  if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) return { error: 'Quiz does not exist' };
 
   // Checks if user doesn't own this quiz
   if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
 
-  return data.quizzes.find((quiz) => quiz.quizId === quizId);
+  return quiz;
 }
 
 /**
@@ -69,8 +84,9 @@ function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
 function adminQuizNameUpdate(session: string, quizId: number, name: string): EmptyObj | ErrorObj {
   const data = getData();
   const user = getUser(session);
+  const quiz = getQuizFromQuizId(quizId);
   if (!user) return { error: 'Session invalid' };
-  if (!isQuizIdValid(quizId)) return { error: 'Quiz does not exist' };
+  if (!quiz) return { error: 'Quiz does not exist' };
   if (!isQuizNameValid(name)) return { error: 'Name invalid' };
 
   // Checks if user doesn't own this quiz
@@ -83,7 +99,6 @@ function adminQuizNameUpdate(session: string, quizId: number, name: string): Emp
   );
   if (nameUsed) return { error: 'Name already used' };
 
-  const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
   const timeLastEdited = getCurrentTime();
   quiz.timeLastEdited = timeLastEdited;
   quiz.name = name;
@@ -94,46 +109,39 @@ function adminQuizNameUpdate(session: string, quizId: number, name: string): Emp
 /**
  * Update the description of the relevant quiz.
  *
- * @param {integer} userId - Unique identifier for user
+ * @param {string} session - Login identifier for user
  * @param {integer} quizId - Unique identifier for quiz
  * @param {string} description - New description for quiz
  *
  * @returns {object}
  */
 
-// function adminQuizDescriptionUpdate(
-//   userId: number,
-//   quizId: number,
-//   description: string
-// ): EmptyObj | ErrorObj {
-//   const data = getData();
-//   const user = getUser(userId);
-//   if (!user) {
-//     return { error: 'User does not exist' };
-//   }
+const adminQuizDescriptionUpdate = (
+  session: string,
+  quizId: number,
+  description: string
+): ErrorObj | EmptyObj => {
+  const user = getUser(session);
+  if (!user) {
+    return { error: 'Session invalid' };
+  }
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
+    return { error: 'Quiz does not exist' };
+  }
+  const index = user.ownedQuizzes.indexOf(quizId);
+  if (index === -1) {
+    return { error: 'Quiz not owned' };
+  }
+  if (description.length > 100) {
+    return { error: 'Description too long' };
+  }
+  const timeLastEdited = getCurrentTime();
+  quiz.description = description;
+  quiz.timeLastEdited = timeLastEdited;
 
-//   if (!isQuizIdValid(quizId)) {
-//     return { error: 'Quiz does not exist' };
-//   }
-
-//   const index = user.ownedQuizzes.indexOf(quizId);
-
-//   if (index === -1) {
-//     return { error: 'Quiz not owned' };
-//   }
-
-//   if (description.length > 100) {
-//     return { error: 'Description too long' };
-//   }
-
-//   const timeLastEdited = getCurrentTime();
-//   const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
-
-//   quiz.description = description;
-//   quiz.timeLastEdited = timeLastEdited;
-
-//   return {};
-// }
+  return {};
+};
 
 /** Provide a list of all quizzes that are owned by the currently logged in user.
  *
@@ -225,11 +233,82 @@ const adminQuizCreate = (
   return { quizId: quizId };
 };
 
+/** Given details about a question, creates and pushes a question into a specified quiz
+ *
+ * @param {string} session - Identifies the logged-in user
+ * @param {integer} quizId - Identifies the quiz the user wants to make a question for
+ * @param {object} questionBody - Holds information about the question
+ *  {string} question - Question being asked
+ *  {integer} timeLimit - How long players have to answer the question before the next
+ *  question is present
+ *  {integer} points - How many points the player(s) will get for getting the question correct
+ *  {array} answerOptions - Array of OptionObj
+ *
+ * @returns {object} ErrorObj - If any errors are encounters| QuestionIdObj -
+ * Unique identifier for the quest made
+ */
+const adminQuizQuestionCreate = (
+  session: string,
+  quizId: number,
+  questionBody: Omit<QuestionObj, 'questionId'>
+): ErrorObj | QuestionIdObj => {
+  const user = getUser(session);
+  if (!user) {
+    return { error: 'Session invalid' };
+  }
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
+    return { error: 'Quiz does not exist' };
+  }
+  if (!user.ownedQuizzes.includes(quizId)) {
+    return { error: 'Quiz not owned' };
+  }
+  if (
+    !isQuestionValid(
+      quizId,
+      questionBody.question,
+      questionBody.timeLimit,
+      questionBody.points,
+      questionBody.answerOptions
+    )
+  ) {
+    return { error: 'One or more question elements invalid' };
+  }
+
+  // Assign colours and answerId to each answer option
+  const randomColors = randomColor(questionBody.answerOptions.length);
+  const answerOptions = questionBody.answerOptions;
+  for (let i = 0; i < questionBody.answerOptions.length; i++) {
+    answerOptions[i].answerId = i;
+    answerOptions[i].colour = randomColors[i];
+  }
+  // Creating question to be pushed
+  const questionId = quiz.questions.length
+    ? Math.max(...quiz.questions.map((question) => question.questionId)) + 1
+    : 1;
+  const question: QuestionObj = {
+    questionId: questionId,
+    question: questionBody.question,
+    timeLimit: questionBody.timeLimit,
+    points: questionBody.points,
+    answerOptions: answerOptions,
+  };
+
+  // Updating the quiz based on the new question
+  quiz.questions.push(question);
+  const timeNow = getCurrentTime();
+  quiz.timeLastEdited = timeNow;
+  quiz.numQuestions++;
+  quiz.timeLimit += questionBody.timeLimit;
+
+  return { questionId: questionId };
+};
 export {
   adminQuizCreate,
   adminQuizRemove,
   adminQuizList,
   adminQuizInfo,
   adminQuizNameUpdate,
-  //   adminQuizDescriptionUpdate,
+  adminQuizDescriptionUpdate,
+  adminQuizQuestionCreate,
 };

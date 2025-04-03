@@ -7,10 +7,14 @@ import {
   isPasswordCorrect,
   getUser,
   isQuizNameValid,
-  // isQuizIdValid,
+  getQuizFromQuizId,
+  randomColor,
+  isQuestionValid,
+  // isNewPositionValid,
+  // getQuestionFromQuestionId,
 } from '../helper';
 import { clear } from '../other';
-// import { adminQuizCreate } from '../quiz';
+import { adminQuizCreate } from '../quiz';
 
 beforeEach(() => {
   clear();
@@ -169,24 +173,203 @@ describe('Helper Functions', () => {
     });
   });
 
-  // describe('isQuizIdValid', () => {
-  //   let userResult;
-  //   let quizResult;
-  //   beforeEach(() => {
-  //     userResult = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
-  //     quizResult = adminQuizCreate(userResult.userId, 'quiz1', 'quiz1');
-  //   });
+  describe('getQuizFromQuizId', () => {
+    let session;
+    let quiz;
+    beforeEach(() => {
+      session = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+      quiz = adminQuizCreate(session.session, 'quiz1', 'quiz1');
+    });
 
-  //   describe('Successful Cases', () => {
-  //     test('Returns true for a valid quiz ID', () => {
-  //       expect(isQuizIdValid(quizResult.quizId)).toStrictEqual(true);
-  //     });
-  //   });
+    describe('Successful Cases', () => {
+      test('Returns quiz for a valid quiz ID', () => {
+        expect(getQuizFromQuizId(quiz.quizId)).toStrictEqual({
+          quizId: quiz.quizId,
+          name: 'quiz1',
+          timeCreated: expect.any(Number),
+          timeLastEdited: expect.any(Number),
+          description: 'quiz1',
+          numQuestions: 0,
+          questions: [],
+          timeLimit: 0,
+        });
+      });
+    });
 
-  //   describe('Failure Cases', () => {
-  //     test('Returns false for an invalid quiz ID', () => {
-  //       expect(isQuizIdValid(quizResult.quizId + 1)).toStrictEqual(false);
-  //     });
-  //   });
-  // });
+    describe('Failure Cases', () => {
+      test('Returns undefined for an invalid quiz ID', () => {
+        expect(getQuizFromQuizId(quiz.quizId + 1)).toBe(undefined);
+      });
+    });
+  });
+
+  describe('randomColor', () => {
+    test('Returns an array of 3 random colors', () => {
+      const result = randomColor(3);
+      expect(Array.isArray(result)).toBe(true);
+      expect(result).toHaveLength(3);
+
+      result.forEach((color) => {
+        expect(typeof color).toBe('string');
+      });
+    });
+
+    test('Returns an array of 6 random colors', () => {
+      const result = randomColor(6);
+      expect(Array.isArray(result)).toBe(true);
+      expect(result).toHaveLength(6);
+
+      result.forEach((color) => {
+        expect(typeof color).toBe('string');
+      });
+    });
+  });
+
+  describe('isQuestionValid', () => {
+    let session;
+    let quiz;
+    beforeEach(() => {
+      session = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+      quiz = adminQuizCreate(session.session, 'quiz1', 'quiz1');
+    });
+    describe('Successful cases', () => {
+      test('Returns true if the question is valid', () => {
+        const question = 'What is the capital of Australia?';
+        const timeLimit = 30;
+        const points = 5;
+        const answerOptions = [
+          { answer: 'Canberra', correct: true },
+          { answer: 'Sydney', correct: false },
+          { answer: 'Melbourne', correct: false },
+          { answer: 'Brisbane', correct: false },
+        ];
+        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(true);
+      });
+    });
+    describe('Failure Cases', () => {
+      test('Fails if question string is too short', () => {
+        const question = 'Hi?';
+        const timeLimit = 30;
+        const points = 5;
+        const answerOptions = [
+          { answer: 'Yes', correct: true },
+          { answer: 'No', correct: false },
+        ];
+        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
+          false
+        );
+      });
+
+      test('Fails if there are more than 6 answers', () => {
+        const question = 'Choose the correct number?';
+        const timeLimit = 30;
+        const points = 5;
+        const answerOptions = [
+          { answer: '1', correct: false },
+          { answer: '2', correct: false },
+          { answer: '3', correct: true },
+          { answer: '4', correct: false },
+          { answer: '5', correct: false },
+          { answer: '6', correct: false },
+          { answer: '7', correct: false },
+        ];
+        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
+          false
+        );
+      });
+
+      test('Fails if timeLimit is not a positive number', () => {
+        const question = 'What is 2 + 2?';
+        const timeLimit = 0;
+        const points = 3;
+        const answerOptions = [
+          { answer: '4', correct: true },
+          { answer: '5', correct: false },
+        ];
+        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
+          false
+        );
+      });
+
+      test('Fails if points are less than 1 or greater than 10', () => {
+        const question = 'What is the boiling point of water?';
+        const timeLimit = 30;
+        const points = 11;
+        const answerOptions = [
+          { answer: '100°C', correct: true },
+          { answer: '90°C', correct: false },
+        ];
+        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
+          false
+        );
+      });
+
+      test('Fails if an answer is longer than 30 characters', () => {
+        const question = 'Which of the following is true?';
+        const timeLimit = 20;
+        const points = 3;
+        const answerOptions = [
+          {
+            answer: 'This answer is longer than thirty characters.',
+            correct: true,
+          },
+          {
+            answer: 'Short',
+            correct: false,
+          },
+        ];
+        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
+          false
+        );
+      });
+
+      test('Fails if answers are duplicated', () => {
+        const question = 'Pick one:';
+        const timeLimit = 10;
+        const points = 1;
+        const answerOptions = [
+          { answer: 'Same', correct: true },
+          { answer: 'Same', correct: false },
+        ];
+        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
+          false
+        );
+      });
+
+      test('Fails if there are no correct answers', () => {
+        const question = 'Is the Earth flat?';
+        const timeLimit = 15;
+        const points = 2;
+        const answerOptions = [
+          { answer: 'Yes', correct: false },
+          { answer: 'Absolutely', correct: false },
+        ];
+        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
+          false
+        );
+      });
+    });
+  });
+  describe('isNewPositionValid', () => {
+    beforeEach(() => {});
+    describe('Successful cases', () => {
+      test.todo('Returns true for correct newPosition');
+    });
+
+    describe('Failure cases', () => {
+      test.todo('NewPosition is the position of the current question');
+
+      test.todo('NewPosition is less than 0, or NewPosition is greater than number of questions');
+    });
+  });
+
+  describe('getQuestionFromQuestionId', () => {
+    describe('Successful cases', () => {
+      test.todo('Returns question for the respective question id');
+    });
+
+    describe('Failure cases', () => {
+      test.todo('Returns undefined for invalid question id');
+    });
+  });
 });
