@@ -1,4 +1,4 @@
-import { del, post, get, put, isNewPositionValid } from '../helper';
+import { del, post, get, put } from '../helper';
 
 beforeEach(() => {
   del('/v1/clear', {});
@@ -1330,7 +1330,7 @@ describe('adminQuizQuestionMove', () => {
               correct: false,
             },
             {
-              answer: `you're free to check the king.`,
+              answer: "you're free to check the king.",
               correct: true,
             },
             {
@@ -1380,7 +1380,7 @@ describe('adminQuizQuestionMove', () => {
                 correct: false,
               },
               {
-                answer: `you're free to check the king.`,
+                answer: "you're free to check the king.",
                 answerId: expect.any(Number),
                 colour: expect.anything(String),
                 correct: true,
