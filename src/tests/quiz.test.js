@@ -1434,7 +1434,7 @@ describe('adminQuizQuestionMove', () => {
           newPosition: 1,
         }
       );
-      expect(moveRes.status).toStrictEqual(401);
+      expect(moveRes.statusCode).toStrictEqual(401);
       expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
     });
     test('Invalid session', () => {
@@ -1446,7 +1446,7 @@ describe('adminQuizQuestionMove', () => {
           newPosition: 1,
         }
       );
-      expect(moveRes.status).toStrictEqual(401);
+      expect(moveRes.statusCode).toStrictEqual(401);
       expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
     });
     test('Quiz does not exist', () => {
@@ -1457,7 +1457,7 @@ describe('adminQuizQuestionMove', () => {
           newPosition: 1,
         }
       );
-      expect(moveRes.status).toStrictEqual(403);
+      expect(moveRes.statusCode).toStrictEqual(403);
       expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
     });
     test('Quiz not owned', () => {
@@ -1479,7 +1479,7 @@ describe('adminQuizQuestionMove', () => {
           newPosition: 1,
         }
       );
-      expect(moveRes.status).toStrictEqual(403);
+      expect(moveRes.statusCode).toStrictEqual(403);
       expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
     });
     test('Invalid questionId', () => {
@@ -1490,7 +1490,7 @@ describe('adminQuizQuestionMove', () => {
           newPosition: 1,
         }
       );
-      expect(moveRes.status).toStrictEqual(400);
+      expect(moveRes.statusCode).toStrictEqual(400);
       expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
     });
     test('New position less than 0', () => {
@@ -1501,7 +1501,7 @@ describe('adminQuizQuestionMove', () => {
           newPosition: -1,
         }
       );
-      expect(moveRes.status).toStrictEqual(403);
+      expect(moveRes.statusCode).toStrictEqual(403);
       expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
     });
     test('New position is the current position', () => {
@@ -1512,7 +1512,7 @@ describe('adminQuizQuestionMove', () => {
           newPosition: 0,
         }
       );
-      expect(moveRes.status).toStrictEqual(403);
+      expect(moveRes.statusCode).toStrictEqual(403);
       expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
     });
   });
