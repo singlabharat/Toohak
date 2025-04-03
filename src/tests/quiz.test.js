@@ -1685,7 +1685,7 @@ describe('adminQuizQuestionCreate', () => {
     test('Returns error when session is empty', () => {
       const update = put(
         `/v1/admin/quiz/${quizId}/question/${questionId}`,
-        {},
+        {session: ''},
         {
           questionBody: {
             question: 'Who is the greatest basketball player of all time?',
