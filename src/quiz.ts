@@ -16,6 +16,8 @@ import {
   getQuizFromQuizId,
   isQuestionValid,
   randomColor,
+  getQuestionFromQuestionId,
+  isNewPositionValid,
 } from './helper';
 
 /**
@@ -303,6 +305,48 @@ const adminQuizQuestionCreate = (
 
   return { questionId: questionId };
 };
+
+/** Moves chosen question within quiz to a new, specified position
+ *
+ * @param {string} session - Identifies the logged-in user
+ * @param {integer} quizId - Identifies the quiz the user wants to move a question within
+ * @param {integer} questionId - Identifies the question the user wants to move
+ * @param {integer} newPosition - New position user wants to move specified question into
+ *
+ * @returns {object} EmptyObj - If question successfully moved  | ErrorObj - if error encountered
+ */
+const adminQuizQuestionMove = (
+  session: string,
+  quizId: number,
+  questionId: number,
+  newPosition: number
+): EmptyObj | ErrorObj => {
+  const user = getUser(session);
+  if (!user) {
+    return { error: 'Session invalid' };
+  }
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
+    return { error: 'Quiz does not exist' };
+  }
+  if (!user.ownedQuizzes.includes(quizId)) {
+    return { error: 'Quiz not owned' };
+  }
+  const question = getQuestionFromQuestionId(quizId, questionId);
+  if (!question) {
+    return { error: 'Question does not exist' };
+  }
+  if (!isNewPositionValid(quizId, questionId, newPosition)) {
+    return { error: 'New position invalid' };
+  }
+
+  const oldIndex = quiz.questions.indexOf(question);
+  quiz.questions.splice(oldIndex, 1);
+  quiz.questions.splice(newPosition, 0, question);
+
+  return {};
+};
+
 export {
   adminQuizCreate,
   adminQuizRemove,
@@ -311,4 +355,5 @@ export {
   //   adminQuizNameUpdate,
   adminQuizDescriptionUpdate,
   adminQuizQuestionCreate,
+  adminQuizQuestionMove,
 };
