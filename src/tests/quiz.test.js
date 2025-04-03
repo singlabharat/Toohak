@@ -1374,14 +1374,20 @@ describe('adminQuizQuestionMove', () => {
             answerOptions: [
               {
                 answer: 'No, Ron, no!',
+                answerId: expect.any(Number),
+                colour: expect.anything(String),
                 correct: false,
               },
               {
                 answer: `you're free to check the king.`,
+                answerId: expect.any(Number),
+                colour: expect.anything(String),
                 correct: true,
               },
               {
                 answer: 'There must be another way!',
+                answerId: expect.any(Number),
+                colour: expect.anything(String),
                 correct: false,
               },
             ],
