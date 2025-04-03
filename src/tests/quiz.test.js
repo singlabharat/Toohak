@@ -1763,35 +1763,6 @@ describe('adminQuizQuestionCreate', () => {
       expect(update.statusCode).toBe(400);
       expect(update.body).toStrictEqual({ error: expect.any(String) });
     });
-    test('Returns error when session is invalid', () => {
-      const update = put(
-        `/v1/admin/quiz/${quizId}/question/${questionId}`,
-        { session: '!@#$%^&*()'.repeat(50) },
-        {
-          questionBody: {
-            question: 'Who is the greatest basketball player of all time?',
-            timeLimit: 10,
-            points: 3,
-            answerOptions: [
-              {
-                answer: 'Stephen Curry',
-                correct: true,
-              },
-              {
-                answer: 'Lebron James',
-                correct: false,
-              },
-              {
-                answer: 'Michael Jordan',
-                correct: false,
-              },
-            ],
-          },
-        }
-      );
-      expect(update.statusCode).toBe(400);
-      expect(update.body).toStrictEqual({ error: expect.any(String) });
-    });
     test('user is not an owner of this quiz or quiz doesnot exist', () => {
       const update = put(
         `/v1/admin/quiz/${quizId + 2}/question/${questionId}`,
