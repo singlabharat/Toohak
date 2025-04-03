@@ -20,6 +20,7 @@ import {
   adminQuizRemove,
   adminQuizInfo,
   adminQuizCreate,
+  adminQuizNameUpdate,
   adminQuizDescriptionUpdate,
   adminQuizQuestionCreate,
 } from './quiz';
