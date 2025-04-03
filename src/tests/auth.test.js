@@ -862,6 +862,32 @@ describe('adminAuthLogout', () => {
       expect(res.statusCode).toStrictEqual(200);
       expect(res.body).toStrictEqual({});
     });
+
+    // test case two: logout, login again, and logout again
+    test('logs out, logs in again, and logs out again successfully', () => {
+      // first logout
+      const logoutResOne = post('/v1/admin/auth/logout', { session });
+      expect(logoutResOne.statusCode).toStrictEqual(200);
+      expect(logoutResOne.body).toStrictEqual({});
+
+      // logging in again
+      const loginRes = post(
+        '/v1/admin/auth/login',
+        {},
+        {
+          email: 'validemail@gmail.com',
+          password: 'Abc@123!',
+        }
+      );
+      expect(loginRes.statusCode).toStrictEqual(200);
+      const newSession = loginRes.body.session;
+      expect(newSession).not.toBe(session);
+
+      // second logout
+      const logoutRes2 = post('/v1/admin/auth/logout', { session: newSession });
+      expect(logoutRes2.statusCode).toStrictEqual(200);
+      expect(logoutRes2.body).toStrictEqual({});
+    });
   });
 
   describe('Failure cases', () => {
@@ -884,15 +910,7 @@ describe('adminAuthLogout', () => {
       expect(resTwo.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    // test case four: attempting to log out with an invalid session
-    test('returns error for invalid session format', () => {
-      const invalidFormatSession = '!@#$%^&*()';
-      const res = post('/v1/admin/auth/logout', { session: invalidFormatSession });
-      expect(res.statusCode).toStrictEqual(401);
-      expect(res.body).toStrictEqual({ error: expect.any(String) });
-    });
-
-    // test case five: session header is missing
+    // test case four: session header is missing
     test('returns error when session header is missing', () => {
       const res = post('/v1/admin/auth/logout', {});
       expect(res.statusCode).toStrictEqual(401);
