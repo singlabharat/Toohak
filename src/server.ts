@@ -14,6 +14,7 @@ import {
   adminUserDetailsUpdate,
   adminAuthLogin,
   adminUserPasswordUpdate,
+  adminAuthLogout,
 } from './auth';
 import {
   adminQuizList,
@@ -260,6 +261,19 @@ app.post('/v1/admin/quiz/:quizId/question', (req: Request, res: Response) => {
     if (result.error.includes('Session')) return res.status(401).json(result);
     if (result.error.includes('Quiz')) return res.status(403).json(result);
     return res.status(400).json(result);
+  }
+
+  res.status(200).json(result);
+});
+
+// server function for adminAuthLogout
+app.post('/v1/admin/auth/logout', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const result = adminAuthLogout(session);
+
+  if ('error' in result) {
+    res.status(401).json(result);
+    return;
   }
 
   res.status(200).json(result);
