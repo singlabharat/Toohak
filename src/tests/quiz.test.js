@@ -1475,5 +1475,38 @@ describe('adminQuizQuestionMove', () => {
       expect(moveRes.status).toStrictEqual(403);
       expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
     });
+    test('Invalid questionId', () => {
+      const moveRes = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId + 1}/move`,
+        { session },
+        {
+          newPosition: 1,
+        }
+      );
+      expect(moveRes.status).toStrictEqual(400);
+      expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('New position less than 0', () => {
+      const moveRes = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
+        { session },
+        {
+          newPosition: -1,
+        }
+      );
+      expect(moveRes.status).toStrictEqual(403);
+      expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('New position is the current position', () => {
+      const moveRes = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
+        { session },
+        {
+          newPosition: 0,
+        }
+      );
+      expect(moveRes.status).toStrictEqual(403);
+      expect(moveRes.body).toStrictEqual({ error: expect.any(String) });
+    });
   });
 });
