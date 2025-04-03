@@ -64,18 +64,6 @@ interface QuestionIdObj {
   questionId: number;
 }
 
-interface InputOptionObj {
-  answer: string;
-  correct: boolean;
-}
-
-interface InputQuestionObj {
-  question: string;
-  timeLimit: number;
-  points: number;
-  answerOptions: InputOptionObj[];
-}
-
 interface QuizObj {
   quizId: number;
   name: string;
@@ -115,6 +103,4 @@ export {
   QuestionObj,
   QuestionIdObj,
   OptionObj,
-  InputOptionObj,
-  InputQuestionObj,
 };
