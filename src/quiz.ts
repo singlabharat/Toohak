@@ -72,7 +72,7 @@ function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
 /**
  * Update the name of the relevant quiz.
  *
- * @param {integer} userId - Unique identifier for user
+ * @param {string} session - Login identifier for user
  * @param {integer} quizId - Unique identifier for quiz
  * @param {string} name - New name for quiz
  *
@@ -81,30 +81,30 @@ function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
  *    or name is already used
  * @returns {object} - empty object otherwise
  */
-// function adminQuizNameUpdate(userId: number, quizId: number, name: string): EmptyObj | ErrorObj {
-//   const data = getData();
-//   const user = getUser(userId);
-//   if (!user) return { error: 'User does not exist' };
-//   if (!getQuizFromQuizId(quizId)) return { error: 'Quiz does not exist' };
-//   if (!isQuizNameValid(name)) return { error: 'Quiz name is not valid' };
+function adminQuizNameUpdate(session: string, quizId: number, name: string): EmptyObj | ErrorObj {
+  const data = getData();
+  const user = getUser(session);
+  const quiz = getQuizFromQuizId(quizId);
+  if (!user) return { error: 'Session invalid' };
+  if (!quiz) return { error: 'Quiz does not exist' };
+  if (!isQuizNameValid(name)) return { error: 'Name invalid' };
 
-//   // Checks if user doesn't own this quiz
-//   if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
+  // Checks if user doesn't own this quiz
+  if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
 
-//   // checks for quiz name already being used by this user for another quiz
-//   const nameUsed = data.quizzes.some(
-//     (quiz) =>
-//       quiz.quizId !== quizId && quiz.name === name && user.ownedQuizzes.includes(quiz.quizId)
-//   );
-//   if (nameUsed) return { error: 'Name already used' };
+  // checks for quiz name already being used by this user for another quiz
+  const nameUsed = data.quizzes.some(
+    (quiz) =>
+      quiz.quizId !== quizId && quiz.name === name && user.ownedQuizzes.includes(quiz.quizId)
+  );
+  if (nameUsed) return { error: 'Name already used' };
 
-//   const quiz = data.quizzes.find((quiz) => quiz.quizId === quizId);
-//   const timeLastEdited = getCurrentTime();
-//   quiz.timeLastEdited = timeLastEdited;
-//   quiz.name = name;
+  const timeLastEdited = getCurrentTime();
+  quiz.timeLastEdited = timeLastEdited;
+  quiz.name = name;
 
-//   return {};
-// }
+  return {};
+}
 
 /**
  * Update the description of the relevant quiz.
@@ -308,7 +308,7 @@ export {
   adminQuizRemove,
   adminQuizList,
   adminQuizInfo,
-  //   adminQuizNameUpdate,
+  adminQuizNameUpdate,
   adminQuizDescriptionUpdate,
   adminQuizQuestionCreate,
 };
