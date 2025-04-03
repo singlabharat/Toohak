@@ -1249,7 +1249,7 @@ describe('adminQuizQuestionCreate', () => {
     describe('Succesful cases', () => {
       test('Succesfully updates the quiz question', () => {
         const update = put(
-          `/v1/admin/quiz/${quizid}/question/${questionid}`,
+          `/v1/admin/quiz/${quizId}/question/${questionId}`,
           { session },
           {
             questionBody: {
@@ -1320,7 +1320,7 @@ describe('adminQuizQuestionCreate', () => {
     });
 
     describe('Failure Cases', () => {
-      test('Return error when questionId does not refer to a valid question within the quiz', () => {
+      test('Return error if questionId is not valid', () => {
         const invalid = questionId + 1;
         const update = put(
           `/v1/admin/quiz/${quizId}/question/${invalid}`,
@@ -1350,6 +1350,424 @@ describe('adminQuizQuestionCreate', () => {
         expect(update.statusCode).toBe(400);
         expect(update.body).toStrictEqual({ error: expect.any(String) });
       });
+    });
+    test('Returns error when question string is of invalid length', () => {
+      const update = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?'.repeat(50),
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Returns error when the question has less than 2 answers', () => {
+      const update = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+            ],
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Returns error when the question has more than 6 answers', () => {
+      const update = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+              {
+                answer: 'Kobe Bryant',
+                correct: false,
+              },
+              {
+                answer: 'Kevin Durant',
+                correct: false,
+              },
+              {
+                answer: 'Magic Johnson',
+                correct: false,
+              },
+              {
+                answer: 'Bronny James',
+                correct: false,
+              },
+              {
+                answer: 'Nikola Jokic',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Returns error when question timeLimit is not a positive number', () => {
+      const update = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: -25,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Returns error when the total of question timeLimits in a quiz exceeds 3 minutes', () => {
+      const update = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 200,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Return error when points awarded for the question are less than 1', () => {
+      const update = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: -1,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Return error when points awarded for the question are greater than 10', () => {
+      const update = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 20,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Returns error when length of any answer is shorter than 1 character long', () => {
+      const update = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+              {
+                answer: '',
+                correct: false,
+              },
+              {
+                answer: '',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Returns error when length of any answer is greater than 30 characters long', () => {
+      const update = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+              {
+                answer: 'L'.repeat(50),
+                correct: false,
+              },
+              {
+                answer: 'M'.repeat(100),
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Returns error when answer strings are duplicates of one another', () => {
+      const update = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+              {
+                answer: 'L'.repeat(50),
+                correct: false,
+              },
+              {
+                answer: 'L'.repeat(50),
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Returns error when there are no correct answers', () => {
+      const update = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Kevin Durant',
+                correct: false,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Returns error when session is empty', () => {
+      const update = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
+        {},
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Returns error when session is invalid', () => {
+      const update = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
+        { session: '!@#$%^&*()'.repeat(50) },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('user is not an owner of this quiz or quiz doesnot exist', () => {
+      const update = put(
+        `/v1/admin/quiz/${quizId + 2}/question/${questionId}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
     });
   });
 });
