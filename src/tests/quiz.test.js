@@ -1063,213 +1063,8 @@ describe('adminQuizQuestionCreate', () => {
       expect(questionRes.statusCode).toStrictEqual(400);
       expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
     });
-  });
 
-  test('Points are greater than 10', () => {
-    const questionRes = post(
-      `/v1/admin/quiz/${quizId}/question`,
-      { session },
-      {
-        questionBody: {
-          question: 'Who is the Monarch of England?',
-          timeLimit: 4,
-          points: 20,
-          answerOptions: [
-            {
-              answer: 'Prince Charles',
-              correct: true,
-            },
-            {
-              answer: 'Queen Elizabeth',
-              correct: false,
-            },
-            {
-              answer: 'Prince William',
-              correct: false,
-            },
-          ],
-        },
-      }
-    );
-    expect(questionRes.statusCode).toStrictEqual(400);
-    expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
-  });
-
-  test('Any answer string length is less than 1 character', () => {
-    const questionRes = post(
-      `/v1/admin/quiz/${quizId}/question`,
-      { session },
-      {
-        questionBody: {
-          question: 'Who is the Monarch of England?',
-          timeLimit: 4,
-          points: 5,
-          answerOptions: [
-            {
-              answer: '',
-              correct: true,
-            },
-            {
-              answer: 'Queen Elizabeth',
-              correct: false,
-            },
-            {
-              answer: 'Prince William',
-              correct: false,
-            },
-          ],
-        },
-      }
-    );
-    expect(questionRes.statusCode).toStrictEqual(400);
-    expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
-  });
-
-  test('Any answer string length is greater than 30 characters', () => {
-    const questionRes = post(
-      `/v1/admin/quiz/${quizId}/question`,
-      { session },
-      {
-        questionBody: {
-          question: 'Who is the Monarch of England?',
-          timeLimit: 4,
-          points: 5,
-          answerOptions: [
-            {
-              answer: 'Prince Charles'.repeat(20),
-              correct: true,
-            },
-            {
-              answer: 'Queen Elizabeth',
-              correct: false,
-            },
-            {
-              answer: 'Prince William',
-              correct: false,
-            },
-          ],
-        },
-      }
-    );
-    expect(questionRes.statusCode).toStrictEqual(400);
-    expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
-  });
-
-  test('Any answer strings are duplicates', () => {
-    const questionRes = post(
-      `/v1/admin/quiz/${quizId}/question`,
-      { session },
-      {
-        questionBody: {
-          question: 'Who is the Monarch of England?',
-          timeLimit: 4,
-          points: 5,
-          answerOptions: [
-            {
-              answer: 'Prince Charles',
-              correct: true,
-            },
-            {
-              answer: 'Prince Charles',
-              correct: false,
-            },
-            {
-              answer: 'Prince William',
-              correct: false,
-            },
-          ],
-        },
-      }
-    );
-    expect(questionRes.statusCode).toStrictEqual(400);
-    expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
-  });
-
-  test('No correct answers', () => {
-    const questionRes = post(
-      `/v1/admin/quiz/${quizId}/question`,
-      { session },
-      {
-        questionBody: {
-          question: 'Who is the Monarch of England?',
-          timeLimit: 4,
-          points: 5,
-          answerOptions: [
-            {
-              answer: 'Prince Charles',
-              correct: false,
-            },
-            {
-              answer: 'Queen Elizabeth',
-              correct: false,
-            },
-            {
-              answer: 'Prince William',
-              correct: false,
-            },
-          ],
-        },
-      }
-    );
-    expect(questionRes.statusCode).toStrictEqual(400);
-    expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
-  });
-
-  test('Quiz time limit exceeds 3 minutes', () => {
-    const questionRes = post(
-      `/v1/admin/quiz/${quizId}/question`,
-      { session },
-      {
-        questionBody: {
-          question: 'Who is the Monarch of England?',
-          timeLimit: 200,
-          points: 5,
-          answerOptions: [
-            {
-              answer: 'Prince Charles',
-              correct: false,
-            },
-            {
-              answer: 'Queen Elizabeth',
-              correct: false,
-            },
-            {
-              answer: 'Prince William',
-              correct: false,
-            },
-          ],
-        },
-      }
-    );
-    expect(questionRes.statusCode).toStrictEqual(400);
-    expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
-  });
-
-  describe('adminQuizQuestionUpdate', () => {
-    let session;
-    let quizId;
-    let questionId;
-    beforeEach(() => {
-      const userRes = post(
-        '/v1/admin/auth/register',
-        {},
-        {
-          email: 'maanit@gmail.com',
-          password: 'Apple@12345',
-          nameFirst: 'Maanit',
-          nameLast: 'Goyal',
-        }
-      );
-      session = userRes.body.session;
-      const quizCreateRes = post(
-        '/v1/admin/quiz',
-        { session },
-        {
-          name: 'Quiz',
-          description: 'This is a general knowledge quiz.',
-        }
-      );
-      quizId = quizCreateRes.body.quizId;
+    test('Points are greater than 10', () => {
       const questionRes = post(
         `/v1/admin/quiz/${quizId}/question`,
         { session },
@@ -1277,7 +1072,7 @@ describe('adminQuizQuestionCreate', () => {
           questionBody: {
             question: 'Who is the Monarch of England?',
             timeLimit: 4,
-            points: 5,
+            points: 20,
             answerOptions: [
               {
                 answer: 'Prince Charles',
@@ -1295,114 +1090,320 @@ describe('adminQuizQuestionCreate', () => {
           },
         }
       );
-      questionId = questionRes.questionId;
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    describe('Succesful cases', () => {
-      test('Succesfully updates the quiz question', () => {
-        const update = put(
-          `/v1/admin/quiz/${quizId}/question/${questionId}`,
-          { session },
-          {
-            questionBody: {
-              question: 'Who is the greatest basketball player of all time?',
-              timeLimit: 10,
-              points: 3,
-              answerOptions: [
-                {
-                  answer: 'Stephen Curry',
-                  correct: true,
-                },
-                {
-                  answer: 'Lebron James',
-                  correct: false,
-                },
-                {
-                  answer: 'Michael Jordan',
-                  correct: false,
-                },
-              ],
-            },
-          }
-        );
+    test('Any answer string length is less than 1 character', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: '',
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
 
-        expect(update.body).toBe({});
-        expect(update.statusCode).toBe(200);
+    test('Any answer string length is greater than 30 characters', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles'.repeat(20),
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
 
-        const infoRes = get(`/v1/admin/quiz/${quizId}`, { session });
-        expect(infoRes.statusCode).toStrictEqual(200);
-        expect(infoRes.body).toStrictEqual({
-          quizId: quizId,
-          name: 'Quiz',
-          timeCreated: expect.any(Number),
-          timeLastEdited: expect.any(Number),
-          description: 'This is a general knowledge quiz.',
-          numQuestions: 1,
-          questions: [
+    test('Any answer strings are duplicates', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+              {
+                answer: 'Prince Charles',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('No correct answers', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: false,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('Quiz time limit exceeds 3 minutes', () => {
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 200,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: false,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
+});
+
+describe('adminQuizQuestionUpdate', () => {
+  let session;
+  let quizId;
+  let questionId;
+  beforeEach(() => {
+    const user = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'maanit@gmail.com',
+        password: 'Apple@12345',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
+      }
+    );
+    session = user.body.session;
+    const quiz = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'Quiz',
+        description: 'Description',
+      }
+    );
+    quizId = quiz.body.quizId;
+    const ques = post(
+      `/v1/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'Who is the Monarch of England?',
+          timeLimit: 4,
+          points: 5,
+          answerOptions: [
             {
-              questionId: expect.any(Number),
-              question: 'Who is the greatest basketball player of all time?',
-              timeLimit: 10,
-              points: 3,
-              answerOptions: [
-                {
-                  answer: 'Stephen Curry',
-                  answerId: expect.any(Number),
-                  colour: expect.any(String),
-                  correct: true,
-                },
-                {
-                  answer: 'Lebron James',
-                  answerId: expect.any(Number),
-                  colour: expect.any(String),
-                  correct: false,
-                },
-                {
-                  answer: 'Michael Jordan',
-                  answerId: expect.any(Number),
-                  colour: expect.any(String),
-                  correct: false,
-                },
-              ],
+              answer: 'Prince Charles',
+              correct: true,
+            },
+            {
+              answer: 'Queen Elizabeth',
+              correct: false,
+            },
+            {
+              answer: 'Prince William',
+              correct: false,
             },
           ],
-          timeLimit: 10,
-        });
+        },
+      }
+    );
+    questionId = ques.body.questionId;
+  });
+
+  describe('Succesful cases', () => {
+    test('Succesfully updates the quiz question', () => {
+      const update = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+
+      expect(update.body).toStrictEqual({});
+      expect(update.statusCode).toBe(200);
+
+      const infoRes = get(`/v1/admin/quiz/${quizId}`, { session });
+      expect(infoRes.statusCode).toStrictEqual(200);
+      expect(infoRes.body).toStrictEqual({
+        quizId: quizId,
+        name: 'Quiz',
+        timeCreated: expect.any(Number),
+        timeLastEdited: expect.any(Number),
+        description: 'Description',
+        numQuestions: 1,
+        questions: [
+          {
+            questionId: expect.any(Number),
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: false,
+              },
+            ],
+          },
+        ],
+        timeLimit: 10,
       });
+    });
+  });
+
+  describe('Failure Cases', () => {
+    test('Return error if questionId is not valid', () => {
+      const invalid = questionId + 1;
+      const update = put(
+        `/v1/admin/quiz/${quizId}/question/${invalid}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    describe('Failure Cases', () => {
-      test('Return error if questionId is not valid', () => {
-        const invalid = questionId + 1;
-        const update = put(
-          `/v1/admin/quiz/${quizId}/question/${invalid}`,
-          { session },
-          {
-            questionBody: {
-              question: 'Who is the greatest basketball player of all time?',
-              timeLimit: 10,
-              points: 3,
-              answerOptions: [
-                {
-                  answer: 'Stephen Curry',
-                  correct: true,
-                },
-                {
-                  answer: 'Lebron James',
-                  correct: false,
-                },
-                {
-                  answer: 'Michael Jordan',
-                  correct: false,
-                },
-              ],
-            },
-          }
-        );
-        expect(update.statusCode).toBe(400);
-        expect(update.body).toStrictEqual({ error: expect.any(String) });
-      });
-    });
     test('Returns error when question string is of invalid length', () => {
       const update = put(
         `/v1/admin/quiz/${quizId}/question/${questionId}`,
@@ -1737,7 +1738,7 @@ describe('adminQuizQuestionCreate', () => {
     test('Returns error when session is empty', () => {
       const update = put(
         `/v1/admin/quiz/${quizId}/question/${questionId}`,
-        {session: ''},
+        { session: '' },
         {
           questionBody: {
             question: 'Who is the greatest basketball player of all time?',
@@ -1760,7 +1761,7 @@ describe('adminQuizQuestionCreate', () => {
           },
         }
       );
-      expect(update.statusCode).toBe(400);
+      expect(update.statusCode).toBe(401);
       expect(update.body).toStrictEqual({ error: expect.any(String) });
     });
     test('user is not an owner of this quiz or quiz doesnot exist', () => {
@@ -1789,7 +1790,7 @@ describe('adminQuizQuestionCreate', () => {
           },
         }
       );
-      expect(update.statusCode).toBe(400);
+      expect(update.statusCode).toBe(403);
       expect(update.body).toStrictEqual({ error: expect.any(String) });
     });
   });
