@@ -208,10 +208,34 @@ const adminUserPasswordUpdate = (
   return {};
 };
 
+/**
+ * Logs out an admin user by invalidating their session.
+ *
+ * @param {string} session - The session ID to invalidate.
+ *
+ * @returns {EmptyObj | ErrorObj} - EmptyObj if successful, ErrorObj if the session is invalid.
+ */
+
+const adminAuthLogout = (session: string): EmptyObj | ErrorObj => {
+  const data = getData();
+
+  // use sessionMap to check if the sesssion exists- finding it
+  const userId = data.sessionMap[session];
+  if (!userId) {
+    return { error: 'Session is empty or invalid' };
+  }
+
+  // to log out, remove the session from the sessionMap
+  delete data.sessionMap[session];
+
+  return {};
+};
+
 export {
   adminAuthRegister,
   adminUserDetails,
   adminUserDetailsUpdate,
   adminAuthLogin,
   adminUserPasswordUpdate,
+  adminAuthLogout,
 };
