@@ -48,7 +48,7 @@ const loadData = (): EmptyObj => {
 };
 
 const saveData = (): EmptyObj => {
-  const json = JSON.stringify(data);
+  const json = JSON.stringify(data, null, 1);
   fs.writeFileSync(database, json);
   return {};
 };
