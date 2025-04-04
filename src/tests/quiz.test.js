@@ -2092,4 +2092,44 @@ describe('adminQuizQuestionDelete', () => {
       expect(quizInfo.body.questions).toHaveLength(0);
     });
   });
+
+  describe('Failure cases', () => {
+    test('returns error if session is invalid', () => {
+      const res = del(`/v1/admin/quiz/${quizId}/question/${questionId}`, { session: '' });
+      expect(res.statusCode).toBe(401);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('returns error if quiz does not exist', () => {
+      const res = del(`/v1/admin/quiz/-1/question/${questionId}`, { session });
+      expect(res.statusCode).toBe(403);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('returns error if question does not exist', () => {
+      const res = del(`/v1/admin/quiz/${quizId}/question/-1`, { session });
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('returns error if user does not own the quiz', () => {
+      // Register a second user
+      const secondUserRes = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'seconduser@gmail.com',
+          password: 'Password@123',
+          nameFirst: 'Second',
+          nameLast: 'User',
+        }
+      );
+      const secondSession = secondUserRes.body.session;
+
+      const res = del(`/v1/admin/quiz/${quizId}/question/${questionId}`,
+        { session: secondSession });
+      expect(res.statusCode).toBe(403);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
 });
