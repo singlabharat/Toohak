@@ -411,13 +411,16 @@ describe('Helper Functions', () => {
   });
 
   describe('getQuestionFromQuestionId', () => {
-    let ques;
-    let quiz;
+    let quesId: number;
+    let quizId: number;
     beforeEach(() => {
       const user = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+      if ('error' in user) return;
       const session = user.session;
-      quiz = adminQuizCreate(session, 'Quiz1', 'Description');
-      ques = adminQuizQuestionCreate(session, quiz.quizId, {
+      const quiz = adminQuizCreate(session, 'Quiz1', 'Description');
+      if ('error' in quiz) return;
+      quizId = quiz.quizId;
+      const ques = adminQuizQuestionCreate(session, quizId, {
         question: 'What is 2+2?',
         timeLimit: 4,
         points: 3,
@@ -429,11 +432,13 @@ describe('Helper Functions', () => {
           { answer: '3', correct: false },
         ],
       });
+      if ('error' in ques) return;
+      quesId = ques.questionId;
     });
     describe('Successful cases', () => {
       test('Returns question for the respective question id', () => {
-        expect(getQuestionFromQuestionId(quiz.quizId, ques.questionId)).toStrictEqual({
-          questionId: ques.questionId,
+        expect(getQuestionFromQuestionId(quizId, quesId)).toStrictEqual({
+          questionId: quesId,
           question: 'What is 2+2?',
           timeLimit: 4,
           points: 3,
@@ -457,7 +462,7 @@ describe('Helper Functions', () => {
 
     describe('Failure cases', () => {
       test('Returns undefined for invalid question id', () => {
-        expect(getQuestionFromQuestionId(quiz.quizId, ques.questionId + 5)).toBe(undefined);
+        expect(getQuestionFromQuestionId(quizId, quesId + 5)).toBe(undefined);
       });
     });
   });
