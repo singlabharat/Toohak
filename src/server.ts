@@ -26,7 +26,6 @@ import {
   adminQuizQuestionCreate,
   adminQuizQuestionUpdate,
   adminQuizQuestionMove,
-  adminQuizTransfer,
   adminQuizQuestionDelete,
 } from './quiz';
 import { clear } from './other';
@@ -317,31 +316,6 @@ app.post('/v1/admin/auth/logout', (req: Request, res: Response) => {
 
   res.status(200).json(result);
 });
-
-// server function for adminQuizTransfer
-app.post('/v1/admin/quiz/:quizId/transfer', (req: Request, res: Response) => {
-  const session = req.headers.session as string;
-  const quizId = parseInt(req.params.quizId);
-  const { userEmail } = req.body;
-
-  const result = adminQuizTransfer(session, quizId, userEmail);
-
-  if ('error' in result) {
-    if (result.error.includes('Session')) {
-      res.status(401).json(result);
-      return;
-    }
-    if (result.error.includes('own') || result.error.includes('exist')) {
-      res.status(403).json(result);
-      return;
-    }
-    res.status(400).json(result);
-    return;
-  }
-
-  res.status(200).json(result);
-});
-
 
 // server function for adminQuizQuestionDelete
 app.delete('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Response) => {
