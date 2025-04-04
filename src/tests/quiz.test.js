@@ -2193,4 +2193,99 @@ describe('adminQuizTransfer', () => {
       expect(res.body).toStrictEqual({});
     });
   });
+ 
+  describe('failure cases', () => {
+    test('returns error if the userEmail is not valid', () => {
+      const res = post(
+        `/v1/admin/quiz/${quizId}/transfer`,
+        { session },
+        { userEmail: 'nonexistentemail@gmail.com' }
+      );
+      expect(res.statusCode).toStrictEqual(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+ 
+    test('returns error if userEmail is the currently logged-in user', () => {
+      const res = post(
+        `/v1/admin/quiz/${quizId}/transfer`,
+        { session },
+        { userEmail: 'yumnazaheed@gmail.com' }
+      );
+      expect(res.statusCode).toStrictEqual(400);
+      expect(res.body).toStrictEqual({ error: 'You cannot transfer a quiz to yourself' });
+    });
+ 
+    test('returns error if quiz does not exist', () => {
+      const res = post(
+        '/v1/admin/quiz/-1/transfer',
+        { session },
+        { userEmail: 'janedoe@gmail.com' }
+      );
+      expect(res.statusCode).toStrictEqual(403);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+ 
+    test('returns error if quiz is not owned by the current user', () => {
+      // Create a quiz with a different session
+      const otherUserSession = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'otheruser@gmail.com',
+          password: 'Password@1234',
+          nameFirst: 'Other',
+          nameLast: 'User',
+        }
+      ).body.session;
+ 
+      const otherQuiz = post(
+        '/v1/admin/quiz',
+        { session: otherUserSession },
+        {
+          name: 'other quiz',
+          description: 'this is a quiz owned by another user',
+        }
+      ).body.quizId;
+ 
+      // Attempt to transfer the quiz using the current user's session
+      const res = post(
+        `/v1/admin/quiz/${otherQuiz}/transfer`,
+        { session }, 
+        { userEmail: 'janedoe@gmail.com' }
+      );
+ 
+      expect(res.statusCode).toStrictEqual(403);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+ 
+    test('returns error if quiz name is already used by the target user', () => {
+      // Create a quiz for the new owner with the same name
+      const newOwnerSession = post(
+        '/v1/admin/auth/login',
+        {},
+        {
+          email: 'janedoe@gmail.com',
+          password: 'AnotherPassword@1234',
+        }
+      ).body.session;
+ 
+      post(
+        '/v1/admin/quiz',
+        { session: newOwnerSession },
+        {
+          name: 'quizTest',
+          description: 'duplicating the quiz test one',
+        }
+      );
+ 
+      const res = post(
+        `/v1/admin/quiz/${quizId}/transfer`,
+        { session },
+        { userEmail: 'janedoe@gmail.com' }
+      );
+ 
+      expect(res.statusCode).toStrictEqual(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
 });
