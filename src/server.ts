@@ -341,6 +341,31 @@ app.post('/v1/admin/quiz/:quizId/transfer', (req: Request, res: Response) => {
   res.status(200).json(result);
 });
 
+
+// server function for adminQuizQuestionDelete
+app.delete('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+  const questionId = parseInt(req.params.questionId);
+
+  const result = adminQuizQuestionDelete(session, quizId, questionId);
+
+  if ('error' in result) {
+    if (result.error.includes('Session')) {
+      res.status(401).json(result);
+    } else if (result.error.includes('Quiz') || result.error.includes('owner')) {
+      res.status(403).json(result);
+    } else if (result.error.includes('Question')) {
+      res.status(400).json(result);
+    } else {
+      res.status(400).json(result);
+    }
+    return;
+  }
+
+  res.status(200).json(result);
+});
+
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
 // ====================================================================
