@@ -46,14 +46,14 @@ interface UserDetailsObj {
 }
 
 interface OptionObj {
-  answerId: number;
+  answerId?: number;
   answer: string;
-  colour: string;
+  colour?: string;
   correct: boolean;
 }
 
 interface QuestionObj {
-  questionId: number;
+  questionId?: number;
   question: string;
   timeLimit: number;
   points: number;
