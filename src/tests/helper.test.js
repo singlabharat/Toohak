@@ -10,11 +10,13 @@ import {
   getQuizFromQuizId,
   randomColor,
   isQuestionValid,
+  getQuestionFromQuestionId,
+  isNewPositionValid,
   // isNewPositionValid,
   // getQuestionFromQuestionId,
 } from '../helper';
 import { clear } from '../other';
-import { adminQuizCreate } from '../quiz';
+import { adminQuizCreate, adminQuizQuestionCreate } from '../quiz';
 
 beforeEach(() => {
   clear();
@@ -351,25 +353,103 @@ describe('Helper Functions', () => {
     });
   });
   describe('isNewPositionValid', () => {
-    beforeEach(() => {});
+    let quizId;
+    let ques2;
+    beforeEach(() => {
+      const user = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+      const session = user.session;
+      const quiz = adminQuizCreate(session, 'Quiz1', 'Description');
+      quizId = quiz.quizId;
+      adminQuizQuestionCreate(session, quizId, {
+        question: 'What is 2+2?',
+        timeLimit: 4,
+        points: 3,
+        answerOptions: [
+          { answer: '4', correct: true },
+          { answer: '3', correct: false },
+        ],
+      });
+      ques2 = adminQuizQuestionCreate(session, quizId, {
+        question: 'What is 3+3?',
+        timeLimit: 4,
+        points: 3,
+        answerOptions: [
+          { answer: '6', correct: true },
+          { answer: '3', correct: false },
+        ],
+      });
+    });
     describe('Successful cases', () => {
-      test.todo('Returns true for correct newPosition');
+      test('Returns true for correct newPosition', () => {
+        expect(isNewPositionValid(quizId, ques2.questionId, 0)).toStrictEqual(true);
+      });
     });
 
     describe('Failure cases', () => {
-      test.todo('NewPosition is the position of the current question');
-
-      test.todo('NewPosition is less than 0, or NewPosition is greater than number of questions');
+      test('Returns false when quesId does not refer to a valid question within the quiz', () => {
+        expect(isNewPositionValid(quizId, ques2.questionId + 5, 0)).toStrictEqual(false);
+      });
+      test('Returns false when newPosition is the position of the current question', () => {
+        expect(isNewPositionValid(quizId, ques2.questionId, 1)).toStrictEqual(false);
+      });
+      test('Returns false when NewPosition is less than 0', () => {
+        expect(isNewPositionValid(quizId, ques2.questionId, -1)).toStrictEqual(false);
+      });
+      test('Returns false when NewPosition is greater than number of questions', () => {
+        expect(isNewPositionValid(quizId, ques2.questionId, 100)).toStrictEqual(false);
+      });
     });
   });
 
   describe('getQuestionFromQuestionId', () => {
+    let ques;
+    let quiz;
+    beforeEach(() => {
+      const user = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+      const session = user.session;
+      quiz = adminQuizCreate(session, 'Quiz1', 'Description');
+      ques = adminQuizQuestionCreate(session, quiz.quizId, {
+        question: 'What is 2+2?',
+        timeLimit: 4,
+        points: 3,
+        answerOptions: [
+          {
+            answer: '4',
+            correct: true,
+          },
+          { answer: '3', correct: false },
+        ],
+      });
+    });
     describe('Successful cases', () => {
-      test.todo('Returns question for the respective question id');
+      test('Returns question for the respective question id', () => {
+        expect(getQuestionFromQuestionId(quiz.quizId, ques.questionId)).toStrictEqual({
+          questionId: ques.questionId,
+          question: 'What is 2+2?',
+          timeLimit: 4,
+          points: 3,
+          answerOptions: [
+            {
+              answerId: expect.any(Number),
+              answer: '4',
+              correct: true,
+              colour: expect.any(String),
+            },
+            {
+              answerId: expect.any(Number),
+              answer: '3',
+              correct: false,
+              colour: expect.any(String),
+            },
+          ],
+        });
+      });
     });
 
     describe('Failure cases', () => {
-      test.todo('Returns undefined for invalid question id');
+      test('Returns undefined for invalid question id', () => {
+        expect(getQuestionFromQuestionId(quiz.quizId, ques.questionId + 5)).toBe(undefined);
+      });
     });
   });
 });
