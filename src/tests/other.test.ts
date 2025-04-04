@@ -1,4 +1,4 @@
-import { del, post } from '../helper';
+import { del, post, get } from '../helper';
 
 describe('clear', () => {
   test('Clear resets user data, allowing re-registration with same email', () => {
@@ -39,10 +39,10 @@ describe('clear', () => {
       '/v1/admin/auth/register',
       {},
       {
-        email: 'freshstart@gmail.com',
-        password: 'CleanPass123',
-        nameFirst: 'Fresh',
-        nameLast: 'Start',
+        email: 'maanit@gmail.com',
+        password: 'Apple@123',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
       }
     );
     expect(registerRes.statusCode).toBe(200);
@@ -59,37 +59,115 @@ describe('clear', () => {
     expect(res2.body).toStrictEqual({});
   });
 
-  // test('Resets users and quizzes to empty arrays', () => {
-  //   const id1 = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
-  //   const id2 = adminAuthRegister('maanit2@gmail.com', 'Applee@1231100', 'Maruthi', 'Goyal');
+  test('Resets users and quizzes to empty arrays', () => {
+    const user1 = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'maanit@gmail.com',
+        password: 'Apple@123',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
+      }
+    );
+    const user2 = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'maanit2@gmail.com',
+        password: 'Applee@1231100',
+        nameFirst: 'Maruthi',
+        nameLast: 'Goyal',
+      }
+    );
+    post(
+      '/v1/admin/quiz',
+      {
+        session: user1.body.session,
+      },
+      {
+        name: 'Random quiz name',
+        description: 'Random quiz description',
+      }
+    );
+    post(
+      '/v1/admin/quiz',
+      {
+        session: user2.body.session,
+      },
+      {
+        name: 'Random',
+        description: 'Random',
+      }
+    );
+    const res = del('/v1/clear', {});
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toStrictEqual({});
+  });
 
-  //   adminQuizCreate(id1.userId, 'quiz1', 'created quiz1');
-  //   adminQuizCreate(id2.userId, 'quiz2', 'created quiz2');
+  test('After clearing, new users and quizzes can be created', () => {
+    post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'maanit@gmail.com',
+        password: 'Apple@123',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
+      }
+    );
+    post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'maanit2@gmail.com',
+        password: 'Applee@1231100',
+        nameFirst: 'Maruthi',
+        nameLast: 'Goyal',
+      }
+    );
+    del('/v1/clear', {});
+    const user = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'maanit@gmail.com',
+        password: 'Apple@123',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
+      }
+    );
+    const session = user.body.session;
+    const quiz = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'Quiz1',
+        description: 'Random quiz description',
+      }
+    );
+    const res = get('/v1/admin/quiz/list', { session });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toStrictEqual({
+      quizzes: [{ quizId: quiz.body.quizId, name: 'Quiz1' }],
+    });
+  });
 
-  //   expect(clear()).toStrictEqual({});
-  // });
+  test('After clearing, fetching quiz list should return empty for any user', () => {
+    del('/v1/clear', {});
 
-  // test('After clearing, new users and quizzes can be created', () => {
-  //   adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
-  //   adminAuthRegister('maanit2@gmail.com', 'Applee@1231100', 'Maruthi', 'Goyal');
-
-  //   clear();
-
-  //   const user3 = adminAuthRegister('newuser@gmail.com', 'NewPass@123', 'Muthal', 'Goyal');
-  //   const quiz = adminQuizCreate(user3.userId, 'new quiz', 'testing quiz creation');
-
-  //   const quizzes = adminQuizList(user3.userId);
-
-  //   expect(quizzes).toStrictEqual({
-  //     quizzes: [{ quizId: quiz.quizId, name: 'new quiz' }],
-  //   });
-  // });
-
-  // test('After clearing, fetching quiz list should return empty for any user', () => {
-  //   clear();
-
-  //   const id = adminAuthRegister('testuser@gmail.com', 'Test@1234', 'Maharani', 'Goyal');
-
-  //   expect(adminQuizList(id.userId)).toStrictEqual({ quizzes: [] });
-  // });
+    const user = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'maanit@gmail.com',
+        password: 'Apple@123',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
+      }
+    );
+    const res = get('/v1/admin/quiz/list', { session: user.body.session });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toStrictEqual({ quizzes: [] });
+  });
 });
