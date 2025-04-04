@@ -2026,3 +2026,65 @@ describe('adminQuizQuestionMove', () => {
     });
   });
 });
+
+
+// -----------------------------------
+// Testing for adminQuizTransfer
+// -----------------------------------
+ 
+describe('adminQuizTransfer', () => {
+  let session;
+  let quizId;
+ 
+  beforeEach(() => {
+    del('/v1/clear', {});
+ 
+    // Create the current user
+    const registerRes = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'yumnazaheed@gmail.com',
+        password: 'Password@2025',
+        nameFirst: 'Yumna',
+        nameLast: 'Zaheed',
+      }
+    );
+    session = registerRes.body.session;
+ 
+    // Create a quiz
+    const quizRes = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'quizTest',
+        description: 'this is a quiz used for testing adminQuizTransfer',
+      }
+    );
+    quizId = quizRes.body.quizId;
+ 
+    // Create a new owner
+    post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'janedoe@gmail.com',
+        password: 'AnotherPassword@1234',
+        nameFirst: 'Jane',
+        nameLast: 'Doe',
+      }
+    );
+  });
+ 
+  describe('success cases', () => {
+    test('successfully transfers ownership of a quiz', () => {
+      const res = post(
+        `/v1/admin/quiz/${quizId}/transfer`,
+        { session },
+        { userEmail: 'janedoe@gmail.com' }
+      );
+      expect(res.statusCode).toStrictEqual(200);
+      expect(res.body).toStrictEqual({});
+    });
+  });
+});
