@@ -1,13 +1,13 @@
 // YOU MAY MODIFY THIS OBJECT BELOW
-import { DataStore, EmptyObj } from "./interface";
+import { DataStore, EmptyObj } from './interface';
 const data: DataStore = {
   users: [],
   quizzes: [],
   sessionMap: {},
 };
 
-import fs from "fs";
-const database = __dirname + "/database.json";
+import fs from 'fs';
+const database = __dirname + '/database.json';
 
 // YOU MAY MODIFY THIS OBJECT ABOVE
 
@@ -48,7 +48,7 @@ const loadData = (): EmptyObj => {
 };
 
 const saveData = (): EmptyObj => {
-  let json = JSON.stringify(data);
+  const json = JSON.stringify(data);
   fs.writeFileSync(database, json);
   return {};
 };
