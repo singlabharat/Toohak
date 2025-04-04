@@ -12,6 +12,7 @@ import {
 import {
   getCurrentTime,
   getUser,
+  getUserFromEmail,
   isQuizNameValid,
   getQuizFromQuizId,
   isQuestionValid,
@@ -335,7 +336,7 @@ const adminQuizQuestionUpdate = (
       questionBody.points,
       answerOptions
     )
-  ) return { error: 'Question Invalid!' };
+  ) { return { error: 'Question Invalid!' }; }
 
   const ques = quiz.questions.find((ques) => ques.questionId === questionId);
   if (!ques) return { error: 'Question does not exists!' };
@@ -398,6 +399,70 @@ const adminQuizQuestionMove = (
   return {};
 };
 
+/**
+ * Transfer ownership of a quiz to a different user based on their email
+ *
+ * @param {string} session - session Id of the user
+ * @param {number} quizId - Id of the quiz to be transferred
+ * @param {string} userEmail - new owner's email
+ *
+ * @returns {EmptyObj | ErrorObj}
+ */
+const adminQuizTransfer = (
+  session: string,
+  quizId: number,
+  userEmail: string
+): EmptyObj | ErrorObj => {
+  // const data = getData();
+
+  // checking if session is valid
+  const currentUser = getUser(session);
+  if (!currentUser) {
+    return { error: 'Session is empty or invalid' };
+  }
+
+  // check if userEmail is valid
+  const newOwner = getUserFromEmail(userEmail);
+  if (!newOwner) {
+    return { error: 'userEmail invalid' };
+  }
+
+  // Check if userEmail is the same as the current user
+  if (currentUser.email === userEmail) {
+    return { error: 'You cannot transfer a quiz to yourself' };
+  }
+
+  // check for valid quiz based on quizId
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
+    return { error: 'This quiz does not exist!' };
+  }
+
+  // Check if the quiz is owned by the current user
+  if (!currentUser.ownedQuizzes.includes(quizId)) {
+    return { error: 'You are not an owner of this quiz!' };
+  }
+
+  // Check if the target user already has a quiz with the same name
+  // const duplicateQuiz = data.quizzes.find(
+  //   (q) => newOwner.ownedQuizzes.includes(q.quizId) && q.name === quiz.name);
+  const duplicateQuiz = newOwner.ownedQuizzes
+    .map((quizId) => getQuizFromQuizId(quizId).name)
+    .includes(quiz.name);
+  // console.log(newOwner);
+  // console.log(newOwner.ownedQuizzes);
+  // console.log(newOwner.ownedQuizzes.map((quizId) => getQuizFromQuizId(quizId).name));
+
+  if (duplicateQuiz) {
+    return { error: 'The target user already has a quiz with the same name' };
+  }
+
+  // transfer ownership
+  currentUser.ownedQuizzes = currentUser.ownedQuizzes.filter((id) => id !== quizId);
+  newOwner.ownedQuizzes.push(quizId);
+  return {};
+};
+
 export {
   adminQuizCreate,
   adminQuizRemove,
@@ -407,5 +472,6 @@ export {
   adminQuizDescriptionUpdate,
   adminQuizQuestionCreate,
   adminQuizQuestionUpdate,
-  adminQuizQuestionMove
+  adminQuizQuestionMove,
+  adminQuizTransfer,
 };
