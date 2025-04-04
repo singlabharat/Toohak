@@ -398,6 +398,16 @@ const adminQuizQuestionMove = (
   return {};
 };
 
+/**
+ * Delete a particular question from a quiz
+ *
+ * @param {string} session - Identifies the logged-in user
+ * @param {number} quizId - Identifies the quiz the user wants to delete a question from
+ * @param {number} questionId - Identifies the question to be deleted
+ *
+ * @returns {EmptyObj | ErrorObj}
+ */
+
 const adminQuizQuestionDelete = (
   session: string,
   quizId: number,
