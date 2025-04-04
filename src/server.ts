@@ -27,6 +27,7 @@ import {
   adminQuizQuestionUpdate,
   adminQuizQuestionMove,
   adminQuizTransfer,
+  adminQuizQuestionDelete,
 } from './quiz';
 import { clear } from './other';
 // import request from 'sync-request-curl';
