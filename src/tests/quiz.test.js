@@ -2101,13 +2101,13 @@ describe('adminQuizQuestionDelete', () => {
     });
 
     test('returns error if quiz does not exist', () => {
-      const res = del(`/v1/admin/quiz/-1/question/${questionId}`, { session });
+      const res = del(`/v1/admin/quiz/${quizId + 1}/question/${questionId}`, { session });
       expect(res.statusCode).toBe(403);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('returns error if question does not exist', () => {
-      const res = del(`/v1/admin/quiz/${quizId}/question/-1`, { session });
+      const res = del(`/v1/admin/quiz/${quizId}/question/${questionId + 1}`, { session });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
