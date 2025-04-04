@@ -448,7 +448,6 @@ const adminQuizQuestionDelete = (
   return {};
 };
 
-
 /**
  * Transfer ownership of a quiz to a different user based on their email
  *
