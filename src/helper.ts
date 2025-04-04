@@ -194,12 +194,6 @@ const isQuizNameValid = (quizName: string): boolean => {
     return false;
   }
 
-  const quiz = data.quizzes.find((quiz) => quiz.name === quizName);
-
-  if (quiz) {
-    return false;
-  }
-
   for (const char of quizName.toLowerCase()) {
     if (char >= 'a' && char <= 'z') {
       continue;
