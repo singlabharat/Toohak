@@ -335,7 +335,7 @@ const adminQuizQuestionUpdate = (
       questionBody.points,
       answerOptions
     )
-  ) return { error: 'Question Invalid!' };
+  ) { return { error: 'Question Invalid!' }; }
 
   const ques = quiz.questions.find((ques) => ques.questionId === questionId);
   if (!ques) return { error: 'Question does not exists!' };
@@ -398,6 +398,55 @@ const adminQuizQuestionMove = (
   return {};
 };
 
+/**
+ * Delete a particular question from a quiz
+ *
+ * @param {string} session - Identifies the logged-in user
+ * @param {number} quizId - Identifies the quiz the user wants to delete a question from
+ * @param {number} questionId - Identifies the question to be deleted
+ *
+ * @returns {EmptyObj | ErrorObj}
+ */
+
+const adminQuizQuestionDelete = (
+  session: string,
+  quizId: number,
+  questionId: number
+): EmptyObj | ErrorObj => {
+  // Validate session
+  const currentUser = getUser(session);
+  if (!currentUser) {
+    return { error: 'Session is empty or invalid' };
+  }
+
+  // Validate quiz
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
+    return { error: 'Quiz does not exist' };
+  }
+
+  // Check if the current user owns the quiz
+  if (!currentUser.ownedQuizzes.includes(quizId)) {
+    return { error: 'You are not an owner of this quiz!' };
+  }
+
+  // Validate question
+  const question = getQuestionFromQuestionId(quizId, questionId);
+  if (!question) {
+    return { error: 'Question Id does not refer to a valid question within this quiz' };
+  }
+
+  // Remove the question
+  quiz.questions = quiz.questions.filter((q) => q.questionId !== questionId);
+
+  // Update quiz metadata
+  quiz.numQuestions--;
+  quiz.timeLimit = quiz.questions.reduce((total, q) => total + q.timeLimit, 0);
+  quiz.timeLastEdited = getCurrentTime();
+
+  return {};
+};
+
 export {
   adminQuizCreate,
   adminQuizRemove,
@@ -407,5 +456,6 @@ export {
   adminQuizDescriptionUpdate,
   adminQuizQuestionCreate,
   adminQuizQuestionUpdate,
-  adminQuizQuestionMove
+  adminQuizQuestionMove,
+  adminQuizQuestionDelete,
 };
