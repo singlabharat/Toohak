@@ -252,7 +252,7 @@ const adminQuizCreate = (
 const adminQuizQuestionCreate = (
   session: string,
   quizId: number,
-  questionBody: Omit<QuestionObj, 'questionId'>
+  questionBody: QuestionObj
 ): ErrorObj | QuestionIdObj => {
   const user = getUser(session);
   if (!user) {
@@ -306,6 +306,57 @@ const adminQuizQuestionCreate = (
   return { questionId: questionId };
 };
 
+/** This function updates the question based on the given questionId.
+ * @param {number} quizId
+ * @param {number} questionId
+ * @param {string} session
+ * @param {QuestionObj} questionBody
+ * @returns {EmptyObj | ErrorObj}
+ */
+const adminQuizQuestionUpdate = (
+  quizId: number,
+  questionId: number,
+  session: string,
+  questionBody: QuestionObj
+): ErrorObj | EmptyObj => {
+  const user = getUser(session);
+  if (!user) return { error: 'Session invalid!' };
+
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) return { error: 'Quiz does not exist!' };
+  if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned!' };
+
+  const answerOptions = questionBody.answerOptions;
+  if (
+    !isQuestionValid(
+      quizId,
+      questionBody.question,
+      questionBody.timeLimit,
+      questionBody.points,
+      answerOptions
+    )
+  ) return { error: 'Question Invalid!' };
+
+  const ques = quiz.questions.find((ques) => ques.questionId === questionId);
+  if (!ques) return { error: 'Question does not exists!' };
+
+  quiz.timeLimit -= ques.timeLimit;
+  ques.question = questionBody.question;
+  ques.timeLimit = questionBody.timeLimit;
+  ques.points = questionBody.points;
+
+  const randomColors = randomColor(answerOptions.length);
+  for (let i = 0; i < answerOptions.length; i++) {
+    answerOptions[i].answerId = i;
+    answerOptions[i].colour = randomColors[i];
+  }
+  ques.answerOptions = answerOptions;
+  const timeNow = getCurrentTime();
+  quiz.timeLastEdited = timeNow;
+  quiz.timeLimit += questionBody.timeLimit;
+  return {};
+};
+
 /** Moves chosen question within quiz to a new, specified position
  *
  * @param {string} session - Identifies the logged-in user
@@ -355,5 +406,6 @@ export {
   adminQuizNameUpdate,
   adminQuizDescriptionUpdate,
   adminQuizQuestionCreate,
-  adminQuizQuestionMove,
+  adminQuizQuestionUpdate,
+  adminQuizQuestionMove
 };
