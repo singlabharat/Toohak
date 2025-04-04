@@ -330,8 +330,6 @@ app.delete('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Re
       res.status(401).json(result);
     } else if (result.error.includes('Quiz') || result.error.includes('owner')) {
       res.status(403).json(result);
-    } else if (result.error.includes('Question')) {
-      res.status(400).json(result);
     } else {
       res.status(400).json(result);
     }
