@@ -523,4 +523,5 @@ export {
   adminQuizQuestionUpdate,
   adminQuizQuestionMove,
   adminQuizTransfer,
+  adminQuizQuestionDelete,
 };
