@@ -47,7 +47,7 @@ const loadData = (): EmptyObj => {
   return {};
 };
 
-const saveData = (data: DataStore): EmptyObj => {
+const saveData = (): EmptyObj => {
   let json = JSON.stringify(data);
   fs.writeFileSync(database, json);
   return {};
