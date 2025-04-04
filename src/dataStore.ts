@@ -1,10 +1,13 @@
 // YOU MAY MODIFY THIS OBJECT BELOW
-import { DataStore } from './interface';
+import { DataStore, EmptyObj } from "./interface";
 const data: DataStore = {
   users: [],
   quizzes: [],
-  sessionMap: {}
+  sessionMap: {},
 };
+
+import fs from "fs";
+const database = __dirname + "/database.json";
 
 // YOU MAY MODIFY THIS OBJECT ABOVE
 
@@ -22,8 +25,32 @@ Example usage
 */
 
 // Use getData() to access the data
-function getData() {
+const getData = () => {
   return data;
-}
+};
 
-export { getData };
+const loadData = (): EmptyObj => {
+  if (!fs.existsSync(database)) {
+    const newData: DataStore = {
+      users: [],
+      quizzes: [],
+      sessionMap: {},
+    };
+    fs.writeFileSync(database, JSON.stringify(newData));
+  }
+  const json = fs.readFileSync(database);
+  const dataStore = JSON.parse(String(json));
+  data.users = dataStore.users;
+  data.quizzes = dataStore.quizzes;
+  data.sessionMap = {};
+
+  return {};
+};
+
+const saveData = (data: DataStore): EmptyObj => {
+  let json = JSON.stringify(data);
+  fs.writeFileSync(database, json);
+  return {};
+};
+
+export { getData, loadData, saveData };
