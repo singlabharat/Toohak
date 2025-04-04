@@ -234,7 +234,7 @@ describe('Helper Functions', () => {
     let quizId: number;
     beforeEach(() => {
       session = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
-      if('error' in session) return;
+      if ('error' in session) return;
       const quiz = adminQuizCreate(session.session, 'quiz1', 'quiz1');
       if ('error' in quiz) return;
       quizId = quiz.quizId;
@@ -372,8 +372,8 @@ describe('Helper Functions', () => {
         timeLimit: 4,
         points: 3,
         answerOptions: [
-          { answer: '4', correct: true, },
-          { answer: '3', correct: false, },
+          { answer: '4', correct: true },
+          { answer: '3', correct: false },
         ],
       });
       const ques2 = adminQuizQuestionCreate(session, quizId, {
@@ -385,7 +385,7 @@ describe('Helper Functions', () => {
           { answer: '3', correct: false },
         ],
       });
-      if ('error' in ques2) return; 
+      if ('error' in ques2) return;
       ques2Id = ques2.questionId;
     });
     describe('Successful cases', () => {
