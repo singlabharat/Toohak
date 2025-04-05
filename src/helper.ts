@@ -11,6 +11,8 @@ import { port, url } from './config.json';
 const SERVER_URL = `${url}:${port}`;
 const TIMEOUT_MS = 5 * 1000;
 
+const HUGGINGFACE_API_TOKEN = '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';
+
 const data = getData();
 
 /**
@@ -314,6 +316,15 @@ const isNewPositionValid = (quizId: number, quesId: number, newPosition: number)
   return true;
 };
 
+/** Returns a question based on the quiz title and description using the LLM API
+ * @param {string} title
+ * @param {string} description
+ * @returns {string} question
+ */
+const generateQuestion = (title: string, description: string): string => {
+  return 'Question Not Found';
+};
+
 export {
   post,
   get,
@@ -334,4 +345,5 @@ export {
   getUserFromEmail,
   getQuestionFromQuestionId,
   isNewPositionValid,
+  generateQuestion,
 };
