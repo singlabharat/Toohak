@@ -1,3 +1,4 @@
+import { string } from 'yaml/dist/schema/common/string';
 import { adminAuthRegister } from '../auth';
 import {
   isEmailValid,
@@ -12,6 +13,7 @@ import {
   isQuestionValid,
   getQuestionFromQuestionId,
   isNewPositionValid,
+  generateQuestion,
 } from '../helper';
 import { clear } from '../other';
 import { adminQuizCreate, adminQuizQuestionCreate } from '../quiz';
@@ -262,9 +264,7 @@ describe('Helper Functions', () => {
           { answer: 'Yes', correct: true },
           { answer: 'No', correct: false },
         ];
-        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(
-          false
-        );
+        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(false);
       });
 
       test('Fails if there are more than 6 answers', () => {
@@ -280,9 +280,7 @@ describe('Helper Functions', () => {
           { answer: '6', correct: false },
           { answer: '7', correct: false },
         ];
-        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(
-          false
-        );
+        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(false);
       });
 
       test('Fails if timeLimit is not a positive number', () => {
@@ -293,9 +291,7 @@ describe('Helper Functions', () => {
           { answer: '4', correct: true },
           { answer: '5', correct: false },
         ];
-        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(
-          false
-        );
+        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(false);
       });
 
       test('Fails if points are less than 1 or greater than 10', () => {
@@ -306,9 +302,7 @@ describe('Helper Functions', () => {
           { answer: '100°C', correct: true },
           { answer: '90°C', correct: false },
         ];
-        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(
-          false
-        );
+        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(false);
       });
 
       test('Fails if an answer is longer than 30 characters', () => {
@@ -325,9 +319,7 @@ describe('Helper Functions', () => {
             correct: false,
           },
         ];
-        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(
-          false
-        );
+        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(false);
       });
 
       test('Fails if answers are duplicated', () => {
@@ -338,9 +330,7 @@ describe('Helper Functions', () => {
           { answer: 'Same', correct: true },
           { answer: 'Same', correct: false },
         ];
-        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(
-          false
-        );
+        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(false);
       });
 
       test('Fails if there are no correct answers', () => {
@@ -351,9 +341,7 @@ describe('Helper Functions', () => {
           { answer: 'Yes', correct: false },
           { answer: 'Absolutely', correct: false },
         ];
-        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(
-          false
-        );
+        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(false);
       });
     });
   });
@@ -463,6 +451,24 @@ describe('Helper Functions', () => {
     describe('Failure cases', () => {
       test('Returns undefined for invalid question id', () => {
         expect(getQuestionFromQuestionId(quizId, quesId + 5)).toBe(undefined);
+      });
+    });
+  });
+
+  describe('generateQuestion', () => {
+    describe('Success cases', () => {
+      test('Check correct return type', () => {
+        expect(generateQuestion('Roman Mythology', 'A quiz on Roman gods')).toBe(
+          expect.any(string)
+        );
+      });
+      test('Check if question is within length limits', () => {
+        const question = generateQuestion(
+          'Space Exploration',
+          'A quiz on space missions and astronauts'
+        );
+        expect(question.length).toBeGreaterThanOrEqual(5);
+        expect(question.length).toBeLessThanOrEqual(50);
       });
     });
   });
