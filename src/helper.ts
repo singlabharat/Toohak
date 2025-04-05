@@ -322,6 +322,36 @@ const isNewPositionValid = (quizId: number, quesId: number, newPosition: number)
  * @returns {string} question
  */
 const generateQuestion = (title: string, description: string): string => {
+  const res = request('POST', 'https://api-inference.huggingface.co/models/google/gemma-2-2b-it', {
+    headers: {
+      Authorization: `Bearer ${HUGGINGFACE_API_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    json: {
+      inputs: `Generate one relevant question on the topic "${title}"
+      based on the description "${description}".
+      The question must strictly be shorter than 50 letters.`,
+    },
+  });
+
+  const text = JSON.parse(res.body as string)[0].generated_text;
+  console.log(text);
+
+  const sentences = text.split(/[\.\n\!]/);
+
+  for (const sentence of sentences) {
+    // Check if sentence contains a question mark
+    if (sentence.includes('?')) {
+      // Extract up to the first question mark
+      const match = sentence.trim().match(/^.*?\?/)[0];
+      if (match) {
+        // Clean quotes and extra spaces
+        const question = match.trim().replace(/^["']|["']$/g, '');
+        if (question.length >= 5 && question.length <= 50) return question;
+      }
+    }
+  }
+
   return 'Question Not Found';
 };
 

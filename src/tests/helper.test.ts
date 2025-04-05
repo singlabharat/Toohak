@@ -1,4 +1,3 @@
-import { string } from 'yaml/dist/schema/common/string';
 import { adminAuthRegister } from '../auth';
 import {
   isEmailValid,
@@ -458,8 +457,8 @@ describe('Helper Functions', () => {
   describe('generateQuestion', () => {
     describe('Success cases', () => {
       test('Check correct return type', () => {
-        expect(generateQuestion('Roman Mythology', 'A quiz on Roman gods')).toBe(
-          expect.any(string)
+        expect(generateQuestion('Roman Mythology', 'A quiz on Roman gods')).toStrictEqual(
+          expect.any(String)
         );
       });
       test('Check if question is within length limits', () => {
