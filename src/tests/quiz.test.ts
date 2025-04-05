@@ -2273,12 +2273,12 @@ describe('adminQuizTransfer', () => {
 });
 
 /*
-----------------------------
-Testing for adminQuizInfo
-----------------------------
+---------------------------------------
+Testing for adminQuizQuestionSuggestion
+---------------------------------------
 */
 
-describe('adminQuizInfo', () => {
+describe('adminQuizQuestionSuggestion', () => {
   let session: string;
   let quizId: number;
   beforeEach(() => {
@@ -2311,9 +2311,27 @@ describe('adminQuizInfo', () => {
       expect(statusCode).toBe(401);
       expect(body).toStrictEqual({ error: expect.any(String) });
     });
-    test('invalid quiz id', () => {
+    test('quiz does not exist', () => {
       const { body, statusCode } = get(`/v1/admin/quiz/${quizId + 1}/question/suggestion`, {
         session,
+      });
+      expect(statusCode).toBe(403);
+      expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('quiz not owned by given user', () => {
+      const userResponse2 = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'email2@sample.com',
+          password: 'Hehe@12345',
+          nameFirst: 'Brad',
+          nameLast: 'Sinclair',
+        }
+      );
+      const session2 = userResponse2.body.session;
+      const { body, statusCode } = get(`/v1/admin/quiz/${quizId}/question/suggestion`, {
+        session: session2,
       });
       expect(statusCode).toBe(403);
       expect(body).toStrictEqual({ error: expect.any(String) });

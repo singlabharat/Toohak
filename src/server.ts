@@ -28,6 +28,7 @@ import {
   adminQuizQuestionMove,
   adminQuizQuestionDelete,
   adminQuizTransfer,
+  adminQuizQuestionSuggestion,
 } from './quiz';
 import { clear } from './other';
 // import request from 'sync-request-curl';
@@ -359,6 +360,21 @@ app.post('/v1/admin/quiz/:quizId/transfer', (req: Request, res: Response) => {
     }
     res.status(400).json(result);
     return;
+  }
+
+  res.status(200).json(result);
+});
+
+// Server function for adminQuizQuestionSuggestion
+app.get('/v1/admin/quiz/:quizId/question/suggestion', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+
+  const result = adminQuizQuestionSuggestion(session, quizId);
+
+  if ('error' in result) {
+    if (result.error.includes('Session')) return res.status(401).json(result);
+    return res.status(403).json(result);
   }
 
   res.status(200).json(result);

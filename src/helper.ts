@@ -335,9 +335,8 @@ const generateQuestion = (title: string, description: string): string => {
   });
 
   const text = JSON.parse(res.body as string)[0].generated_text;
-  console.log(text);
 
-  const sentences = text.split(/[\.\n\!]/);
+  const sentences = text.split(/[.\n!]/);
 
   for (const sentence of sentences) {
     // Check if sentence contains a question mark
@@ -346,7 +345,10 @@ const generateQuestion = (title: string, description: string): string => {
       const match = sentence.trim().match(/^.*?\?/)[0];
       if (match) {
         // Clean quotes and extra spaces
-        const question = match.trim().replace(/^["']|["']$/g, '');
+        const question = match
+          .trim()
+          .replace(/^["']|["']$/g, '')
+          .replace(/\*/g, '');
         if (question.length >= 5 && question.length <= 50) return question;
       }
     }
