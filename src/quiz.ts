@@ -34,7 +34,7 @@ import {
  * @returns {object} - empty object otherwise
  */
 
-function adminQuizRemove(session: string, quizId: number): EmptyObj | ErrorObj {
+const adminQuizRemove = (session: string, quizId: number): EmptyObj | ErrorObj => {
   const data = getData();
   const user = getUser(session);
   if (!user) return { error: 'Session invalid' };
@@ -52,7 +52,7 @@ function adminQuizRemove(session: string, quizId: number): EmptyObj | ErrorObj {
   data.quizzes = data.quizzes.filter((quiz) => quiz.quizId !== quizId);
 
   return {};
-}
+};
 
 /**
  * Get all of the relevant information about the current quiz
@@ -62,7 +62,7 @@ function adminQuizRemove(session: string, quizId: number): EmptyObj | ErrorObj {
  *
  * @returns {object} - Object that holds current quiz's information
  */
-function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
+const adminQuizInfo = (session: string, quizId: number): ErrorObj | QuizObj => {
   const user = getUser(session);
   if (!user) return { error: 'Session invalid' };
   const quiz = getQuizFromQuizId(quizId);
@@ -72,7 +72,7 @@ function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
   if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
 
   return quiz;
-}
+};
 
 /**
  * Update the name of the relevant quiz.
@@ -86,7 +86,11 @@ function adminQuizInfo(session: string, quizId: number): ErrorObj | QuizObj {
  *    or name is already used
  * @returns {object} - empty object otherwise
  */
-function adminQuizNameUpdate(session: string, quizId: number, name: string): EmptyObj | ErrorObj {
+const adminQuizNameUpdate = (
+  session: string,
+  quizId: number,
+  name: string
+): EmptyObj | ErrorObj => {
   const data = getData();
   const user = getUser(session);
   const quiz = getQuizFromQuizId(quizId);
@@ -109,7 +113,7 @@ function adminQuizNameUpdate(session: string, quizId: number, name: string): Emp
   quiz.name = name;
 
   return {};
-}
+};
 
 /**
  * Update the description of the relevant quiz.
