@@ -301,8 +301,7 @@ const adminQuizQuestionCreate = (
 
   // Updating the quiz based on the new question
   quiz.questions.push(question);
-  const timeNow = getCurrentTime();
-  quiz.timeLastEdited = timeNow;
+  quiz.timeLastEdited = getCurrentTime();
   quiz.numQuestions++;
   quiz.timeLimit += questionBody.timeLimit;
 
@@ -356,8 +355,7 @@ const adminQuizQuestionUpdate = (
     answerOptions[i].colour = randomColors[i];
   }
   ques.answerOptions = answerOptions;
-  const timeNow = getCurrentTime();
-  quiz.timeLastEdited = timeNow;
+  quiz.timeLastEdited = getCurrentTime();
   quiz.timeLimit += questionBody.timeLimit;
   return {};
 };
@@ -399,6 +397,7 @@ const adminQuizQuestionMove = (
   const oldIndex = quiz.questions.indexOf(question);
   quiz.questions.splice(oldIndex, 1);
   quiz.questions.splice(newPosition, 0, question);
+  quiz.timeLastEdited = getCurrentTime();
 
   return {};
 };
@@ -506,6 +505,7 @@ const adminQuizTransfer = (
   }
 
   // transfer ownership
+  quiz.timeLastEdited = getCurrentTime();
   currentUser.ownedQuizzes = currentUser.ownedQuizzes.filter((id) => id !== quizId);
   newOwner.ownedQuizzes.push(quizId);
   return {};
