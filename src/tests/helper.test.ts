@@ -10,11 +10,12 @@ import {
   getQuizFromQuizId,
   randomColor,
   isQuestionValid,
-  // isNewPositionValid,
-  // getQuestionFromQuestionId,
+  getQuestionFromQuestionId,
+  isNewPositionValid,
+  generateQuestion,
 } from '../helper';
 import { clear } from '../other';
-import { adminQuizCreate } from '../quiz';
+import { adminQuizCreate, adminQuizQuestionCreate } from '../quiz';
 
 beforeEach(() => {
   clear();
@@ -120,9 +121,10 @@ describe('Helper Functions', () => {
   });
 
   describe('getUser', () => {
-    let session;
+    let session: string;
     beforeEach(() => {
       const result = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+      if ('error' in result) return;
       session = result.session;
     });
     describe('Successful Cases', () => {
@@ -175,16 +177,19 @@ describe('Helper Functions', () => {
 
   describe('getQuizFromQuizId', () => {
     let session;
-    let quiz;
+    let quizId: number;
     beforeEach(() => {
       session = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
-      quiz = adminQuizCreate(session.session, 'quiz1', 'quiz1');
+      if ('error' in session) return;
+      const quiz = adminQuizCreate(session.session, 'quiz1', 'quiz1');
+      if ('error' in quiz) return;
+      quizId = quiz.quizId;
     });
 
     describe('Successful Cases', () => {
       test('Returns quiz for a valid quiz ID', () => {
-        expect(getQuizFromQuizId(quiz.quizId)).toStrictEqual({
-          quizId: quiz.quizId,
+        expect(getQuizFromQuizId(quizId)).toStrictEqual({
+          quizId: quizId,
           name: 'quiz1',
           timeCreated: expect.any(Number),
           timeLastEdited: expect.any(Number),
@@ -198,7 +203,7 @@ describe('Helper Functions', () => {
 
     describe('Failure Cases', () => {
       test('Returns undefined for an invalid quiz ID', () => {
-        expect(getQuizFromQuizId(quiz.quizId + 1)).toBe(undefined);
+        expect(getQuizFromQuizId(quizId + 1)).toBe(undefined);
       });
     });
   });
@@ -227,10 +232,13 @@ describe('Helper Functions', () => {
 
   describe('isQuestionValid', () => {
     let session;
-    let quiz;
+    let quizId: number;
     beforeEach(() => {
       session = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
-      quiz = adminQuizCreate(session.session, 'quiz1', 'quiz1');
+      if ('error' in session) return;
+      const quiz = adminQuizCreate(session.session, 'quiz1', 'quiz1');
+      if ('error' in quiz) return;
+      quizId = quiz.quizId;
     });
     describe('Successful cases', () => {
       test('Returns true if the question is valid', () => {
@@ -243,7 +251,7 @@ describe('Helper Functions', () => {
           { answer: 'Melbourne', correct: false },
           { answer: 'Brisbane', correct: false },
         ];
-        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(true);
+        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(true);
       });
     });
     describe('Failure Cases', () => {
@@ -255,9 +263,7 @@ describe('Helper Functions', () => {
           { answer: 'Yes', correct: true },
           { answer: 'No', correct: false },
         ];
-        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
-          false
-        );
+        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(false);
       });
 
       test('Fails if there are more than 6 answers', () => {
@@ -273,9 +279,7 @@ describe('Helper Functions', () => {
           { answer: '6', correct: false },
           { answer: '7', correct: false },
         ];
-        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
-          false
-        );
+        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(false);
       });
 
       test('Fails if timeLimit is not a positive number', () => {
@@ -286,9 +290,7 @@ describe('Helper Functions', () => {
           { answer: '4', correct: true },
           { answer: '5', correct: false },
         ];
-        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
-          false
-        );
+        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(false);
       });
 
       test('Fails if points are less than 1 or greater than 10', () => {
@@ -299,9 +301,7 @@ describe('Helper Functions', () => {
           { answer: '100°C', correct: true },
           { answer: '90°C', correct: false },
         ];
-        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
-          false
-        );
+        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(false);
       });
 
       test('Fails if an answer is longer than 30 characters', () => {
@@ -318,9 +318,7 @@ describe('Helper Functions', () => {
             correct: false,
           },
         ];
-        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
-          false
-        );
+        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(false);
       });
 
       test('Fails if answers are duplicated', () => {
@@ -331,9 +329,7 @@ describe('Helper Functions', () => {
           { answer: 'Same', correct: true },
           { answer: 'Same', correct: false },
         ];
-        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
-          false
-        );
+        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(false);
       });
 
       test('Fails if there are no correct answers', () => {
@@ -344,32 +340,135 @@ describe('Helper Functions', () => {
           { answer: 'Yes', correct: false },
           { answer: 'Absolutely', correct: false },
         ];
-        expect(isQuestionValid(quiz.quizId, question, timeLimit, points, answerOptions)).toBe(
-          false
-        );
+        expect(isQuestionValid(quizId, question, timeLimit, points, answerOptions)).toBe(false);
       });
     });
   });
   describe('isNewPositionValid', () => {
-    beforeEach(() => {});
+    let quizId: number;
+    let ques2Id: number;
+    beforeEach(() => {
+      const user = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+      if ('error' in user) return;
+      const session = user.session;
+      const quiz = adminQuizCreate(session, 'Quiz1', 'Description');
+      if ('error' in quiz) return;
+      quizId = quiz.quizId;
+      adminQuizQuestionCreate(session, quizId, {
+        question: 'What is 2+2?',
+        timeLimit: 4,
+        points: 3,
+        answerOptions: [
+          { answer: '4', correct: true },
+          { answer: '3', correct: false },
+        ],
+      });
+      const ques2 = adminQuizQuestionCreate(session, quizId, {
+        question: 'What is 3+3?',
+        timeLimit: 4,
+        points: 3,
+        answerOptions: [
+          { answer: '6', correct: true },
+          { answer: '3', correct: false },
+        ],
+      });
+      if ('error' in ques2) return;
+      ques2Id = ques2.questionId;
+    });
     describe('Successful cases', () => {
-      test.todo('Returns true for correct newPosition');
+      test('Returns true for correct newPosition', () => {
+        expect(isNewPositionValid(quizId, ques2Id, 0)).toStrictEqual(true);
+      });
     });
 
     describe('Failure cases', () => {
-      test.todo('NewPosition is the position of the current question');
-
-      test.todo('NewPosition is less than 0, or NewPosition is greater than number of questions');
+      test('Returns false when quesId does not refer to a valid question within the quiz', () => {
+        expect(isNewPositionValid(quizId, ques2Id + 5, 0)).toStrictEqual(false);
+      });
+      test('Returns false when newPosition is the position of the current question', () => {
+        expect(isNewPositionValid(quizId, ques2Id, 1)).toStrictEqual(false);
+      });
+      test('Returns false when NewPosition is less than 0', () => {
+        expect(isNewPositionValid(quizId, ques2Id, -1)).toStrictEqual(false);
+      });
+      test('Returns false when NewPosition is greater than number of questions', () => {
+        expect(isNewPositionValid(quizId, ques2Id, 100)).toStrictEqual(false);
+      });
     });
   });
 
   describe('getQuestionFromQuestionId', () => {
+    let quesId: number;
+    let quizId: number;
+    beforeEach(() => {
+      const user = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+      if ('error' in user) return;
+      const session = user.session;
+      const quiz = adminQuizCreate(session, 'Quiz1', 'Description');
+      if ('error' in quiz) return;
+      quizId = quiz.quizId;
+      const ques = adminQuizQuestionCreate(session, quizId, {
+        question: 'What is 2+2?',
+        timeLimit: 4,
+        points: 3,
+        answerOptions: [
+          {
+            answer: '4',
+            correct: true,
+          },
+          { answer: '3', correct: false },
+        ],
+      });
+      if ('error' in ques) return;
+      quesId = ques.questionId;
+    });
     describe('Successful cases', () => {
-      test.todo('Returns question for the respective question id');
+      test('Returns question for the respective question id', () => {
+        expect(getQuestionFromQuestionId(quizId, quesId)).toStrictEqual({
+          questionId: quesId,
+          question: 'What is 2+2?',
+          timeLimit: 4,
+          points: 3,
+          answerOptions: [
+            {
+              answerId: expect.any(Number),
+              answer: '4',
+              correct: true,
+              colour: expect.any(String),
+            },
+            {
+              answerId: expect.any(Number),
+              answer: '3',
+              correct: false,
+              colour: expect.any(String),
+            },
+          ],
+        });
+      });
     });
 
     describe('Failure cases', () => {
-      test.todo('Returns undefined for invalid question id');
+      test('Returns undefined for invalid question id', () => {
+        expect(getQuestionFromQuestionId(quizId, quesId + 5)).toBe(undefined);
+      });
+    });
+  });
+
+  describe('generateQuestion', () => {
+    describe('Success cases', () => {
+      test('Check correct return type', () => {
+        expect(generateQuestion('Roman Mythology', 'A quiz on Roman gods')).toStrictEqual(
+          expect.any(String)
+        );
+      });
+      test('Check if question is within length limits', () => {
+        const question = generateQuestion(
+          'Space Exploration',
+          'A quiz on space missions and astronauts'
+        );
+        expect(question.length).toBeGreaterThanOrEqual(5);
+        expect(question.length).toBeLessThanOrEqual(50);
+      });
     });
   });
 });

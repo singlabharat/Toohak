@@ -386,7 +386,7 @@ describe('adminAuthLogin', () => {
 // ----------------------------
 
 describe('Testing adminUserDetails', () => {
-  let session;
+  let session: string;
   beforeEach(() => {
     const registerRes = post(
       '/v1/admin/auth/register',
@@ -433,7 +433,7 @@ describe('Testing adminUserDetails', () => {
 // ----------------------------------
 
 describe('Testing adminUserDetailsUpdate', () => {
-  let session;
+  let session: string;
   beforeEach(() => {
     const registerRes = post(
       '/v1/admin/auth/register',
@@ -639,8 +639,7 @@ describe('Testing adminUserDetailsUpdate', () => {
 //
 
 describe('adminUserPasswordUpdate', () => {
-  let session;
-
+  let session: string;
   beforeEach(() => {
     del('/v1/clear', {});
     const registerRes = post(
@@ -838,8 +837,7 @@ describe('adminUserPasswordUpdate', () => {
 //
 
 describe('adminAuthLogout', () => {
-  let session;
-
+  let session: string;
   beforeEach(() => {
     del('/v1/clear', {});
     const registerRes = post(
@@ -858,7 +856,7 @@ describe('adminAuthLogout', () => {
   describe('Success cases', () => {
     // test case one: successfully logs out the user
     test('Successful log out', () => {
-      const res = post('/v1/admin/auth/logout', { session });
+      const res = post('/v1/admin/auth/logout', { session }, null);
       expect(res.statusCode).toStrictEqual(200);
       expect(res.body).toStrictEqual({});
     });
@@ -866,7 +864,7 @@ describe('adminAuthLogout', () => {
     // test case two: logout, login again, and logout again
     test('logs out, logs in again, and logs out again successfully', () => {
       // first logout
-      const logoutResOne = post('/v1/admin/auth/logout', { session });
+      const logoutResOne = post('/v1/admin/auth/logout', { session }, null);
       expect(logoutResOne.statusCode).toStrictEqual(200);
       expect(logoutResOne.body).toStrictEqual({});
 
@@ -884,7 +882,7 @@ describe('adminAuthLogout', () => {
       expect(newSession).not.toBe(session);
 
       // second logout
-      const logoutRes2 = post('/v1/admin/auth/logout', { session: newSession });
+      const logoutRes2 = post('/v1/admin/auth/logout', { session: newSession }, null);
       expect(logoutRes2.statusCode).toStrictEqual(200);
       expect(logoutRes2.body).toStrictEqual({});
     });
@@ -894,25 +892,25 @@ describe('adminAuthLogout', () => {
     // test case two: invalid session
     test('returns error for invalid session', () => {
       const invalidSession = '';
-      const res = post('/v1/admin/auth/logout', { session: invalidSession });
+      const res = post('/v1/admin/auth/logout', { session: invalidSession }, null);
       expect(res.statusCode).toStrictEqual(401);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
     // test case three: attempting to log out twice with the same session
     test('returns error when attempting to log out twice with same session', () => {
-      const res = post('/v1/admin/auth/logout', { session });
+      const res = post('/v1/admin/auth/logout', { session }, null);
       expect(res.statusCode).toStrictEqual(200);
       expect(res.body).toStrictEqual({});
 
-      const resTwo = post('/v1/admin/auth/logout', { session });
+      const resTwo = post('/v1/admin/auth/logout', { session }, null);
       expect(resTwo.statusCode).toStrictEqual(401);
       expect(resTwo.body).toStrictEqual({ error: expect.any(String) });
     });
 
     // test case four: session header is missing
     test('returns error when session header is missing', () => {
-      const res = post('/v1/admin/auth/logout', {});
+      const res = post('/v1/admin/auth/logout', {}, null);
       expect(res.statusCode).toStrictEqual(401);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });

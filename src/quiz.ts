@@ -7,6 +7,7 @@ import {
   QuizIdObj,
   QuestionObj,
   QuestionIdObj,
+  QuestionStringObj,
 } from './interface';
 
 import {
@@ -18,6 +19,8 @@ import {
   randomColor,
   getQuestionFromQuestionId,
   isNewPositionValid,
+  getUserFromEmail,
+  generateQuestion,
 } from './helper';
 
 /**
@@ -252,7 +255,7 @@ const adminQuizCreate = (
 const adminQuizQuestionCreate = (
   session: string,
   quizId: number,
-  questionBody: Omit<QuestionObj, 'questionId'>
+  questionBody: QuestionObj
 ): ErrorObj | QuestionIdObj => {
   const user = getUser(session);
   if (!user) {
@@ -298,12 +301,63 @@ const adminQuizQuestionCreate = (
 
   // Updating the quiz based on the new question
   quiz.questions.push(question);
-  const timeNow = getCurrentTime();
-  quiz.timeLastEdited = timeNow;
+  quiz.timeLastEdited = getCurrentTime();
   quiz.numQuestions++;
   quiz.timeLimit += questionBody.timeLimit;
 
   return { questionId: questionId };
+};
+
+/** This function updates the question based on the given questionId.
+ * @param {number} quizId
+ * @param {number} questionId
+ * @param {string} session
+ * @param {QuestionObj} questionBody
+ * @returns {EmptyObj | ErrorObj}
+ */
+const adminQuizQuestionUpdate = (
+  quizId: number,
+  questionId: number,
+  session: string,
+  questionBody: QuestionObj
+): ErrorObj | EmptyObj => {
+  const user = getUser(session);
+  if (!user) return { error: 'Session invalid!' };
+
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) return { error: 'Quiz does not exist!' };
+  if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned!' };
+
+  const answerOptions = questionBody.answerOptions;
+  if (
+    !isQuestionValid(
+      quizId,
+      questionBody.question,
+      questionBody.timeLimit,
+      questionBody.points,
+      answerOptions
+    )
+  ) {
+    return { error: 'Question Invalid!' };
+  }
+
+  const ques = quiz.questions.find((ques) => ques.questionId === questionId);
+  if (!ques) return { error: 'Question does not exists!' };
+
+  quiz.timeLimit -= ques.timeLimit;
+  ques.question = questionBody.question;
+  ques.timeLimit = questionBody.timeLimit;
+  ques.points = questionBody.points;
+
+  const randomColors = randomColor(answerOptions.length);
+  for (let i = 0; i < answerOptions.length; i++) {
+    answerOptions[i].answerId = i;
+    answerOptions[i].colour = randomColors[i];
+  }
+  ques.answerOptions = answerOptions;
+  quiz.timeLastEdited = getCurrentTime();
+  quiz.timeLimit += questionBody.timeLimit;
+  return {};
 };
 
 /** Moves chosen question within quiz to a new, specified position
@@ -343,8 +397,146 @@ const adminQuizQuestionMove = (
   const oldIndex = quiz.questions.indexOf(question);
   quiz.questions.splice(oldIndex, 1);
   quiz.questions.splice(newPosition, 0, question);
+  quiz.timeLastEdited = getCurrentTime();
 
   return {};
+};
+
+/**
+ * Delete a particular question from a quiz
+ *
+ * @param {string} session - Identifies the logged-in user
+ * @param {number} quizId - Identifies the quiz the user wants to delete a question from
+ * @param {number} questionId - Identifies the question to be deleted
+ *
+ * @returns {EmptyObj | ErrorObj}
+ */
+
+const adminQuizQuestionDelete = (
+  session: string,
+  quizId: number,
+  questionId: number
+): EmptyObj | ErrorObj => {
+  // Validate session
+  const currentUser = getUser(session);
+  if (!currentUser) {
+    return { error: 'Session is empty or invalid' };
+  }
+
+  // Validate quiz
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
+    return { error: 'Quiz does not exist' };
+  }
+
+  // Check if the current user owns the quiz
+  if (!currentUser.ownedQuizzes.includes(quizId)) {
+    return { error: 'You are not an owner of this quiz!' };
+  }
+
+  // Validate question
+  const question = getQuestionFromQuestionId(quizId, questionId);
+  if (!question) {
+    return { error: 'Question Id does not refer to a valid question within this quiz' };
+  }
+
+  // Remove the question
+  quiz.questions = quiz.questions.filter((q) => q.questionId !== questionId);
+
+  // Update quiz metadata
+  quiz.numQuestions--;
+  quiz.timeLimit = quiz.questions.reduce((total, q) => total + q.timeLimit, 0);
+  quiz.timeLastEdited = getCurrentTime();
+
+  return {};
+};
+
+/**
+ * Transfer ownership of a quiz to a different user based on their email
+ *
+ * @param {string} session - session Id of the user
+ * @param {number} quizId - Id of the quiz to be transferred
+ * @param {string} userEmail - new owner's email
+ *
+ * @returns {EmptyObj | ErrorObj}
+ */
+const adminQuizTransfer = (
+  session: string,
+  quizId: number,
+  userEmail: string
+): EmptyObj | ErrorObj => {
+  const data = getData();
+
+  // checking if session is valid
+  const currentUser = getUser(session);
+  if (!currentUser) {
+    return { error: 'Session is empty or invalid' };
+  }
+
+  // check if userEmail is valid
+  const newOwner = getUserFromEmail(userEmail);
+  if (!newOwner) {
+    return { error: 'userEmail invalid' };
+  }
+
+  // Check if userEmail is the same as the current user
+  if (currentUser.email === userEmail) {
+    return { error: 'You cannot transfer a quiz to yourself' };
+  }
+
+  // check for valid quiz based on quizId
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
+    return { error: 'This quiz does not exist!' };
+  }
+
+  // Check if the quiz is owned by the current user
+  if (!currentUser.ownedQuizzes.includes(quizId)) {
+    return { error: 'You are not an owner of this quiz!' };
+  }
+
+  // Check if the target user already has a quiz with the same name
+  const duplicateQuiz = data.quizzes.find(
+    (q) => newOwner.ownedQuizzes.includes(q.quizId) && q.name === quiz.name
+  );
+
+  if (duplicateQuiz) {
+    return { error: 'The target user already has a quiz with the same name' };
+  }
+
+  // transfer ownership
+  quiz.timeLastEdited = getCurrentTime();
+  currentUser.ownedQuizzes = currentUser.ownedQuizzes.filter((id) => id !== quizId);
+  newOwner.ownedQuizzes.push(quizId);
+  return {};
+};
+
+/**
+ * Given a quiz, generate a question based on its title and description using LLM API
+ *
+ * @param {string} session - Login identifier for user
+ * @param {integer} quizId - Unique identifier for quiz
+ *
+ * @returns {object}
+ *   {string} error - If userId/quizId is invalid or quiz is not owned by user
+ * @returns {object}
+ *   {string} question - generated question otherwise
+ */
+const adminQuizQuestionSuggestion = (
+  session: string,
+  quizId: number
+): QuestionStringObj | ErrorObj => {
+  const user = getUser(session);
+  if (!user) return { error: 'Session invalid' };
+
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) return { error: 'Quiz does not exist' };
+
+  if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
+
+  const question = generateQuestion(quiz.name, quiz.description);
+
+  return { question };
 };
 
 export {
@@ -355,5 +547,9 @@ export {
   adminQuizNameUpdate,
   adminQuizDescriptionUpdate,
   adminQuizQuestionCreate,
+  adminQuizQuestionUpdate,
   adminQuizQuestionMove,
+  adminQuizQuestionDelete,
+  adminQuizTransfer,
+  adminQuizQuestionSuggestion,
 };

@@ -11,6 +11,8 @@ import { port, url } from './config.json';
 const SERVER_URL = `${url}:${port}`;
 const TIMEOUT_MS = 5 * 1000;
 
+const HUGGINGFACE_API_TOKEN = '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';
+
 const data = getData();
 
 /**
@@ -194,12 +196,6 @@ const isQuizNameValid = (quizName: string): boolean => {
     return false;
   }
 
-  const quiz = data.quizzes.find((quiz) => quiz.name === quizName);
-
-  if (quiz) {
-    return false;
-  }
-
   for (const char of quizName.toLowerCase()) {
     if (char >= 'a' && char <= 'z') {
       continue;
@@ -320,6 +316,47 @@ const isNewPositionValid = (quizId: number, quesId: number, newPosition: number)
   return true;
 };
 
+/** Returns a question based on the quiz title and description using the LLM API
+ * @param {string} title
+ * @param {string} description
+ * @returns {string} question
+ */
+const generateQuestion = (title: string, description: string): string => {
+  const res = request('POST', 'https://api-inference.huggingface.co/models/google/gemma-2-2b-it', {
+    headers: {
+      Authorization: `Bearer ${HUGGINGFACE_API_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    json: {
+      inputs: `Generate one relevant question on the topic "${title}"
+      based on the description "${description}".
+      The question must strictly be shorter than 50 letters.`,
+    },
+  });
+
+  const text = JSON.parse(res.body as string)[0].generated_text;
+
+  const sentences = text.split(/[.\n!]/);
+
+  for (const sentence of sentences) {
+    // Check if sentence contains a question mark
+    if (sentence.includes('?')) {
+      // Extract up to the first question mark
+      const match = sentence.trim().match(/^.*?\?/)[0];
+      if (match) {
+        // Clean quotes and extra spaces
+        const question = match
+          .trim()
+          .replace(/^["']|["']$/g, '')
+          .replace(/\*/g, '');
+        if (question.length >= 5 && question.length <= 50) return question;
+      }
+    }
+  }
+
+  return 'Question Not Found';
+};
+
 export {
   post,
   get,
@@ -340,4 +377,5 @@ export {
   getUserFromEmail,
   getQuestionFromQuestionId,
   isNewPositionValid,
+  generateQuestion,
 };
