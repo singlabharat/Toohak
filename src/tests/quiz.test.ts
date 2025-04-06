@@ -14,7 +14,7 @@ describe('adminQuizRemove', () => {
   let session: string;
   let quizId: number;
   beforeEach(() => {
-    const user = post(
+    const userResponse = post(
       '/v1/admin/auth/register',
       {},
       {
@@ -23,44 +23,52 @@ describe('adminQuizRemove', () => {
         nameFirst: 'Brad',
         nameLast: 'Smith',
       }
-    ).body;
-    session = user.session;
-    const quiz = post(
+    );
+    session = userResponse.body.session;
+    const quizResponse = post(
       '/v1/admin/quiz',
       {
-        session: user.session,
+        session: session,
       },
       {
         name: 'Random quiz name',
         description: 'Random quiz description',
       }
-    ).body;
-    quizId = quiz.quizId;
+    );
+    quizId = quizResponse.body.quizId;
   });
   describe('error cases', () => {
     test('invalid session', () => {
-      const { body, statusCode } = del(`/v1/admin/quiz/${quizId}`, {
-        session: '',
-      });
+      const { body, statusCode } = del(`/v1/admin/quiz/${quizId}`, { session: '' });
       expect(body).toStrictEqual({ error: expect.any(String) });
       expect(statusCode).toBe(401);
     });
     test('invalid quiz id', () => {
-      const { body, statusCode } = del(`/v1/admin/quiz/${quizId + 1}`, {
-        session,
-      });
+      const { body, statusCode } = del(`/v1/admin/quiz/${quizId + 1}`, { session });
+      expect(body).toStrictEqual({ error: expect.any(String) });
+      expect(statusCode).toBe(403);
+    });
+    test('quiz not owned by given user', () => {
+      const userResponse2 = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'mirchi@gmail.com',
+          password: 'yoyo@123',
+          nameFirst: 'Baharat',
+          nameLast: 'Singial',
+        }
+      );
+      const session2 = userResponse2.body.session;
+      const { body, statusCode } = del(`/v1/admin/quiz/${quizId}`, { session: session2 });
       expect(body).toStrictEqual({ error: expect.any(String) });
       expect(statusCode).toBe(403);
     });
   });
   describe('success cases', () => {
     test('removes quiz', () => {
-      del(`/v1/admin/quiz/${quizId}`, {
-        session,
-      });
-      const { body, statusCode } = get('/v1/admin/quiz/list', {
-        session,
-      });
+      del(`/v1/admin/quiz/${quizId}`, { session });
+      const { body, statusCode } = get('/v1/admin/quiz/list', { session });
       expect(body).toStrictEqual({ quizzes: [] });
       expect(statusCode).toBe(200);
     });
@@ -301,8 +309,9 @@ Testing for adminQuizInfo
 
 describe('adminQuizInfo', () => {
   let session: string;
+  let quizId: number;
   beforeEach(() => {
-    const user = post(
+    const userResponse = post(
       '/v1/admin/auth/register',
       {},
       {
@@ -311,34 +320,33 @@ describe('adminQuizInfo', () => {
         nameFirst: 'Bharat',
         nameLast: 'Singla',
       }
-    ).body;
-    session = user.session;
+    );
+    session = userResponse.body.session;
+    const quizResponse = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'My Quiz Name',
+        description: 'A description of my quiz',
+      }
+    );
+    quizId = quizResponse.body.quizId;
   });
   describe('error cases', () => {
     test('invalid session', () => {
-      const quiz = post(
-        '/v1/admin/quiz',
-        { session },
-        {
-          name: 'My Quiz Name',
-          description: 'A description of my quiz',
-        }
-      ).body;
-      const { body, statusCode } = get(`/v1/admin/quiz/${quiz.quizId}`, { session: '' });
+      const { body, statusCode } = get(`/v1/admin/quiz/${quizId}`, { session: '' });
       expect(statusCode).toBe(401);
       expect(body).toStrictEqual({ error: expect.any(String) });
     });
     test('invalid quiz id', () => {
-      const { body, statusCode } = get('/v1/admin/quiz/0', {
-        session,
-      });
+      const { body, statusCode } = get(`/v1/admin/quiz/${quizId + 1}`, { session });
       expect(statusCode).toBe(403);
       expect(body).toStrictEqual({ error: expect.any(String) });
     });
   });
   describe('success cases', () => {
     test('gives quiz info', () => {
-      const user1 = post(
+      const userResponse2 = post(
         '/v1/admin/auth/register',
         {},
         {
@@ -348,28 +356,29 @@ describe('adminQuizInfo', () => {
           nameLast: 'Singla',
         }
       );
-      const quiz1 = post(
+      const session2 = userResponse2.body.session;
+      const quizResponse1 = post(
         '/v1/admin/quiz',
         { session },
         {
           name: 'First Quiz',
           description: 'This is a test description',
         }
-      ).body;
-      const quiz2 = post(
+      );
+      const quizId1 = quizResponse1.body.quizId;
+      const quizResponse2 = post(
         '/v1/admin/quiz',
-        { session: user1.body.session },
+        { session: session2 },
         {
           name: 'Second Quiz',
           description: '',
         }
-      ).body;
-      const res1 = get(`/v1/admin/quiz/${quiz1.quizId}`, {
-        session
-      });
+      );
+      const quizId2 = quizResponse2.body.quizId;
+      const res1 = get(`/v1/admin/quiz/${quizId1}`, { session });
       expect(res1.statusCode).toBe(200);
       expect(res1.body).toStrictEqual({
-        quizId: quiz1.quizId,
+        quizId: quizId1,
         name: 'First Quiz',
         timeCreated: expect.any(Number),
         timeLastEdited: expect.any(Number),
@@ -378,12 +387,10 @@ describe('adminQuizInfo', () => {
         questions: [],
         timeLimit: 0,
       });
-      const res2 = get(`/v1/admin/quiz/${quiz2.quizId}`, {
-        session: user1.body.session,
-      });
+      const res2 = get(`/v1/admin/quiz/${quizId2}`, { session: session2 });
       expect(res2.statusCode).toBe(200);
       expect(res2.body).toStrictEqual({
-        quizId: quiz2.quizId,
+        quizId: quizId2,
         name: 'Second Quiz',
         timeCreated: expect.any(Number),
         timeLastEdited: expect.any(Number),
@@ -407,7 +414,7 @@ describe('adminQuizNameUpdate', () => {
   let quizId: number;
 
   beforeEach(() => {
-    const user = post(
+    const userResponse = post(
       '/v1/admin/auth/register',
       {},
       {
@@ -416,17 +423,17 @@ describe('adminQuizNameUpdate', () => {
         nameFirst: 'Bharat',
         nameLast: 'Singla',
       }
-    ).body;
-    session = user.session;
-    const quiz = post(
+    );
+    session = userResponse.body.session;
+    const quizResponse = post(
       '/v1/admin/quiz',
-      { session: user.session },
+      { session },
       {
         name: 'Quiz',
         description: 'Test',
       }
-    ).body;
-    quizId = quiz.quizId;
+    );
+    quizId = quizResponse.body.quizId;
   });
 
   describe('Error cases', () => {
@@ -437,17 +444,13 @@ describe('adminQuizNameUpdate', () => {
     });
 
     test('invalid quizId', () => {
-      const res = put(
-        `/v1/admin/quiz/${quizId + 1}/name`,
-        { session },
-        { name: 'New Name' }
-      );
+      const res = put(`/v1/admin/quiz/${quizId + 1}/name`, { session }, { name: 'New Name' });
       expect(res.statusCode).toBe(403);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('quiz not owned', () => {
-      const user2 = post(
+      const userResponse2 = post(
         '/v1/admin/auth/register',
         {},
         {
@@ -456,57 +459,46 @@ describe('adminQuizNameUpdate', () => {
           nameFirst: 'Rahul',
           nameLast: 'Gandhi',
         }
-      ).body;
-      const res = put(
-        `/v1/admin/quiz/${quizId}/name`,
-        { session: user2.session },
-        { name: 'New Name' }
       );
+      const session2 = userResponse2.body.session;
+      const res = put(`/v1/admin/quiz/${quizId}/name`, { session: session2 }, { name: 'New Name' });
       expect(res.statusCode).toBe(403);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('invalid quiz name', () => {
-      const res = put(
-        `/v1/admin/quiz/${quizId}/name`,
-        { session },
-        { name: 'Will-not-work!' }
-      );
+      const res = put(`/v1/admin/quiz/${quizId}/name`, { session }, { name: 'Will-not-work!' });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('quiz name already in use', () => {
-      const quiz2 = post(
+      const quizResponse2 = post(
         '/v1/admin/quiz',
         { session },
         {
           name: 'Quiz 2',
           description: '',
         }
-      ).body;
-      const res = put(
-        `/v1/admin/quiz/${quiz2.quizId}/name`,
+      );
+      const quizId2 = quizResponse2.body.quizId;
+      const { body, statusCode } = put(
+        `/v1/admin/quiz/${quizId2}/name`,
         { session },
         { name: 'Quiz' }
       );
-      expect(res.statusCode).toBe(400);
-      expect(res.body).toStrictEqual({ error: expect.any(String) });
+      expect(statusCode).toBe(400);
+      expect(body).toStrictEqual({ error: expect.any(String) });
     });
   });
 
   describe('Successful cases', () => {
     test('updates quiz name', () => {
-      const res = put(
-        `/v1/admin/quiz/${quizId}/name`,
-        { session },
-        { name: 'New Name' }
-      );
-      expect(res.statusCode).toBe(200);
-      const quizInfo = get(`/v1/admin/quiz/${quizId}`, { session });
-      expect(quizInfo.statusCode).toBe(200);
-      expect(quizInfo.body).toStrictEqual({
-        quizId: quizId,
+      put(`/v1/admin/quiz/${quizId}/name`, { session }, { name: 'New Name' });
+      const { body, statusCode } = get(`/v1/admin/quiz/${quizId}`, { session });
+      expect(statusCode).toBe(200);
+      expect(body).toStrictEqual({
+        quizId,
         name: 'New Name',
         timeCreated: expect.any(Number),
         timeLastEdited: expect.any(Number),
@@ -2123,8 +2115,9 @@ describe('adminQuizQuestionDelete', () => {
       );
       const secondSession = secondUserRes.body.session;
 
-      const res = del(`/v1/admin/quiz/${quizId}/question/${questionId}`,
-        { session: secondSession });
+      const res = del(`/v1/admin/quiz/${quizId}/question/${questionId}`, {
+        session: secondSession,
+      });
       expect(res.statusCode).toBe(403);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
@@ -2283,6 +2276,82 @@ describe('adminQuizTransfer', () => {
 
       expect(res.statusCode).toStrictEqual(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
+});
+
+/*
+---------------------------------------
+Testing for adminQuizQuestionSuggestion
+---------------------------------------
+*/
+
+describe('adminQuizQuestionSuggestion', () => {
+  let session: string;
+  let quizId: number;
+  beforeEach(() => {
+    const userResponse = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'email@sample.com',
+        password: 'Password@123',
+        nameFirst: 'Bharat',
+        nameLast: 'Singla',
+      }
+    );
+    session = userResponse.body.session;
+    const quizResponse = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'Tech Billionaires',
+        description: 'Trivia quiz event for first year uni students',
+      }
+    );
+    quizId = quizResponse.body.quizId;
+  });
+  describe('error cases', () => {
+    test('invalid session', () => {
+      const { body, statusCode } = get(`/v1/admin/quiz/${quizId}/question/suggestion`, {
+        session: '',
+      });
+      expect(statusCode).toBe(401);
+      expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('quiz does not exist', () => {
+      const { body, statusCode } = get(`/v1/admin/quiz/${quizId + 1}/question/suggestion`, {
+        session,
+      });
+      expect(statusCode).toBe(403);
+      expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('quiz not owned by given user', () => {
+      const userResponse2 = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'email2@sample.com',
+          password: 'Hehe@12345',
+          nameFirst: 'Brad',
+          nameLast: 'Sinclair',
+        }
+      );
+      const session2 = userResponse2.body.session;
+      const { body, statusCode } = get(`/v1/admin/quiz/${quizId}/question/suggestion`, {
+        session: session2,
+      });
+      expect(statusCode).toBe(403);
+      expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
+  describe('success cases', () => {
+    test('generates a valid question', () => {
+      const { body, statusCode } = get(`/v1/admin/quiz/${quizId}/question/suggestion`, { session });
+      expect(statusCode).toBe(200);
+      expect(body).toStrictEqual({ question: expect.any(String) });
+      expect(body.question.length).toBeGreaterThanOrEqual(5);
+      expect(body.question.length).toBeLessThanOrEqual(50);
     });
   });
 });

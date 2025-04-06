@@ -7,6 +7,7 @@ import {
   QuizIdObj,
   QuestionObj,
   QuestionIdObj,
+  QuestionStringObj,
 } from './interface';
 
 import {
@@ -19,6 +20,7 @@ import {
   getQuestionFromQuestionId,
   isNewPositionValid,
   getUserFromEmail,
+  generateQuestion,
 } from './helper';
 
 /**
@@ -336,7 +338,9 @@ const adminQuizQuestionUpdate = (
       questionBody.points,
       answerOptions
     )
-  ) { return { error: 'Question Invalid!' }; }
+  ) {
+    return { error: 'Question Invalid!' };
+  }
 
   const ques = quiz.questions.find((ques) => ques.questionId === questionId);
   if (!ques) return { error: 'Question does not exists!' };
@@ -494,7 +498,8 @@ const adminQuizTransfer = (
 
   // Check if the target user already has a quiz with the same name
   const duplicateQuiz = data.quizzes.find(
-    (q) => newOwner.ownedQuizzes.includes(q.quizId) && q.name === quiz.name);
+    (q) => newOwner.ownedQuizzes.includes(q.quizId) && q.name === quiz.name
+  );
 
   if (duplicateQuiz) {
     return { error: 'The target user already has a quiz with the same name' };
@@ -504,6 +509,34 @@ const adminQuizTransfer = (
   currentUser.ownedQuizzes = currentUser.ownedQuizzes.filter((id) => id !== quizId);
   newOwner.ownedQuizzes.push(quizId);
   return {};
+};
+
+/**
+ * Given a quiz, generate a question based on its title and description using LLM API
+ *
+ * @param {string} session - Login identifier for user
+ * @param {integer} quizId - Unique identifier for quiz
+ *
+ * @returns {object}
+ *   {string} error - If userId/quizId is invalid or quiz is not owned by user
+ * @returns {object}
+ *   {string} question - generated question otherwise
+ */
+const adminQuizQuestionSuggestion = (
+  session: string,
+  quizId: number
+): QuestionStringObj | ErrorObj => {
+  const user = getUser(session);
+  if (!user) return { error: 'Session invalid' };
+
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) return { error: 'Quiz does not exist' };
+
+  if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
+
+  const question = generateQuestion(quiz.name, quiz.description);
+
+  return { question };
 };
 
 export {
@@ -518,4 +551,5 @@ export {
   adminQuizQuestionMove,
   adminQuizQuestionDelete,
   adminQuizTransfer,
+  adminQuizQuestionSuggestion,
 };
