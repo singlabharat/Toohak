@@ -1,4 +1,3 @@
-import { info } from 'console';
 import { del, post, get, put, getCurrentTime } from '../helper';
 
 beforeEach(() => {
