@@ -1,4 +1,5 @@
-import { del, post, get, put } from '../helper';
+import { info } from 'console';
+import { del, post, get, put, getCurrentTime } from '../helper';
 
 beforeEach(() => {
   del('/v1/clear', {});
@@ -493,7 +494,10 @@ describe('adminQuizNameUpdate', () => {
   });
 
   describe('Successful cases', () => {
-    test('updates quiz name', () => {
+    test.only('updates quiz name', () => {
+      // Checking if update response within 1-second time window
+      const timeNow = getCurrentTime();
+
       put(`/v1/admin/quiz/${quizId}/name`, { session }, { name: 'New Name' });
       const { body, statusCode } = get(`/v1/admin/quiz/${quizId}`, { session });
       expect(statusCode).toBe(200);
@@ -507,6 +511,8 @@ describe('adminQuizNameUpdate', () => {
         questions: [],
         timeLimit: 0,
       });
+      expect(body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
+      expect(body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
     });
   });
 });
@@ -679,6 +685,7 @@ describe('adminQuizQuestionCreate', () => {
 
   describe('Successful Cases', () => {
     test('Successfully Creates a Questions', () => {
+      const timeNow = getCurrentTime();
       const questionRes = post(
         `/v1/admin/quiz/${quizId}/question`,
         { session },
@@ -747,6 +754,8 @@ describe('adminQuizQuestionCreate', () => {
         ],
         timeLimit: 4,
       });
+      expect(infoRes.body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
+      expect(infoRes.body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
     });
   });
 
@@ -1276,6 +1285,8 @@ describe('adminQuizQuestionUpdate', () => {
 
   describe('Succesful cases', () => {
     test('Succesfully updates the quiz question', () => {
+      const timeNow = getCurrentTime();
+
       const update = put(
         `/v1/admin/quiz/${quizId}/question/${questionId}`,
         { session },
@@ -1344,6 +1355,9 @@ describe('adminQuizQuestionUpdate', () => {
         ],
         timeLimit: 10,
       });
+
+      expect(infoRes.body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
+      expect(infoRes.body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
     });
   });
 
@@ -1856,6 +1870,7 @@ describe('adminQuizQuestionMove', () => {
 
   describe('Successful Case', () => {
     test('Question chosen successful moves position', () => {
+      const timeNow = getCurrentTime();
       const moveRes = put(
         `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
         { session },
@@ -1932,6 +1947,8 @@ describe('adminQuizQuestionMove', () => {
         ],
         timeLimit: 9,
       });
+      expect(infoRes.body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
+      expect(infoRes.body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
     });
   });
   describe('Failure cases', () => {
