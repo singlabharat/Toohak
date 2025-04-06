@@ -3,7 +3,7 @@ import { DataStore } from './interface';
 const data: DataStore = {
   users: [],
   quizzes: [],
-  sessionMap: {}
+  sessionMap: {},
 };
 
 // YOU MAY MODIFY THIS OBJECT ABOVE
@@ -22,8 +22,8 @@ Example usage
 */
 
 // Use getData() to access the data
-function getData() {
+const getData = () => {
   return data;
-}
+};
 
 export { getData };
