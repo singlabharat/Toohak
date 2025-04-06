@@ -24,11 +24,21 @@ Example usage
   console.log(store) # Prints { 'names': ['Hayden', 'Tam', 'Rani', 'Giuliana', 'Jake'] }
 */
 
-// Use getData() to access the data
+/**
+ * Returns the current in-memory data object.
+ *
+ * @returns {object} - The data object containing users, quizzes, and sessionMap
+ */
 const getData = () => {
   return data;
 };
 
+/**
+ * Loads data from the database file into memory. If the file does not exist,
+ * it creates a new one with default structure.
+ *
+ * @returns {object} EmptyObj - after loading data
+ */
 const loadData = (): EmptyObj => {
   if (!fs.existsSync(database)) {
     const newData: DataStore = {
@@ -47,6 +57,11 @@ const loadData = (): EmptyObj => {
   return {};
 };
 
+/**
+ * Saves the current state of the in-memory data object to the file system.
+ *
+ * @returns {object} EmptyObj - upon successful save
+ */
 const saveData = (): EmptyObj => {
   const json = JSON.stringify(data, null, 1);
   fs.writeFileSync(database, json);
