@@ -88,8 +88,6 @@ const adminAuthLogin = (email: string, password: string): ErrorObj | UserSession
   }
 
   user.numSuccessfulLogins++;
-  user.numFailedPasswordsSinceLastLogin = 0;
-
   // generating a session
   const session = generateSession();
   data.sessionMap[session] = user.userId;
@@ -225,6 +223,8 @@ const adminAuthLogout = (session: string): EmptyObj | ErrorObj => {
     return { error: 'Session is empty or invalid' };
   }
 
+  const user = getUser(session);
+  user.numFailedPasswordsSinceLastLogin = 0;
   // to log out, remove the session from the sessionMap
   delete data.sessionMap[session];
 
