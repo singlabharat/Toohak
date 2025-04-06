@@ -332,7 +332,11 @@ const adminQuizQuestionUpdate = (
   if (!quiz) return { error: 'Quiz does not exist!' };
   if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned!' };
 
+  const ques = quiz.questions.find((ques) => ques.questionId === questionId);
+  if (!ques) return { error: 'Question does not exists!' };
+
   const answerOptions = questionBody.answerOptions;
+  quiz.timeLimit -= ques.timeLimit;
   if (
     !isQuestionValid(
       quizId,
@@ -342,13 +346,10 @@ const adminQuizQuestionUpdate = (
       answerOptions
     )
   ) {
+    quiz.timeLimit += ques.timeLimit;
     return { error: 'Question Invalid!' };
   }
 
-  const ques = quiz.questions.find((ques) => ques.questionId === questionId);
-  if (!ques) return { error: 'Question does not exists!' };
-
-  quiz.timeLimit -= ques.timeLimit;
   ques.question = questionBody.question;
   ques.timeLimit = questionBody.timeLimit;
   ques.points = questionBody.points;
