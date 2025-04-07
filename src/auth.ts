@@ -70,18 +70,15 @@ const adminAuthRegister = (
 const adminAuthLogin = (email: string, password: string): ErrorObj | UserSessionObj => {
   const data = getData();
 
-  // see if email exists
   if (!isEmailExists(email)) {
     return { error: 'Email address does not exist' };
   }
   const user = data.users.find((user) => user.email === email);
 
-  // if no user was found, return an error
   if (!user) {
-    return { error: 'User not found' }; // This should not happen if isEmailExists works correctly
+    return { error: 'User not found' };
   }
 
-  // check if the password is correct for the given email
   if (!isPasswordCorrect(email, password)) {
     user.numFailedPasswordsSinceLastLogin++;
     return { error: 'Password is not correct for the given email' };
@@ -89,8 +86,6 @@ const adminAuthLogin = (email: string, password: string): ErrorObj | UserSession
 
   user.numSuccessfulLogins++;
   user.numFailedPasswordsSinceLastLogin = 0;
-
-  // generating a session
   const session = generateSession();
   data.sessionMap[session] = user.userId;
 
@@ -175,30 +170,25 @@ const adminUserPasswordUpdate = (
 ): EmptyObj | ErrorObj => {
   const user = getUser(session);
 
-  // check if valid session
   if (!user) {
     return { error: 'Session is empty or invalid' };
   }
 
-  // check if the old password matches
   if (!isPasswordCorrect(user.email, oldPassword)) {
-    return { error: 'old password isnt the correct old password' };
+    return { error: 'Old password isnt the correct old password' };
   }
 
-  // check if the new and old password match
   if (oldPassword === newPassword) {
-    return { error: 'the old and new password match' };
+    return { error: 'Old and new password match' };
   }
 
-  // check if the new password has been used before
   if (user.passwordsUsed.includes(newPassword)) {
-    return { error: 'new password has been used before' };
+    return { error: 'New password has been used before' };
   }
 
-  // check if the new password is valid
   if (!isPasswordValid(newPassword)) {
     return {
-      error: 'invalid new password',
+      error: 'Invalid new password',
     };
   }
 
@@ -219,13 +209,11 @@ const adminUserPasswordUpdate = (
 const adminAuthLogout = (session: string): EmptyObj | ErrorObj => {
   const data = getData();
 
-  // use sessionMap to check if the sesssion exists- finding it
   const userId = data.sessionMap[session];
   if (!userId) {
     return { error: 'Session is empty or invalid' };
   }
 
-  // to log out, remove the session from the sessionMap
   delete data.sessionMap[session];
 
   return {};
