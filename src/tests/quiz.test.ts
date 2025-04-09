@@ -493,7 +493,7 @@ describe('adminQuizNameUpdate', () => {
   });
 
   describe('Successful cases', () => {
-    test.only('updates quiz name', () => {
+    test('updates quiz name', () => {
       // Checking if update response within 1-second time window
       const timeNow = getCurrentTime();
 
