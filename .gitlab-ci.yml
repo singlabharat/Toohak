@@ -19,3 +19,12 @@ tests:
     - kill -SIGINT %1
     - sleep 2
     - cat $SERVER_LOG
+
+linting:
+  stage: checks
+  script:
+    - npm run lint
+    - npm run tsc
+  only:
+    - master
+    - merge_requests

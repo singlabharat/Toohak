@@ -8,9 +8,33 @@ import sui from 'swagger-ui-express';
 import fs from 'fs';
 import path from 'path';
 import process from 'process';
-import request from 'sync-request-curl';
+import {
+  adminAuthRegister,
+  adminUserDetails,
+  adminUserDetailsUpdate,
+  adminAuthLogin,
+  adminUserPasswordUpdate,
+  adminAuthLogout,
+} from './auth';
+import {
+  adminQuizList,
+  adminQuizRemove,
+  adminQuizInfo,
+  adminQuizCreate,
+  adminQuizNameUpdate,
+  adminQuizDescriptionUpdate,
+  adminQuizQuestionCreate,
+  adminQuizQuestionUpdate,
+  adminQuizQuestionMove,
+  adminQuizQuestionDelete,
+  adminQuizTransfer,
+  adminQuizQuestionSuggestion,
+} from './quiz';
+import { clear } from './other';
+import { loadData, saveData } from './dataStore';
+// import request from 'sync-request-curl';
 
-const HUGGINGFACE_API_TOKEN = process.env.HUGGINGFACE_API_TOKEN;
+// const HUGGINGFACE_API_TOKEN = process.env.HUGGINGFACE_API_TOKEN;
 
 // Set up web app
 const app = express();
@@ -23,7 +47,13 @@ app.use(morgan('dev'));
 // for producing the docs that define the API
 const file = fs.readFileSync(path.join(process.cwd(), 'swagger.yaml'), 'utf8');
 app.get('/', (req: Request, res: Response) => res.redirect('/docs'));
-app.use('/docs', sui.serve, sui.setup(YAML.parse(file), { swaggerOptions: { docExpansion: config.expandDocs ? 'full' : 'list' } }));
+app.use(
+  '/docs',
+  sui.serve,
+  sui.setup(YAML.parse(file), {
+    swaggerOptions: { docExpansion: config.expandDocs ? 'full' : 'list' },
+  })
+);
 
 const PORT: number = parseInt(process.env.PORT || config.port);
 const HOST: string = process.env.IP || '127.0.0.1';
@@ -31,6 +61,9 @@ const HOST: string = process.env.IP || '127.0.0.1';
 // ====================================================================
 //  ================= WORK IS DONE BELOW THIS LINE ===================
 // ====================================================================
+
+// Load data from file
+loadData();
 
 // Example get request
 app.get('/echo', (req: Request, res: Response) => {
@@ -41,6 +74,353 @@ app.get('/echo', (req: Request, res: Response) => {
 
   return res.json(result);
 });
+
+// Server function for adminAuthRegister
+
+app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
+  const { email, password, nameFirst, nameLast } = req.body;
+
+  const result = adminAuthRegister(email, password, nameFirst, nameLast);
+
+  if ('error' in result) {
+    res.status(400).json(result);
+    return;
+  }
+
+  res.status(200).json(result);
+  saveData();
+});
+
+// Server function for adminUserDetails
+
+app.get('/v1/admin/user/details', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+
+  const result = adminUserDetails(session);
+
+  if ('error' in result) {
+    res.status(401).json(result);
+    return;
+  }
+
+  res.status(200).json(result);
+});
+
+// server function for adminAuthLogin
+app.post('/v1/admin/auth/login', (req: Request, res: Response) => {
+  const { email, password } = req.body;
+
+  const result = adminAuthLogin(email, password);
+
+  if ('error' in result) {
+    res.status(400).json(result);
+    return;
+  }
+
+  res.status(200).json({ session: result.session });
+  saveData();
+});
+
+// Server function for adminUserDetailsUpdate
+
+app.put('/v1/admin/user/details', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const { email, nameFirst, nameLast } = req.body;
+
+  const result = adminUserDetailsUpdate(session, email, nameFirst, nameLast);
+
+  if ('error' in result) {
+    if (result.error.includes('Session')) {
+      res.status(401).json(result);
+      return;
+    }
+    res.status(400).json(result);
+    return;
+  }
+
+  res.status(200).json(result);
+  saveData();
+});
+
+// server function for adminUserPasswordUpdate
+app.put('/v1/admin/user/password', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const { oldPassword, newPassword } = req.body;
+
+  const result = adminUserPasswordUpdate(session, oldPassword, newPassword);
+
+  if ('error' in result) {
+    if (result.error.includes('Session')) {
+      res.status(401).json(result);
+      return;
+    }
+    res.status(400).json(result);
+    return;
+  }
+
+  res.status(200).json({});
+  saveData();
+});
+
+// Server function for clear
+
+app.delete('/v1/clear', (req: Request, res: Response) => {
+  const result = clear();
+  res.status(200).json(result);
+  saveData();
+});
+
+// Server function for adminQuizList
+
+app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+
+  const result = adminQuizList(session);
+
+  if ('error' in result) {
+    res.status(401).json(result);
+    return;
+  }
+
+  res.status(200).json(result);
+});
+
+// Server function for adminQuizRemove
+app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+
+  const result = adminQuizRemove(session, quizId);
+
+  if ('error' in result) {
+    if (result.error.includes('Session')) return res.status(401).json(result);
+    return res.status(403).json(result);
+  }
+
+  res.status(200).json(result);
+  saveData();
+});
+
+// Server function for adminQuizInfo
+app.get('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+
+  const result = adminQuizInfo(session, quizId);
+
+  if ('error' in result) {
+    if (result.error.includes('Session')) return res.status(401).json(result);
+    return res.status(403).json(result);
+  }
+
+  res.status(200).json(result);
+});
+
+// Server function for adminQuizCreate
+app.post('/v1/admin/quiz', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const { name, description } = req.body;
+
+  const result = adminQuizCreate(session, name, description);
+
+  if ('error' in result) {
+    if (result.error.includes('Session')) return res.status(401).json(result);
+    return res.status(400).json(result);
+  }
+
+  res.status(200).json(result);
+  saveData();
+});
+
+// Server function for adminQuizNameUpdate
+app.put('/v1/admin/quiz/:quizId/name', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+  const name = req.body.name;
+
+  const result = adminQuizNameUpdate(session, quizId, name);
+
+  if ('error' in result) {
+    if (result.error.includes('Session')) return res.status(401).json(result);
+    if (result.error.includes('Name')) return res.status(400).json(result);
+    return res.status(403).json(result);
+  }
+
+  res.status(200).json(result);
+  saveData();
+});
+
+// Server function for adminQuizDescriptionUpdate
+app.put('/v1/admin/quiz/:quizId/description', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+  const description = req.body.description;
+
+  const result = adminQuizDescriptionUpdate(session, quizId, description);
+  if ('error' in result) {
+    if (result.error.includes('Session')) return res.status(401).json(result);
+    if (result.error.includes('Quiz')) return res.status(403).json(result);
+    return res.status(400).json(result);
+  }
+
+  res.status(200).json(result);
+  saveData();
+});
+
+// Server function for adminQuizQuestionCreate
+app.post('/v1/admin/quiz/:quizId/question', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+  const questionBody = req.body.questionBody;
+
+  const result = adminQuizQuestionCreate(session, quizId, questionBody);
+
+  if ('error' in result) {
+    if (result.error.includes('Session')) return res.status(401).json(result);
+    if (result.error.includes('Quiz')) return res.status(403).json(result);
+    return res.status(400).json(result);
+  }
+
+  res.status(200).json(result);
+  saveData();
+});
+
+// Server function for adminQuizQuestionUpdate
+app.put(
+  '/v1/admin/quiz/:quizId/question/:questionId',
+  (req: Request, res: Response) => {
+    const session = req.headers.session as string;
+    const quizId = parseInt(req.params.quizId);
+    const questionId = parseInt(req.params.questionId);
+    const questionBody = req.body.questionBody;
+
+    const result = adminQuizQuestionUpdate(
+      quizId,
+      questionId,
+      session,
+      questionBody
+    );
+    if ('error' in result) {
+      if (result.error.includes('Session')) return res.status(401).json(result);
+      if (result.error.includes('Quiz')) return res.status(403).json(result);
+      return res.status(400).json(result);
+    }
+
+    return res.status(200).json(result);
+  }
+);
+
+// Server function for adminQuizQuestionMove
+app.put(
+  '/v1/admin/quiz/:quizId/question/:questionId/move',
+  (req: Request, res: Response) => {
+    const session = req.headers.session as string;
+    const quizId = parseInt(req.params.quizId);
+    const questionId = parseInt(req.params.questionId);
+    const newPosition = req.body.newPosition;
+
+    const result = adminQuizQuestionMove(
+      session,
+      quizId,
+      questionId,
+      newPosition
+    );
+
+    if ('error' in result) {
+      if (result.error.includes('Session')) return res.status(401).json(result);
+      if (result.error.includes('Quiz')) return res.status(403).json(result);
+      return res.status(400).json(result);
+    }
+    res.status(200).json(result);
+    saveData();
+  }
+);
+
+// server function for adminAuthLogout
+app.post('/v1/admin/auth/logout', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const result = adminAuthLogout(session);
+
+  if ('error' in result) {
+    res.status(401).json(result);
+    return;
+  }
+
+  res.status(200).json(result);
+  saveData();
+});
+
+// server function for adminQuizQuestionDelete
+app.delete(
+  '/v1/admin/quiz/:quizId/question/:questionId',
+  (req: Request, res: Response) => {
+    const session = req.headers.session as string;
+    const quizId = parseInt(req.params.quizId);
+    const questionId = parseInt(req.params.questionId);
+
+    const result = adminQuizQuestionDelete(session, quizId, questionId);
+
+    if ('error' in result) {
+      if (result.error.includes('Session')) {
+        res.status(401).json(result);
+      } else if (
+        result.error.includes('Quiz') ||
+        result.error.includes('owner')
+      ) {
+        res.status(403).json(result);
+      } else {
+        res.status(400).json(result);
+      }
+      return;
+    }
+
+    res.status(200).json(result);
+    saveData();
+  }
+);
+
+// server function for adminQuizTransfer
+app.post('/v1/admin/quiz/:quizId/transfer', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+  const { userEmail } = req.body;
+
+  const result = adminQuizTransfer(session, quizId, userEmail);
+
+  if ('error' in result) {
+    if (result.error.includes('Session')) {
+      res.status(401).json(result);
+      return;
+    }
+    if (result.error.includes('own') || result.error.includes('exist')) {
+      res.status(403).json(result);
+      return;
+    }
+    res.status(400).json(result);
+    return;
+  }
+
+  res.status(200).json(result);
+  saveData();
+});
+
+// Server function for adminQuizQuestionSuggestion
+app.get(
+  '/v1/admin/quiz/:quizId/question/suggestion',
+  (req: Request, res: Response) => {
+    const session = req.headers.session as string;
+    const quizId = parseInt(req.params.quizId);
+
+    const result = adminQuizQuestionSuggestion(session, quizId);
+
+    if ('error' in result) {
+      if (result.error.includes('Session')) return res.status(401).json(result);
+      return res.status(403).json(result);
+    }
+
+    res.status(200).json(result);
+  }
+);
 
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
@@ -74,4 +454,3 @@ process.on('SIGINT', () => {
     process.exit();
   });
 });
-

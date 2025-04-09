@@ -1,0 +1,381 @@
+/** Importing Packages!
+ */
+
+import { getData } from './dataStore';
+import { ResponseObj, UserObj, QuestionObj, QuizObj, OptionObj } from './interface';
+import isEmail from 'validator/lib/isEmail';
+
+import request from 'sync-request-curl';
+import { port, url } from './config.json';
+
+const SERVER_URL = `${url}:${port}`;
+const TIMEOUT_MS = 5 * 1000;
+
+const HUGGINGFACE_API_TOKEN = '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';
+
+const data = getData();
+
+/**
+ * Wrapper function to make POST requests
+ *
+ * @param {string} route
+ * @param {object} headers
+ * @param {object} json
+ *
+ * @returns {object}
+ *   {object} body
+ *   {integer} statusCode
+ */
+const post = (route: string, headers: any, json: any): ResponseObj => {
+  const res = request('POST', SERVER_URL + route, { headers, json, timeout: TIMEOUT_MS });
+  return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
+};
+
+/**
+ * Wrapper function to make GET requests
+ *
+ * @param {string} route
+ * @param {object} headers
+ *
+ * @returns {object}
+ *   {object} body
+ *   {integer} statusCode
+ */
+const get = (route: string, headers: any): ResponseObj => {
+  const res = request('GET', SERVER_URL + route, { headers, timeout: TIMEOUT_MS });
+  return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
+};
+
+/**
+ * Wrapper function to make PUT requests
+ *
+ * @param {string} route
+ * @param {object} headers
+ * @param {object} json
+ *
+ * @returns {object}
+ *   {object} body
+ *   {integer} statusCode
+ */
+const put = (route: string, headers: any, json: any): ResponseObj => {
+  const res = request('PUT', SERVER_URL + route, { headers, json, timeout: TIMEOUT_MS });
+  return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
+};
+
+/**
+ * Wrapper function to make DELETE requests
+ *
+ * @param {string} route
+ * @param {object} headers
+ *
+ * @returns {object}
+ *   {object} body
+ *   {integer} statusCode
+ */
+const del = (route: string, headers: any): ResponseObj => {
+  const res = request('DELETE', SERVER_URL + route, { headers, timeout: TIMEOUT_MS });
+  return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
+};
+
+/** Returns current time (in s)
+ *
+ * @returns {number} time
+ */
+const getCurrentTime = (): number => {
+  return Math.floor(Date.now() / 1000);
+};
+
+/**
+ * Generates a random numeric session ID of a given length.
+ *
+ * @returns {string} Randomly generated session ID
+ */
+const generateSession = (length: number = 6): string => {
+  let session = '';
+  for (let i = 0; i < length; i++) {
+    session += Math.floor(Math.random() * 10);
+  }
+  return session in data.sessionMap ? generateSession() : session;
+};
+
+/** Checks if an email address is valid.
+ *
+ * @param {string} email - The email to check.
+ * @returns {boolean} True if email is valid, false otherwise.
+ */
+const isEmailValid = (email: string): boolean => {
+  return isEmail(email);
+};
+
+/** Checks if an email address already exists.
+ *
+ * @param {string} email - The email to check.
+ * @returns {boolean} True if email exists, false otherwise.
+ */
+const isEmailExists = (email: string): boolean => {
+  return data.users.find((user) => user.email === email) !== undefined;
+};
+
+/** Checks if a name is valid.
+ *
+ * @param {string} name - The name to validate.
+ * @returns {boolean} True if the name is valid, false otherwise.
+ */
+const isAuthNameValid = (name: string): boolean => {
+  if (name.length < 2 || name.length > 20) {
+    return false;
+  }
+
+  for (const char of name.toLowerCase()) {
+    if (char >= 'a' && char <= 'z') {
+      continue;
+    } else if (" '-".includes(char)) {
+      continue;
+    } else {
+      return false;
+    }
+  }
+  return true;
+};
+
+/** Checks if a password meets security requirements.
+ *
+ * @param {string} password - The password to validate.
+ * @returns {boolean} True if the password is valid, false otherwise.
+ */
+const isPasswordValid = (password: string): boolean => {
+  if (password.length < 8) {
+    return false;
+  }
+  let hasNumber = false;
+  let hasLetter = false;
+
+  for (const char of password.toLowerCase()) {
+    if (char >= 'a' && char <= 'z') {
+      hasLetter = true;
+    } else if (char >= '0' && char <= '9') {
+      hasNumber = true;
+    }
+  }
+
+  return hasLetter && hasNumber;
+};
+
+/** Checks if the provided password is correct for the given email.
+ *
+ * @param {string} email - The user's email.
+ * @param {string} password - The password to check.
+ * @returns {boolean} True if the password is correct, false otherwise.
+ */
+const isPasswordCorrect = (email: string, password: string): boolean => {
+  const user = data.users.find((user) => user.email === email);
+  return user.password === password;
+};
+
+/**
+ * Returns user object based on a session,
+ * or undefined if the session is invalid.
+ *
+ * @param {string} session - The session ID to validate.
+ * @returns {UserObj | undefined} - The user object if valid, else undefined.
+ */
+const getUser = (session: string): UserObj | undefined => {
+  const userId = data.sessionMap[session];
+  if (!userId) return undefined;
+
+  return data.users.find((user) => user.userId === userId);
+};
+
+/** Checks if a quiz name is valid.
+ *
+ * @param {string} quizName - The quiz name to validate.
+ * @returns {boolean} True if the quiz name is valid, false otherwise.
+ */
+const isQuizNameValid = (quizName: string): boolean => {
+  if (quizName.length < 3 || quizName.length > 30) {
+    return false;
+  }
+
+  for (const char of quizName.toLowerCase()) {
+    if (char >= 'a' && char <= 'z') {
+      continue;
+    } else if (char === ' ') {
+      continue;
+    } else if (char >= '0' && char <= '9') {
+      continue;
+    } else {
+      return false;
+    }
+  }
+  return true;
+};
+
+/** Checks if a quizId is valid.
+ *
+ * @param {number} quizId - The quiz ID to validate.
+ * @returns {QuizObj | undefined} True if the quiz ID is valid, false otherwise.
+ */
+const getQuizFromQuizId = (quizId: number): QuizObj | undefined => {
+  return data.quizzes.find((quiz) => quiz.quizId === quizId);
+};
+
+/** Generates an array of numOptions randomly shuffled colors.
+ * @param {number} numOptions - number of options for a question
+ * @returns {string[]} - returns an array of numOptions randomly shuffled colors.
+ */
+const randomColor = (numOptions: number): string[] => {
+  const quizColors = [
+    'red',
+    'blue',
+    'green',
+    'yellow',
+    'orange',
+    'purple',
+    'teal',
+    'pink',
+    'indigo',
+    'lime',
+  ];
+  const shuffled = [...quizColors];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled.slice(0, numOptions);
+};
+
+/** Checks if question is valid or not.
+ * @param {number} quizId
+ * @param {string} question
+ * @param {number} timeLimit
+ * @param {number} points
+ * @param {Pick<OptionObj, 'answer' | 'correct'>[]} answerOptions
+ * @returns {boolean} - return true or false based on the conditions.
+ */
+const isQuestionValid = (
+  quizId: number,
+  question: string,
+  timeLimit: number,
+  points: number,
+  answerOptions: Pick<OptionObj, 'answer' | 'correct'>[]
+): boolean => {
+  if (question.length > 50 || question.length < 5) return false;
+  if (answerOptions.length > 6 || answerOptions.length < 2) return false;
+  if (timeLimit <= 0) return false;
+  if (points < 1 || points > 10) return false;
+
+  const map: Record<string, boolean> = {};
+  let correctOrNot = false;
+  for (const ans of answerOptions) {
+    const ansDesc = ans.answer;
+    if (ansDesc.length < 1 || ansDesc.length > 30) return false;
+    if (ans.correct === true) correctOrNot = true;
+    if (ansDesc in map) return false;
+    map[ansDesc] = true;
+  }
+  if (correctOrNot === false) return false;
+
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) return false;
+  if (quiz.timeLimit + timeLimit > 180) return false;
+  return true;
+};
+
+/** Gets the user from email
+ * The functions assume that email exists.
+ * @param {string} email - email to find the user
+ * @returns {UserObj}
+ */
+const getUserFromEmail = (email: string): UserObj => {
+  return data.users.find((user) => user.email === email);
+};
+
+/** Gets question from question id.
+ * @param {number} quizId
+ * @param {number} quesId
+ * @returns {QuestionObj | undefined}
+ */
+const getQuestionFromQuestionId = (quizId: number, quesId: number): QuestionObj | undefined => {
+  const quiz = getQuizFromQuizId(quizId);
+  return quiz.questions.find((ques) => ques.questionId === quesId);
+};
+
+/** Checks if new position is valid or not
+ * @param {number} quizId
+ * @param {number} quesId
+ * @param {number} newPosition
+ * @returns {boolean}
+ */
+const isNewPositionValid = (quizId: number, quesId: number, newPosition: number): boolean => {
+  const quiz = getQuizFromQuizId(quizId);
+  const quesPosition = quiz.questions.findIndex((ques) => ques.questionId === quesId);
+  if (quesPosition === -1 || newPosition < 0 || newPosition > quiz.questions.length - 1) {
+    return false;
+  }
+  if (quesPosition === newPosition) return false;
+  return true;
+};
+
+/** Returns a question based on the quiz title and description using the LLM API
+ * @param {string} title
+ * @param {string} description
+ * @returns {string} question
+ */
+const generateQuestion = (title: string, description: string): string => {
+  const res = request('POST', 'https://api-inference.huggingface.co/models/google/gemma-2-2b-it', {
+    headers: {
+      Authorization: `Bearer ${HUGGINGFACE_API_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    json: {
+      inputs: `Generate one relevant question on the topic "${title}"
+      based on the description "${description}".
+      The question must strictly be shorter than 50 letters.`,
+    },
+  });
+
+  const text = JSON.parse(res.body as string)[0].generated_text;
+
+  const sentences = text.split(/[.\n!]/);
+
+  for (const sentence of sentences) {
+    // Check if sentence contains a question mark
+    if (sentence.includes('?')) {
+      // Extract up to the first question mark
+      const match = sentence.trim().match(/^.*?\?/)[0];
+      if (match) {
+        // Clean quotes and extra spaces
+        const question = match
+          .trim()
+          .replace(/^["']|["']$/g, '')
+          .replace(/\*/g, '');
+        if (question.length >= 5 && question.length <= 50) return question;
+      }
+    }
+  }
+
+  return 'Question Not Found';
+};
+
+export {
+  post,
+  get,
+  put,
+  del,
+  getCurrentTime,
+  generateSession,
+  isEmailValid,
+  isEmailExists,
+  isAuthNameValid,
+  isPasswordValid,
+  isPasswordCorrect,
+  getUser,
+  isQuizNameValid,
+  getQuizFromQuizId,
+  randomColor,
+  isQuestionValid,
+  getUserFromEmail,
+  getQuestionFromQuestionId,
+  isNewPositionValid,
+  generateQuestion,
+};

@@ -1,4 +1,4 @@
-swagger: "2.0"
+swagger: '2.0'
 info:
   title: Toohak API
   description: |
@@ -6,14 +6,14 @@ info:
     All error strings are required to be clear descriptive message. The descriptive message won't change the marks you receive when being automarked as long as you make an attempt for each one to be custom, but they will improve the usability of the frontend.
     See the schema tab for greater explanations on each attribute of an object.
   version: 1.0.0
- 
+
 schemes:
   - http
 
 tags:
-  - name: "Iteration 2 (Using Iteration 1)"
+  - name: 'Iteration 2 (Using Iteration 1)'
     description: Iteration 2 routes that leverage work done in iteration 1
-  - name: "Iteration 2 (New)"
+  - name: 'Iteration 2 (New)'
     description: Iteration 2 routes that are new
   - name: "Iteration 3 (Modified)"
     description: Iteration 3 routes are a modification of iteration 1 and iteration 2 routes
@@ -24,7 +24,7 @@ components:
   prim:
     Error:
       type: string
-      example: "Specific error message here"
+      example: 'Specific error message here'
     Email:
       type: string
       example: yuchao.jiang@unsw.edu.au
@@ -66,7 +66,8 @@ components:
       enum: [NEXT_QUESTION, SKIP_COUNTDOWN, GO_TO_ANSWER, GO_TO_FINAL_RESULTS, END]
     State:
       type: string
-      enum: [LOBBY, QUESTION_COUNTDOWN, QUESTION_OPEN, QUESTION_CLOSE, ANSWER_SHOW, FINAL_RESULTS, END]
+      enum:
+        [LOBBY, QUESTION_COUNTDOWN, QUESTION_OPEN, QUESTION_CLOSE, ANSWER_SHOW, FINAL_RESULTS, END]
     Url:
       type: string
       example: http://google.com/some/image/path.jpg
@@ -126,7 +127,7 @@ components:
       description: 'Note: answers can be returned in any order'
     Colour:
       type: string
-      enum: [red, blue, green, yellow, purple, pink, orange] 
+      enum: [red, blue, green, yellow, purple, pink, orange]
       description: The colour of a particular question's answerOptions (generated randomly everytime a quiz question is created or updated). Colours only need to be updated on specific routes that clearly state this.
     Duration:
       type: integer
@@ -571,7 +572,7 @@ components:
         type: object
         properties:
           autoStartNum:
-            type: integer 
+            type: integer
             example: 3
             description: autostartNum is number of people to autostart the quiz once that number of people join. If this number is 0, then no auto start will occur.
     QuizGameMutateIter3:
@@ -697,9 +698,9 @@ components:
 
     PlayerJoin:
       type: object
-      properties: 
+      properties:
         playerId:
-          $ref: '#/components/prim/PlayerId'          
+          $ref: '#/components/prim/PlayerId'
     PlayerStatus:
       type: object
       properties:
@@ -713,14 +714,13 @@ components:
       $ref: '#/components/group/ResultsFinal'
 
 paths:
-
   /v1/admin/auth/register:
     post:
       summary: Register a new admin user
       description: Takes in information about a new admin user and registers them in the system. This route is not relevant to guests who want to play a particular quiz, but is used for the creation of accounts of people who manage quizzes.
       tags:
         # - "By Topic: Access Management"
-        - "Iteration 2 (Using Iteration 1)"
+        - 'Iteration 2 (Using Iteration 1)'
       parameters:
         - $ref: '#/components/body/Register'
       responses:
@@ -741,14 +741,14 @@ paths:
             - Password does not contain at least one number and at least one letter
           schema:
             $ref: '#/components/return/Error'
-                
+
   /v1/admin/auth/login:
     post:
       summary: Login an admin user
-      description: Takes in information about an admin user to determine if they can log in to manage quizzes. This route is not relevant to guests who want to play a particular quiz, but is used for the creation of accounts of people who manage quizzes. 
+      description: Takes in information about an admin user to determine if they can log in to manage quizzes. This route is not relevant to guests who want to play a particular quiz, but is used for the creation of accounts of people who manage quizzes.
       tags:
         # - "By Topic: Access Management"
-        - "Iteration 2 (Using Iteration 1)"
+        - 'Iteration 2 (Using Iteration 1)'
       parameters:
         - $ref: '#/components/body/Login'
       responses:
@@ -770,7 +770,7 @@ paths:
       description: Should be called with a session that is returned after either a login or register has been made.
       tags:
         # - "By Topic: Access Management"
-        - "Iteration 2 (New)"
+        - 'Iteration 2 (New)'
       parameters:
         - $ref: '#/components/header/Session'
       responses:
@@ -789,7 +789,7 @@ paths:
       description: For the given admin user that is logged in, return all of the relevant details.
       tags:
         # - "By Topic: Access Management"
-        - "Iteration 2 (Using Iteration 1)"
+        - 'Iteration 2 (Using Iteration 1)'
       parameters:
         - $ref: '#/components/header/Session'
       responses:
@@ -809,7 +809,7 @@ paths:
       description: Given a set of properties, update those properties of this logged in admin user.
       tags:
         # - "By Topic: Access Management"
-        - "Iteration 2 (Using Iteration 1)"
+        - 'Iteration 2 (Using Iteration 1)'
       parameters:
         - $ref: '#/components/header/Session'
         - $ref: '#/components/body/UserDetailsPutIter3'
@@ -833,14 +833,14 @@ paths:
             - NameLast is less than 2 characters or more than 20 characters
           schema:
             $ref: '#/components/return/Error'
-  
+
   /v1/admin/user/password:
     put:
       summary: Update the password of this admin user.
       description: Given details relating to a password change, update the password of a logged in user.
       tags:
         # - "By Topic: Access Management"
-        - "Iteration 2 (Using Iteration 1)"
+        - 'Iteration 2 (Using Iteration 1)'
       parameters:
         - $ref: '#/components/header/Session'
         - $ref: '#/components/body/UserPasswordIter3'
@@ -863,9 +863,6 @@ paths:
             - New Password does not contain at least one number and at least one letter
           schema:
             $ref: '#/components/return/Error'
-        
-
-
 
   /v1/admin/quiz/list:
     get:
@@ -873,7 +870,7 @@ paths:
       description: Provide a list of all quizzes that are owned by the currently logged in user
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 2 (Using Iteration 1)"
+        - 'Iteration 2 (Using Iteration 1)'
       parameters:
         - $ref: '#/components/header/Session'
       responses:
@@ -892,7 +889,7 @@ paths:
       description: Given basic details about a new quiz, create one for the logged in user
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 2 (Using Iteration 1)"
+        - 'Iteration 2 (Using Iteration 1)'
       parameters:
         - $ref: '#/components/header/Session'
         - $ref: '#/components/body/QuizNewIter3'
@@ -919,10 +916,10 @@ paths:
     delete:
       summary: Delete a quiz
       description: |
-       - Given a particular quiz, delete a quiz
+        - Given a particular quiz, delete a quiz
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 2 (Using Iteration 1)"
+        - 'Iteration 2 (Using Iteration 1)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/header/Session'
@@ -944,7 +941,7 @@ paths:
       description: Get all of the relevant information about the current quiz including questions
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 2 (Using Iteration 1)"
+        - 'Iteration 2 (Using Iteration 1)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/header/Session'
@@ -1020,7 +1017,7 @@ paths:
       description: Update the name of the relevant quiz
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 2 (Using Iteration 1)"
+        - 'Iteration 2 (Using Iteration 1)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/header/Session'
@@ -1053,7 +1050,7 @@ paths:
       description: Update the description of the relevant quiz
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 2 (Using Iteration 1)"
+        - 'Iteration 2 (Using Iteration 1)'
       parameters:
         - $ref: '#/components/header/Session'
         - $ref: '#/components/path/QuizId'
@@ -1120,7 +1117,7 @@ paths:
       description: Transfer ownership of a quiz to a different user based on their email
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 2 (New)"
+        - 'Iteration 2 (New)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/header/Session'
@@ -1191,7 +1188,7 @@ paths:
         When this route is called, and a question is created, the timeLastEdited is set as the same as the created time, and the colours of all answers of that question are randomly generated.
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 2 (New)"
+        - 'Iteration 2 (New)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/header/Session'
@@ -1276,7 +1273,7 @@ paths:
         This suggestion should be based on the quiz name and description.
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 2 (New)"
+        - 'Iteration 2 (New)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/header/Session'
@@ -1304,7 +1301,7 @@ paths:
         When this route is called, the last edited time is updated, and the colours of all answers of that question are randomly generated.
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 2 (New)"
+        - 'Iteration 2 (New)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/path/QuestionId'
@@ -1342,7 +1339,7 @@ paths:
       description: Delete a particular question from a quiz
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 2 (New)"
+        - 'Iteration 2 (New)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/path/QuestionId'
@@ -1449,17 +1446,17 @@ paths:
   /v1/admin/quiz/{quizid}/question/{questionid}/move:
     put:
       summary: Move a quiz question
-      description: | 
-       - Move a question from one particular position in the quiz to another
-       - When this route is called, the timeLastEdited is updated
+      description: |
+        - Move a question from one particular position in the quiz to another
+        - When this route is called, the timeLastEdited is updated
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 2 (New)"
+        - 'Iteration 2 (New)'
       parameters:
-       - $ref: '#/components/path/QuizId'
-       - $ref: '#/components/path/QuestionId'
-       - $ref: '#/components/header/Session'
-       - $ref: '#/components/body/QuizQuestionMoveIter3'
+        - $ref: '#/components/path/QuizId'
+        - $ref: '#/components/path/QuestionId'
+        - $ref: '#/components/header/Session'
+        - $ref: '#/components/body/QuizQuestionMoveIter3'
       responses:
         200:
           description: OK
@@ -1801,15 +1798,18 @@ paths:
       description: Wipe all details (users, quizzes) back to the beggining as if the data structure is fresh.
       tags:
         # - "By Topic: Other"
-        - "Iteration 2 (Using Iteration 1)"
+        - 'Iteration 2 (Using Iteration 1)'
       responses:
         200:
           description: OK
           schema:
             $ref: '#/components/return/Empty'
+<<<<<<< HEAD
 
 securityDefinitions:
   Iteration 3 Session Authentication:
     type: apiKey
     name: session
     in: header
+=======
+>>>>>>> 62e9627b17839d704af9e4a71f581bc445cd2af7
