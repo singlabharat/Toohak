@@ -1804,12 +1804,9 @@ paths:
           description: OK
           schema:
             $ref: '#/components/return/Empty'
-<<<<<<< HEAD
 
 securityDefinitions:
   Iteration 3 Session Authentication:
     type: apiKey
     name: session
     in: header
-=======
->>>>>>> 62e9627b17839d704af9e4a71f581bc445cd2af7
