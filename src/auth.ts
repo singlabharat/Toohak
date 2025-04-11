@@ -68,21 +68,21 @@ const adminAuthRegister = (
  *
  */
 
-const adminAuthLogin = (email: string, password: string): ErrorObj | UserSessionObj => {
+const adminAuthLogin = (email: string, password: string): UserSessionObj => {
   const data = getData();
 
   if (!isEmailExists(email)) {
-    return { error: 'Email address does not exist' };
+    throw new Error('Email address does not exist');
   }
   const user = getUserFromEmail(email);
 
   if (!user) {
-    return { error: 'User not found' };
+    throw new Error('User not found');
   }
 
   if (!isPasswordCorrect(email, password)) {
     user.numFailedPasswordsSinceLastLogin++;
-    return { error: 'Password is not correct for the given email' };
+    throw new Error('Password is not correct for the given email');
   }
 
   user.numSuccessfulLogins++;
@@ -168,29 +168,27 @@ const adminUserPasswordUpdate = (
   session: string,
   oldPassword: string,
   newPassword: string
-): EmptyObj | ErrorObj => {
+): EmptyObj => {
   const user = getUser(session);
 
   if (!user) {
-    return { error: 'Session is empty or invalid' };
+    throw new Error('Session is empty or invalid');
   }
 
   if (!isPasswordCorrect(user.email, oldPassword)) {
-    return { error: 'Old password isnt the correct old password' };
+    throw new Error('the old password isnt the correct old password');
   }
 
   if (oldPassword === newPassword) {
-    return { error: 'Old and new password match' };
+    throw new Error('old and new password match');
   }
 
   if (user.passwordsUsed.includes(newPassword)) {
-    return { error: 'New password has been used before' };
+    throw new Error('This new password has been used before');
   }
 
   if (!isPasswordValid(newPassword)) {
-    return {
-      error: 'Invalid new password',
-    };
+    throw new Error('new password is invalid');
   }
 
   user.password = newPassword;
@@ -204,15 +202,15 @@ const adminUserPasswordUpdate = (
  *
  * @param {string} session - The session ID to invalidate.
  *
- * @returns {EmptyObj | ErrorObj} - EmptyObj if successful, ErrorObj if the session is invalid.
+ * @returns {EmptyObj} - EmptyObj if successful
  */
 
-const adminAuthLogout = (session: string): EmptyObj | ErrorObj => {
+const adminAuthLogout = (session: string): EmptyObj => {
   const data = getData();
 
   const userId = data.sessionMap[session];
   if (!userId) {
-    return { error: 'Session is empty or invalid' };
+    throw new Error('Session is empty or invalid');
   }
 
   delete data.sessionMap[session];
