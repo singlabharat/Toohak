@@ -28,11 +28,11 @@ const adminAuthRegister = (
   password: string,
   nameFirst: string,
   nameLast: string
-): ErrorObj | UserSessionObj => {
-  if (!isEmailValid(email)) return { error: 'Email not valid!' };
-  if (isEmailExists(email)) return { error: 'Email already used by another user!' };
-  if (!isAuthNameValid(nameFirst) || !isAuthNameValid(nameLast)) return { error: 'Name not valid' };
-  if (!isPasswordValid(password)) return { error: 'Password not valid!' };
+): UserSessionObj => {
+  if (!isEmailValid(email)) throw new Error('Email not valid!' );
+  if (isEmailExists(email)) throw new Error('Email already used by another user!');
+  if (!isAuthNameValid(nameFirst) || !isAuthNameValid(nameLast)) throw new Error('Name not valid');
+  if (!isPasswordValid(password)) throw new Error('Password not valid!');
 
   const data = getData();
   const userId = data.users.length + 1;
