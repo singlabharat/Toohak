@@ -296,6 +296,7 @@ app.put(
         session,
         questionBody
       );
+      saveData();
       res.status(200).json(result);
     } catch (e) {
       const error = e.message;

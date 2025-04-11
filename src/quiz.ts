@@ -324,7 +324,7 @@ const adminQuizQuestionUpdate = (
   questionId: number,
   session: string,
   questionBody: QuestionObj
-): ErrorObj | EmptyObj => {
+): EmptyObj => {
   const user = getUser(session);
   if (!user) throw new Error('Session invalid!');
 
@@ -347,7 +347,7 @@ const adminQuizQuestionUpdate = (
     )
   ) {
     quiz.timeLimit += ques.timeLimit;
-    return { error: 'Question Invalid!' };
+    throw new Error('Question Invalid!');
   }
 
   ques.question = questionBody.question;
