@@ -79,16 +79,13 @@ app.get('/echo', (req: Request, res: Response) => {
 
 app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
   const { email, password, nameFirst, nameLast } = req.body;
-
-  const result = adminAuthRegister(email, password, nameFirst, nameLast);
-
-  if ('error' in result) {
-    res.status(400).json(result);
-    return;
+  try {
+    const result = adminAuthRegister(email, password, nameFirst, nameLast);
+    res.status(200).json(result);
+    saveData();
+  } catch (e) {
+    return res.status(400).json({ error: e.message });
   }
-
-  res.status(200).json(result);
-  saveData();
 });
 
 // Server function for adminUserDetails

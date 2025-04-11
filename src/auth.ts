@@ -29,9 +29,9 @@ const adminAuthRegister = (
   nameFirst: string,
   nameLast: string
 ): UserSessionObj => {
-  if (!isEmailValid(email)) throw new Error('Email not valid!' );
+  if (!isEmailValid(email)) throw new Error('Email not valid!');
   if (isEmailExists(email)) throw new Error('Email already used by another user!');
-  if (!isAuthNameValid(nameFirst) || !isAuthNameValid(nameLast)) throw new Error('Name not valid');
+  if (!isAuthNameValid(nameFirst) || !isAuthNameValid(nameLast)) throw new Error('Name not valid!');
   if (!isPasswordValid(password)) throw new Error('Password not valid!');
 
   const data = getData();
