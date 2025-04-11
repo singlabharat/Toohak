@@ -165,7 +165,7 @@ const adminQuizDescriptionUpdate = (
 const adminQuizList = (session: string): ErrorObj | QuizListObj => {
   const user = getUser(session);
 
-  if (!user) return { error: 'User does not exist!' };
+  if (!user) throw new Error('User not valid!');
 
   const data = getData();
   const quizzes = [];
