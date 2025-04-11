@@ -18,7 +18,6 @@ import { clear } from '../other';
 import { adminQuizCreate } from '../quiz';
 import { adminQuizQuestionCreate } from '../question';
 
-
 beforeEach(() => {
   clear();
 });

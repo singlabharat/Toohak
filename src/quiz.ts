@@ -159,7 +159,6 @@ const adminQuizList = (session: string): ErrorObj | QuizListObj => {
 
   if (!user) return { error: 'User does not exist!' };
 
-  const data = getData();
   const quizzes = [];
 
   for (const quizId of user.ownedQuizzes) {

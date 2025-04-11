@@ -709,6 +709,30 @@ describe('adminQuizTransfer', () => {
       );
       expect(res.statusCode).toStrictEqual(200);
       expect(res.body).toStrictEqual({});
+
+      // checking that the new owner owns the quiz
+      // logging in first
+      const newOwnerSession = post(
+        '/v1/admin/auth/login',
+        {},
+        {
+          email: 'janedoe@gmail.com',
+          password: 'AnotherPassword@1234',
+        }
+      ).body.session;
+
+      const quizInfo = get(`/v1/admin/quiz/${quizId}`, { session: newOwnerSession });
+      expect(quizInfo.statusCode).toBe(200);
+      expect(quizInfo.body).toStrictEqual({
+        quizId,
+        name: 'quizTest',
+        timeCreated: expect.any(Number),
+        timeLastEdited: expect.any(Number),
+        description: 'this is a quiz used for testing adminQuizTransfer',
+        numQuestions: 0,
+        questions: [],
+        timeLimit: 0,
+      });
     });
   });
 
