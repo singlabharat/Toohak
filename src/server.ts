@@ -280,6 +280,7 @@ app.post('/v1/admin/quiz/:quizId/question', (req: Request, res: Response) => {
 });
 
 // Server function for adminQuizQuestionUpdate
+
 app.put(
   '/v1/admin/quiz/:quizId/question/:questionId',
   (req: Request, res: Response) => {
@@ -288,19 +289,20 @@ app.put(
     const questionId = parseInt(req.params.questionId);
     const questionBody = req.body.questionBody;
 
-    const result = adminQuizQuestionUpdate(
-      quizId,
-      questionId,
-      session,
-      questionBody
-    );
-    if ('error' in result) {
-      if (result.error.includes('Session')) return res.status(401).json(result);
-      if (result.error.includes('Quiz')) return res.status(403).json(result);
-      return res.status(400).json(result);
+    try {
+      const result = adminQuizQuestionUpdate(
+        quizId,
+        questionId,
+        session,
+        questionBody
+      );
+      res.status(200).json(result);
+    } catch (e) {
+      const error = e.message;
+      if (error.includes('Session')) return res.status(401).json({ error });
+      if (error.includes('Quiz')) return res.status(403).json({ error });
+      return res.status(400).json({ error });
     }
-
-    return res.status(200).json(result);
   }
 );
 
