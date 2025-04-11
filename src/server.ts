@@ -23,13 +23,17 @@ import {
   adminQuizCreate,
   adminQuizNameUpdate,
   adminQuizDescriptionUpdate,
-  adminQuizQuestionCreate,
+  adminQuizTransfer,
+} from './quiz';
+
+import {
   adminQuizQuestionUpdate,
   adminQuizQuestionMove,
   adminQuizQuestionDelete,
-  adminQuizTransfer,
   adminQuizQuestionSuggestion,
-} from './quiz';
+  adminQuizQuestionCreate,
+} from './question';
+
 import { clear } from './other';
 import { loadData, saveData } from './dataStore';
 // import request from 'sync-request-curl';
