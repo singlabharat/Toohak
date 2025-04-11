@@ -171,15 +171,12 @@ app.delete('/v1/clear', (req: Request, res: Response) => {
 
 app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
   const session = req.headers.session as string;
-
-  const result = adminQuizList(session);
-
-  if ('error' in result) {
-    res.status(401).json(result);
-    return;
+  try {
+    const result = adminQuizList(session);
+    res.status(200).json(result);
+  } catch (e) {
+    return res.status(401).json({ error: e.message});
   }
-
-  res.status(200).json(result);
 });
 
 // Server function for adminQuizRemove
