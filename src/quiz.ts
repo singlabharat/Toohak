@@ -163,7 +163,7 @@ const adminQuizList = (session: string): ErrorObj | QuizListObj => {
   const quizzes = [];
 
   for (const quizId of user.ownedQuizzes) {
-    const quiz = data.quizzes.find((q) => q.quizId === quizId);
+    const quiz = getQuizFromQuizId(quizId);
 
     quizzes.push({
       quizId: quiz.quizId,
