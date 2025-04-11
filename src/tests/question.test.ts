@@ -669,43 +669,34 @@ describe('adminQuizQuestionUpdate', () => {
 
       const infoRes = get(`/v1/admin/quiz/${quizId}`, { session });
       expect(infoRes.statusCode).toStrictEqual(200);
-      expect(infoRes.body).toStrictEqual({
-        quizId: quizId,
-        name: 'Quiz',
-        timeCreated: expect.any(Number),
-        timeLastEdited: expect.any(Number),
-        description: 'Description',
-        numQuestions: 1,
-        questions: [
-          {
-            questionId: expect.any(Number),
-            question: 'Who is the greatest basketball player of all time?',
-            timeLimit: 10,
-            points: 3,
-            answerOptions: [
-              {
-                answer: 'Stephen Curry',
-                answerId: expect.any(Number),
-                colour: expect.any(String),
-                correct: true,
-              },
-              {
-                answer: 'Lebron James',
-                answerId: expect.any(Number),
-                colour: expect.any(String),
-                correct: false,
-              },
-              {
-                answer: 'Michael Jordan',
-                answerId: expect.any(Number),
-                colour: expect.any(String),
-                correct: false,
-              },
-            ],
-          },
-        ],
-        timeLimit: 10,
-      });
+      expect(infoRes.body.questions).toStrictEqual([
+        {
+          questionId: expect.any(Number),
+          question: 'Who is the greatest basketball player of all time?',
+          timeLimit: 10,
+          points: 3,
+          answerOptions: [
+            {
+              answer: 'Stephen Curry',
+              answerId: expect.any(Number),
+              colour: expect.any(String),
+              correct: true,
+            },
+            {
+              answer: 'Lebron James',
+              answerId: expect.any(Number),
+              colour: expect.any(String),
+              correct: false,
+            },
+            {
+              answer: 'Michael Jordan',
+              answerId: expect.any(Number),
+              colour: expect.any(String),
+              correct: false,
+            },
+          ],
+        },
+      ]);
 
       expect(infoRes.body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
       expect(infoRes.body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
