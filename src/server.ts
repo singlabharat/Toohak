@@ -175,7 +175,7 @@ app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
     const result = adminQuizList(session);
     res.status(200).json(result);
   } catch (e) {
-    return res.status(401).json({ error: e.message});
+    return res.status(401).json({ error: e.message });
   }
 });
 
