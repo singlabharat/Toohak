@@ -114,15 +114,13 @@ app.get('/v1/admin/user/details', (req: Request, res: Response) => {
 app.post('/v1/admin/auth/login', (req: Request, res: Response) => {
   const { email, password } = req.body;
 
-  const result = adminAuthLogin(email, password);
-
-  if ('error' in result) {
-    res.status(400).json(result);
-    return;
+  try {
+    const result = adminAuthLogin(email, password);
+    res.status(200).json({ session: result.session });
+    saveData();
+  } catch (e) {
+    res.status(400).json({ error: e.message });
   }
-
-  res.status(200).json({ session: result.session });
-  saveData();
 });
 
 // Server function for adminUserDetailsUpdate
@@ -151,19 +149,17 @@ app.put('/v1/admin/user/password', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const { oldPassword, newPassword } = req.body;
 
-  const result = adminUserPasswordUpdate(session, oldPassword, newPassword);
-
-  if ('error' in result) {
-    if (result.error.includes('Session')) {
-      res.status(401).json(result);
-      return;
+  try {
+    adminUserPasswordUpdate(session, oldPassword, newPassword);
+    res.status(200).json({});
+    saveData();
+  } catch (e) {
+    if (e.message.includes('Session')) {
+      res.status(401).json({ error: e.message });
+    } else {
+      res.status(400).json({ error: e.message });
     }
-    res.status(400).json(result);
-    return;
   }
-
-  res.status(200).json({});
-  saveData();
 });
 
 // Server function for clear
@@ -343,15 +339,17 @@ app.put(
 // server function for adminAuthLogout
 app.post('/v1/admin/auth/logout', (req: Request, res: Response) => {
   const session = req.headers.session as string;
-  const result = adminAuthLogout(session);
-
-  if ('error' in result) {
-    res.status(401).json(result);
-    return;
+  try {
+    adminAuthLogout(session);
+    res.status(200).json({});
+    saveData();
+  } catch (e) {
+    if (e.message.includes('Session')) {
+      res.status(401).json({ error: e.message });
+    } else {
+      res.status(400).json({ error: e.message });
+    }
   }
-
-  res.status(200).json(result);
-  saveData();
 });
 
 // server function for adminQuizQuestionDelete
@@ -362,24 +360,19 @@ app.delete(
     const quizId = parseInt(req.params.quizId);
     const questionId = parseInt(req.params.questionId);
 
-    const result = adminQuizQuestionDelete(session, quizId, questionId);
-
-    if ('error' in result) {
-      if (result.error.includes('Session')) {
-        res.status(401).json(result);
-      } else if (
-        result.error.includes('Quiz') ||
-        result.error.includes('owner')
-      ) {
-        res.status(403).json(result);
+    try {
+      adminQuizQuestionDelete(session, quizId, questionId);
+      res.status(200).json({});
+      saveData();
+    } catch (e) {
+      if (e.message.includes('Session')) {
+        res.status(401).json({ error: e.message });
+      } else if (e.message.includes('Quiz') || e.message.includes('owner')) {
+        res.status(403).json({ error: e.message });
       } else {
-        res.status(400).json(result);
+        res.status(400).json({ error: e.message });
       }
-      return;
     }
-
-    res.status(200).json(result);
-    saveData();
   }
 );
 
@@ -389,23 +382,19 @@ app.post('/v1/admin/quiz/:quizId/transfer', (req: Request, res: Response) => {
   const quizId = parseInt(req.params.quizId);
   const { userEmail } = req.body;
 
-  const result = adminQuizTransfer(session, quizId, userEmail);
-
-  if ('error' in result) {
-    if (result.error.includes('Session')) {
-      res.status(401).json(result);
-      return;
+  try {
+    const result = adminQuizTransfer(session, quizId, userEmail);
+    res.status(200).json(result);
+    saveData();
+  } catch (e) {
+    if (e.message.includes('Session')) {
+      res.status(401).json({ error: e.message });
+    } else if (e.message.includes('own') || e.message.includes('exist')) {
+      res.status(403).json({ error: e.message });
+    } else {
+      res.status(400).json({ error: e.message });
     }
-    if (result.error.includes('own') || result.error.includes('exist')) {
-      res.status(403).json(result);
-      return;
-    }
-    res.status(400).json(result);
-    return;
   }
-
-  res.status(200).json(result);
-  saveData();
 });
 
 // Server function for adminQuizQuestionSuggestion
