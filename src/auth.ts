@@ -9,6 +9,7 @@ import {
   isPasswordValid,
   getUser,
   generateSession,
+  getUserFromEmail,
 } from './helper';
 
 /**
@@ -73,7 +74,7 @@ const adminAuthLogin = (email: string, password: string): ErrorObj | UserSession
   if (!isEmailExists(email)) {
     return { error: 'Email address does not exist' };
   }
-  const user = data.users.find((user) => user.email === email);
+  const user = getUserFromEmail(email);
 
   if (!user) {
     return { error: 'User not found' };

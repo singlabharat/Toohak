@@ -15,7 +15,8 @@ import {
   generateQuestion,
 } from '../helper';
 import { clear } from '../other';
-import { adminQuizCreate, adminQuizQuestionCreate } from '../quiz';
+import { adminQuizCreate } from '../quiz';
+import { adminQuizQuestionCreate } from '../question';
 
 beforeEach(() => {
   clear();
