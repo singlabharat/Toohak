@@ -417,7 +417,7 @@ app.get(
 app.put('/v1/admin/quiz/:quizId/thumbnail', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
-  const thumbnail = req.body.thumbnail;
+  const thumbnail = req.body.thumbnailUrl as string;
   try {
     const result = adminQuizThumbnailUpdate(session, quizId, thumbnail);
     res.status(200).json(result);

@@ -386,6 +386,7 @@ describe('adminQuizInfo', () => {
         numQuestions: 0,
         questions: [],
         timeLimit: 0,
+        thumbnailUrl: '',
       });
       const res2 = get(`/v1/admin/quiz/${quizId2}`, { session: session2 });
       expect(res2.statusCode).toBe(200);
@@ -398,6 +399,7 @@ describe('adminQuizInfo', () => {
         numQuestions: 0,
         questions: [],
         timeLimit: 0,
+        thumbnailUrl: '',
       });
     });
   });
@@ -509,6 +511,7 @@ describe('adminQuizNameUpdate', () => {
         numQuestions: 0,
         questions: [],
         timeLimit: 0,
+        thumbnailUrl: '',
       });
       expect(body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
       expect(body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
@@ -732,6 +735,7 @@ describe('adminQuizTransfer', () => {
         numQuestions: 0,
         questions: [],
         timeLimit: 0,
+        thumbnailUrl: '',
       });
     });
   });
@@ -863,7 +867,7 @@ describe('adminQuizThumbnailUpdate', () => {
   describe('Successful cases', () => {
     test('Succesfully updates the thumbnail of the quiz.', () => {
       const timeNow = getCurrentTime();
-      const res = post(
+      const res = put(
         `/v1/admin/quiz/${quizId}/thumbnail`,
         { session },
         {
@@ -895,7 +899,7 @@ describe('adminQuizThumbnailUpdate', () => {
   });
   describe('Failure cases', () => {
     test('Returns error when thumbnailUrl does not end with jpg, jpeg, png', () => {
-      const res = post(
+      const res = put(
         `/v1/admin/quiz/${quizId}/thumbnail`,
         { session },
         {
@@ -906,7 +910,7 @@ describe('adminQuizThumbnailUpdate', () => {
       expect(res.statusCode).toStrictEqual(400);
     });
     test('Returns error when thumbnailUrl does not begin with http:// or https://', () => {
-      const res = post(
+      const res = put(
         `/v1/admin/quiz/${quizId}/thumbnail`,
         { session },
         {
@@ -917,7 +921,7 @@ describe('adminQuizThumbnailUpdate', () => {
       expect(res.statusCode).toStrictEqual(400);
     });
     test('Returns error when session is empty', () => {
-      const res = post(
+      const res = put(
         `/v1/admin/quiz/${quizId}/thumbnail`,
         { session: '' },
         {
@@ -925,10 +929,10 @@ describe('adminQuizThumbnailUpdate', () => {
         }
       );
       expect(res.body).toStrictEqual({ error: expect.any(String) });
-      expect(res.statusCode).toStrictEqual(400);
+      expect(res.statusCode).toStrictEqual(401);
     });
     test('Returns error when quizId is not valid', () => {
-      const res = post(
+      const res = put(
         `/v1/admin/quiz/${quizId + 1}/thumbnail`,
         { session },
         {
@@ -936,7 +940,7 @@ describe('adminQuizThumbnailUpdate', () => {
         }
       );
       expect(res.body).toStrictEqual({ error: expect.any(String) });
-      expect(res.statusCode).toStrictEqual(400);
+      expect(res.statusCode).toStrictEqual(403);
     });
   });
 });

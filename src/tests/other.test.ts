@@ -2,6 +2,7 @@ import { del, post, get } from '../helper';
 
 describe('clear', () => {
   test('Clear resets user data, allowing re-registration with same email', () => {
+    del('/v1/clear', {});
     const res1 = post(
       '/v1/admin/auth/register',
       {},

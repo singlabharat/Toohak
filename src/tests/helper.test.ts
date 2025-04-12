@@ -198,6 +198,7 @@ describe('Helper Functions', () => {
           numQuestions: 0,
           questions: [],
           timeLimit: 0,
+          thumbnailUrl: ''
         });
       });
     });

@@ -314,7 +314,7 @@ const adminQuizThumbnailUpdate = (
   const quiz = getQuizFromQuizId(quizId);
   if (!quiz) throw new Error('Quiz does not exists!');
 
-  thumbnail = thumbnail.toLowerCase();
+  thumbnail = thumbnail.trim().toLowerCase();
   if (!thumbnail.endsWith('jpg') && !thumbnail.endsWith('jpeg') && !thumbnail.endsWith('png')) {
     throw new Error('Thumbnail invalid!');
   }
