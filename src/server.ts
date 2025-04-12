@@ -101,7 +101,7 @@ app.get('/v1/admin/user/details', (req: Request, res: Response) => {
     const result = adminUserDetails(session);
     res.status(200).json(result);
   } catch (error) {
-    return res.status(401).json({ error });
+    return res.status(401).json({ error: error.message });
   }
 });
 
@@ -129,8 +129,8 @@ app.put('/v1/admin/user/details', (req: Request, res: Response) => {
     saveData();
     res.status(200).json(result);
   } catch (error) {
-    if (error.includes('Session')) return res.status(401).json({ error });
-    return res.status(400).json({ error });
+    if (error.message.includes('Session')) return res.status(401).json({ error: error.message });
+    return res.status(400).json({ error: error.message });
   }
 });
 
@@ -264,9 +264,9 @@ app.post('/v1/admin/quiz/:quizId/question', (req: Request, res: Response) => {
     saveData();
     res.status(200).json(result);
   } catch (error) {
-    if (error.includes('Session')) return res.status(401).json({ error });
-    if (error.includes('Quiz')) return res.status(403).json({ error });
-    return res.status(400).json({ error });
+    if (error.message.includes('Session')) return res.status(401).json({ error: error.message });
+    if (error.message.includes('Quiz')) return res.status(403).json({ error: error.message });
+    return res.status(400).json({ error: error.message });
   }
 });
 
@@ -301,9 +301,9 @@ app.put('/v1/admin/quiz/:quizId/question/:questionId/move', (req: Request, res: 
     saveData();
     res.status(200).json(result);
   } catch (error) {
-    if (error.includes('Session')) return res.status(401).json({ error });
-    if (error.includes('Quiz')) return res.status(403).json({ error });
-    return res.status(400).json({ error });
+    if (error.message.includes('Session')) return res.status(401).json({ error: error.message });
+    if (error.message.includes('Quiz')) return res.status(403).json({ error: error.message });
+    return res.status(400).json({ error: error.message });
   }
 });
 
