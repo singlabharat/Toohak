@@ -1,4 +1,4 @@
-import { EmptyObj, ErrorObj, UserObj, UserDetailsObj, UserSessionObj } from './interface';
+import { EmptyObj, UserObj, UserDetailsObj, UserSessionObj } from './interface';
 import { getData } from './dataStore';
 
 import {
