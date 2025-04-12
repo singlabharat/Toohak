@@ -22,14 +22,13 @@ import {
  *  {integer} points - How many points the player(s) will get for getting the question correct
  *  {array} answerOptions - Array of OptionObj
  *
- * @returns {object} ErrorObj - If any errors are encounters| QuestionIdObj -
- * Unique identifier for the quest made
+ * @returns {object} Unique identifier for the question made
  */
 const adminQuizQuestionCreate = (
   session: string,
   quizId: number,
   questionBody: QuestionObj
-): ErrorObj | QuestionIdObj => {
+): QuestionIdObj => {
   const user = getUser(session);
   if (!user) {
     throw new Error('Session invalid');
@@ -141,14 +140,14 @@ const adminQuizQuestionUpdate = (
  * @param {integer} questionId - Identifies the question the user wants to move
  * @param {integer} newPosition - New position user wants to move specified question into
  *
- * @returns {object} EmptyObj - If question successfully moved  | ErrorObj - if error encountered
+ * @returns {object} EmptyObj - If question successfully moved
  */
 const adminQuizQuestionMove = (
   session: string,
   quizId: number,
   questionId: number,
   newPosition: number
-): EmptyObj | ErrorObj => {
+): EmptyObj => {
   const user = getUser(session);
   if (!user) {
     throw new Error('Session invalid');
