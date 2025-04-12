@@ -831,3 +831,112 @@ describe('adminQuizTransfer', () => {
     });
   });
 });
+
+// --------------------------------------
+// Testing for adminQuizThumbnailUpdate
+// --------------------------------------
+describe('adminQuizThumbnailUpdate', () => {
+  let session: string;
+  let quizId: number;
+  beforeEach(() => {
+    const user = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'maanit@gmail.com',
+        password: 'Apple@123',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
+      }
+    );
+    session = user.body.session;
+    const quiz = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'Australia',
+        description: 'Quiz about Australia.',
+      }
+    );
+    quizId = quiz.body.quizId;
+  });
+  describe('Successful cases', () => {
+    test('Succesfully updates the thumbnail of the quiz.', () => {
+      const timeNow = getCurrentTime();
+      const res = post(
+        `/v1/admin/quiz/${quizId}/thumbnail`,
+        { session },
+        {
+          thumbnailUrl: 'http://google.com/some/image/path.jpg'
+        }
+      );
+      expect(res.body).toStrictEqual({});
+      expect(res.statusCode).toStrictEqual(200);
+
+      const quizInfo = get(
+        `/v1/admin/quiz/${quizId}`,
+        { session }
+      );
+      expect(quizInfo.statusCode).toBe(200);
+      expect(quizInfo.body).toStrictEqual({
+        quizId: quizId,
+        name: 'Australia',
+        timeCreated: expect.any(Number),
+        timeLastEdited: expect.any(Number),
+        description: 'Quiz about Australia.',
+        numQuestions: 0,
+        questions: [],
+        timeLimit: 0,
+        thumbnailUrl: 'http://google.com/some/image/path.jpg',
+      });
+      expect(quizInfo.body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
+      expect(quizInfo.body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
+    });
+  });
+  describe('Failure cases', () => {
+    test('Returns error when thumbnailUrl does not end with jpg, jpeg, png', () => {
+      const res = post(
+        `/v1/admin/quiz/${quizId}/thumbnail`,
+        { session },
+        {
+          thumbnailUrl: 'http://google.com/some/image/path.balle'
+        }
+      );
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+      expect(res.statusCode).toStrictEqual(400);
+    });
+    test('Returns error when thumbnailUrl does not begin with http:// or https://', () => {
+      const res = post(
+        `/v1/admin/quiz/${quizId}/thumbnail`,
+        { session },
+        {
+          thumbnailUrl: 'htp://google.com/some/image/path.jpg'
+        }
+      );
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+      expect(res.statusCode).toStrictEqual(400);
+    });
+    test('Returns error when session is empty', () => {
+      const res = post(
+        `/v1/admin/quiz/${quizId}/thumbnail`,
+        { session: '' },
+        {
+          thumbnailUrl: 'http://google.com/some/image/path.jpg'
+        }
+      );
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+      expect(res.statusCode).toStrictEqual(400);
+    });
+    test('Returns error when quizId is not valid', () => {
+      const res = post(
+        `/v1/admin/quiz/${quizId + 1}/thumbnail`,
+        { session },
+        {
+          thumbnailUrl: 'http://google.com/some/image/path.jpg'
+        }
+      );
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+      expect(res.statusCode).toStrictEqual(400);
+    });
+  });
+});
