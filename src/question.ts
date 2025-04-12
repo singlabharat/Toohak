@@ -93,16 +93,16 @@ const adminQuizQuestionUpdate = (
   questionId: number,
   session: string,
   questionBody: QuestionObj
-): ErrorObj | EmptyObj => {
+): EmptyObj => {
   const user = getUser(session);
-  if (!user) return { error: 'Session invalid!' };
+  if (!user) throw new Error('Session invalid!');
 
   const quiz = getQuizFromQuizId(quizId);
-  if (!quiz) return { error: 'Quiz does not exist!' };
-  if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned!' };
+  if (!quiz) throw new Error('Quiz does not exist!');
+  if (!user.ownedQuizzes.includes(quizId)) throw new Error('Quiz not owned!');
 
   const ques = quiz.questions.find((ques) => ques.questionId === questionId);
-  if (!ques) return { error: 'Question does not exists!' };
+  if (!ques) throw new Error('Question does not exists!');
 
   const answerOptions = questionBody.answerOptions;
   quiz.timeLimit -= ques.timeLimit;
@@ -116,7 +116,7 @@ const adminQuizQuestionUpdate = (
     )
   ) {
     quiz.timeLimit += ques.timeLimit;
-    return { error: 'Question Invalid!' };
+    throw new Error('Question Invalid!');
   }
 
   ques.question = questionBody.question;
@@ -124,8 +124,8 @@ const adminQuizQuestionUpdate = (
   ques.points = questionBody.points;
 
   const randomColors = randomColor(answerOptions.length);
-  for (const i in answerOptions) {
-    answerOptions[i].answerId = Number(i);
+  for (let i = 0; i < answerOptions.length; i++) {
+    answerOptions[i].answerId = i;
     answerOptions[i].colour = randomColors[i];
   }
   ques.answerOptions = answerOptions;

@@ -154,10 +154,10 @@ const adminQuizDescriptionUpdate = (
  * {string} name - Quiz name
  *
  */
-const adminQuizList = (session: string): ErrorObj | QuizListObj => {
+const adminQuizList = (session: string): QuizListObj => {
   const user = getUser(session);
 
-  if (!user) return { error: 'User does not exist!' };
+  if (!user) throw new Error('Session invalid!');
 
   const quizzes = [];
 
