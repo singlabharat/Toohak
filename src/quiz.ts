@@ -294,6 +294,19 @@ const adminQuizTransfer = (
   return {};
 };
 
+/**
+ * Change the thumbnail of the quiz
+ *
+ * @param {string} session - session Id of the user
+ * @param {number} quizId - Id of the quiz to be transferred
+ * @param {string} thumbnail - new owner's email
+ *
+ * @returns {EmptyObj}
+ */
+const adminQuizThumbnailUpdate = (session: string, quizId: number, thumbnail: string): EmptyObj => {
+  return {};
+};
+
 export {
   adminQuizCreate,
   adminQuizRemove,
@@ -302,4 +315,5 @@ export {
   adminQuizNameUpdate,
   adminQuizDescriptionUpdate,
   adminQuizTransfer,
+  adminQuizThumbnailUpdate,
 };
