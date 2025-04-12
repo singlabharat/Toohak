@@ -78,7 +78,7 @@ interface QuizObj {
   numQuestions: number;
   questions: QuestionObj[];
   timeLimit: number;
-  thumbnailUrl: string; 
+  thumbnailUrl: string;
 }
 
 interface QuizDetailsObj {

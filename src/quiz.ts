@@ -222,6 +222,7 @@ const adminQuizCreate = (
     numQuestions: 0,
     questions: [],
     timeLimit: 0,
+    thumbnailUrl: '',
   };
 
   // Pushes quizId to user's ownedQuizzes array
