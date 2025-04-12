@@ -97,14 +97,12 @@ app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
 app.get('/v1/admin/user/details', (req: Request, res: Response) => {
   const session = req.headers.session as string;
 
-  const result = adminUserDetails(session);
-
-  if ('error' in result) {
-    res.status(401).json(result);
-    return;
+  try {
+    const result = adminUserDetails(session);
+    res.status(200).json(result);
+  } catch (error) {
+    return res.status(401).json({ error });
   }
-
-  res.status(200).json(result);
 });
 
 // server function for adminAuthLogin
@@ -126,19 +124,14 @@ app.put('/v1/admin/user/details', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const { email, nameFirst, nameLast } = req.body;
 
-  const result = adminUserDetailsUpdate(session, email, nameFirst, nameLast);
-
-  if ('error' in result) {
-    if (result.error.includes('Session')) {
-      res.status(401).json(result);
-      return;
-    }
-    res.status(400).json(result);
-    return;
+  try {
+    const result = adminUserDetailsUpdate(session, email, nameFirst, nameLast);
+    saveData();
+    res.status(200).json(result);
+  } catch (error) {
+    if (error.includes('Session')) return res.status(401).json({ error });
+    return res.status(400).json({ error });
   }
-
-  res.status(200).json(result);
-  saveData();
 });
 
 // server function for adminUserPasswordUpdate
@@ -266,17 +259,15 @@ app.post('/v1/admin/quiz/:quizId/question', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
   const questionBody = req.body.questionBody;
-
-  const result = adminQuizQuestionCreate(session, quizId, questionBody);
-
-  if ('error' in result) {
-    if (result.error.includes('Session')) return res.status(401).json(result);
-    if (result.error.includes('Quiz')) return res.status(403).json(result);
-    return res.status(400).json(result);
+  try {
+    const result = adminQuizQuestionCreate(session, quizId, questionBody);
+    saveData();
+    res.status(200).json(result);
+  } catch (error) {
+    if (error.includes('Session')) return res.status(401).json({ error });
+    if (error.includes('Quiz')) return res.status(403).json({ error });
+    return res.status(400).json({ error });
   }
-
-  res.status(200).json(result);
-  saveData();
 });
 
 // Server function for adminQuizQuestionUpdate
