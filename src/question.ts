@@ -22,24 +22,23 @@ import {
  *  {integer} points - How many points the player(s) will get for getting the question correct
  *  {array} answerOptions - Array of OptionObj
  *
- * @returns {object} ErrorObj - If any errors are encounters| QuestionIdObj -
- * Unique identifier for the quest made
+ * @returns {object} Unique identifier for the question made
  */
 const adminQuizQuestionCreate = (
   session: string,
   quizId: number,
   questionBody: QuestionObj
-): ErrorObj | QuestionIdObj => {
+): QuestionIdObj => {
   const user = getUser(session);
   if (!user) {
-    return { error: 'Session invalid' };
+    throw new Error('Session invalid');
   }
   const quiz = getQuizFromQuizId(quizId);
   if (!quiz) {
-    return { error: 'Quiz does not exist' };
+    throw new Error('Quiz does not exist');
   }
   if (!user.ownedQuizzes.includes(quizId)) {
-    return { error: 'Quiz not owned' };
+    throw new Error('Quiz not owned');
   }
   if (
     !isQuestionValid(
@@ -50,7 +49,7 @@ const adminQuizQuestionCreate = (
       questionBody.answerOptions
     )
   ) {
-    return { error: 'One or more question elements invalid' };
+    throw new Error('One or more question elements invalid');
   }
 
   // Assign colours and answerId to each answer option
@@ -141,31 +140,31 @@ const adminQuizQuestionUpdate = (
  * @param {integer} questionId - Identifies the question the user wants to move
  * @param {integer} newPosition - New position user wants to move specified question into
  *
- * @returns {object} EmptyObj - If question successfully moved  | ErrorObj - if error encountered
+ * @returns {object} EmptyObj - If question successfully moved
  */
 const adminQuizQuestionMove = (
   session: string,
   quizId: number,
   questionId: number,
   newPosition: number
-): EmptyObj | ErrorObj => {
+): EmptyObj => {
   const user = getUser(session);
   if (!user) {
-    return { error: 'Session invalid' };
+    throw new Error('Session invalid');
   }
   const quiz = getQuizFromQuizId(quizId);
   if (!quiz) {
-    return { error: 'Quiz does not exist' };
+    throw new Error('Quiz does not exist');
   }
   if (!user.ownedQuizzes.includes(quizId)) {
-    return { error: 'Quiz not owned' };
+    throw new Error('Quiz not owned');
   }
   const question = getQuestionFromQuestionId(quizId, questionId);
   if (!question) {
-    return { error: 'Question does not exist' };
+    throw new Error('Question does not exist');
   }
   if (!isNewPositionValid(quizId, questionId, newPosition)) {
-    return { error: 'New position invalid' };
+    throw new Error('New position invalid');
   }
 
   const oldIndex = quiz.questions.indexOf(question);
@@ -186,11 +185,7 @@ const adminQuizQuestionMove = (
  * @returns {EmptyObj}
  */
 
-const adminQuizQuestionDelete = (
-  session: string,
-  quizId: number,
-  questionId: number
-): EmptyObj => {
+const adminQuizQuestionDelete = (session: string, quizId: number, questionId: number): EmptyObj => {
   // Validate session
   const currentUser = getUser(session);
   if (!currentUser) {

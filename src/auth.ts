@@ -1,4 +1,4 @@
-import { EmptyObj, ErrorObj, UserObj, UserDetailsObj, UserSessionObj } from './interface';
+import { EmptyObj, UserObj, UserDetailsObj, UserSessionObj } from './interface';
 import { getData } from './dataStore';
 
 import {
@@ -98,18 +98,17 @@ const adminAuthLogin = (email: string, password: string): UserSessionObj => {
  *
  * @param {string} session - Login identifier for user
  *
- * @returns {object} ErrorObj - If error detected | UserDetailsObj - If successful:
- *    user - Object that holds user's information
+ * @returns {object} UserDetailsObj - Object that holds user's information
  *   {integer} userId - Unique identifier for user (same as Id passed to function)
  *   {string} name - User's full name, made by nameFirst + ' ' + nameLast
  *   {string} email - User's email
  *   {integer} numSuccessfulLogins - Number of successful logins into specific user's Toohak account
  *   {integer} numFailedPasswordsSinceLastLogin - Number of failed passwords before logging in
  */
-const adminUserDetails = (session: string): ErrorObj | UserDetailsObj => {
+const adminUserDetails = (session: string): UserDetailsObj => {
   const user = getUser(session);
   if (!user) {
-    return { error: 'Session does not exist' };
+    throw new Error('Session does not exist');
   }
   return {
     user: {
@@ -130,7 +129,7 @@ const adminUserDetails = (session: string): ErrorObj | UserDetailsObj => {
  * @param {string} nameFirst - User's first name
  * @param {string} nameLast - User's last name
  *
- * @returns {object} EmptyObj | ErrorObj - EmptyObj if successful , ErrorObj if error detected
+ * @returns {object} EmptyObj - Return an empty object if successful
  */
 
 const adminUserDetailsUpdate = (
@@ -138,14 +137,14 @@ const adminUserDetailsUpdate = (
   email: string,
   nameFirst: string,
   nameLast: string
-): EmptyObj | ErrorObj => {
+): EmptyObj => {
   const user = getUser(session);
 
-  if (!user) return { error: 'Session invalid' };
-  if (isEmailExists(email) && user.email !== email) return { error: 'Email already in use' };
-  if (!isEmailValid(email)) return { error: 'Not an email' };
-  if (!isAuthNameValid(nameFirst)) return { error: 'Invalid first name' };
-  if (!isAuthNameValid(nameLast)) return { error: 'Invalid last name' };
+  if (!user) throw new Error('Session invalid');
+  if (isEmailExists(email) && user.email !== email) throw new Error('Email already in use');
+  if (!isEmailValid(email)) throw new Error('Not an email');
+  if (!isAuthNameValid(nameFirst)) throw new Error('Invalid first name');
+  if (!isAuthNameValid(nameLast)) throw new Error('Invalid last name');
 
   user.email = email;
   user.nameFirst = nameFirst;
