@@ -151,21 +151,21 @@ const adminQuizQuestionMove = (
 ): EmptyObj | ErrorObj => {
   const user = getUser(session);
   if (!user) {
-    return { error: 'Session invalid' };
+    throw new Error('Session invalid');
   }
   const quiz = getQuizFromQuizId(quizId);
   if (!quiz) {
-    return { error: 'Quiz does not exist' };
+    throw new Error('Quiz does not exist');
   }
   if (!user.ownedQuizzes.includes(quizId)) {
-    return { error: 'Quiz not owned' };
+    throw new Error('Quiz not owned');
   }
   const question = getQuestionFromQuestionId(quizId, questionId);
   if (!question) {
-    return { error: 'Question does not exist' };
+    throw new Error('Question does not exist');
   }
   if (!isNewPositionValid(quizId, questionId, newPosition)) {
-    return { error: 'New position invalid' };
+    throw new Error('New position invalid');
   }
 
   const oldIndex = quiz.questions.indexOf(question);
