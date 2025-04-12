@@ -141,11 +141,11 @@ const adminUserDetailsUpdate = (
 ): EmptyObj | ErrorObj => {
   const user = getUser(session);
 
-  if (!user) return { error: 'Session invalid' };
-  if (isEmailExists(email) && user.email !== email) return { error: 'Email already in use' };
-  if (!isEmailValid(email)) return { error: 'Not an email' };
-  if (!isAuthNameValid(nameFirst)) return { error: 'Invalid first name' };
-  if (!isAuthNameValid(nameLast)) return { error: 'Invalid last name' };
+  if (!user) throw new Error('Session invalid');
+  if (isEmailExists(email) && user.email !== email) throw new Error('Email already in use');
+  if (!isEmailValid(email)) throw new Error('Not an email');
+  if (!isAuthNameValid(nameFirst)) throw new Error('Invalid first name');
+  if (!isAuthNameValid(nameLast)) throw new Error('Invalid last name');
 
   user.email = email;
   user.nameFirst = nameFirst;
