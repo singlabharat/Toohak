@@ -303,7 +303,26 @@ const adminQuizTransfer = (
  *
  * @returns {EmptyObj}
  */
-const adminQuizThumbnailUpdate = (session: string, quizId: number, thumbnail: string): EmptyObj => {
+const adminQuizThumbnailUpdate = (
+  session: string,
+  quizId: number,
+  thumbnail: string
+): EmptyObj => {
+  const user = getUser(session);
+  if (!user) throw new Error('Session invalid!');
+
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) throw new Error('Quiz does not exists!');
+
+  thumbnail = thumbnail.toLowerCase();
+  if (!thumbnail.endsWith('jpg') && !thumbnail.endsWith('jpeg') && !thumbnail.endsWith('png')) {
+    throw new Error('Thumbnail invalid!');
+  }
+  if (!thumbnail.startsWith('http://') && !thumbnail.startsWith('https://')) {
+    throw new Error('Thumbnail invalid!');
+  }
+
+  quiz.thumbnailUrl = thumbnail;
   return {};
 };
 
