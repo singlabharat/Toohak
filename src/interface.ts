@@ -58,6 +58,7 @@ interface QuestionObj {
   timeLimit: number;
   points: number;
   answerOptions: OptionObj[];
+  thumbnailUrl?: string;
 }
 
 interface QuestionStringObj {
