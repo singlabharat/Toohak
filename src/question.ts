@@ -32,14 +32,14 @@ const adminQuizQuestionCreate = (
 ): ErrorObj | QuestionIdObj => {
   const user = getUser(session);
   if (!user) {
-    return { error: 'Session invalid' };
+    throw new Error('Session invalid');
   }
   const quiz = getQuizFromQuizId(quizId);
   if (!quiz) {
-    return { error: 'Quiz does not exist' };
+    throw new Error('Quiz does not exist');
   }
   if (!user.ownedQuizzes.includes(quizId)) {
-    return { error: 'Quiz not owned' };
+    throw new Error('Quiz not owned');
   }
   if (
     !isQuestionValid(
@@ -50,7 +50,7 @@ const adminQuizQuestionCreate = (
       questionBody.answerOptions
     )
   ) {
-    return { error: 'One or more question elements invalid' };
+    throw new Error('One or more question elements invalid');
   }
 
   // Assign colours and answerId to each answer option
@@ -186,11 +186,7 @@ const adminQuizQuestionMove = (
  * @returns {EmptyObj}
  */
 
-const adminQuizQuestionDelete = (
-  session: string,
-  quizId: number,
-  questionId: number
-): EmptyObj => {
+const adminQuizQuestionDelete = (session: string, quizId: number, questionId: number): EmptyObj => {
   // Validate session
   const currentUser = getUser(session);
   if (!currentUser) {
