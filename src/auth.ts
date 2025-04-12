@@ -109,7 +109,7 @@ const adminAuthLogin = (email: string, password: string): UserSessionObj => {
 const adminUserDetails = (session: string): ErrorObj | UserDetailsObj => {
   const user = getUser(session);
   if (!user) {
-    return { error: 'Session does not exist' };
+    throw new Error('Session does not exist');
   }
   return {
     user: {
