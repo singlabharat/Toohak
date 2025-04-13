@@ -111,7 +111,7 @@ interface GameObj {
   players: PlayerObj[];
   currentQuestionIndex: number;
   timeStarted: number;
-  quizSnapshot: QuizObj; 
+  quizSnapshot: QuizObj;
 }
 
 export {
