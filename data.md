@@ -22,6 +22,7 @@ let data = {
     numQuestions:
     questions:
     timeLimit:
+    thumbnailUrl:
   }
 };
 ```
