@@ -993,4 +993,70 @@ describe('adminQuizGameStart', () => {
       expect(res.body).toStrictEqual({ gameId: expect.any(Number) });
     });
   });
+
+  describe('failure cases', () => {
+    test('returns an error for an invalid session', () => {
+      const res = post(`/v1/admin/quiz/${quizId}/game/start`, { session: '' }, { autoStartNum: 5 });
+      expect(res.statusCode).toBe(401);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('returns an error if the quiz doesnt exist', () => {
+      const res = post(`/v1/admin/quiz/${quizId + 1}/game/start`, { session }, { autoStartNum: 5 });
+      expect(res.statusCode).toBe(403);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('returns an error if the user doesnt own the quiz', () => {
+      const secondUserResponse = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'anotheremail@gmail.com',
+          password: 'Password@123',
+          nameFirst: 'another',
+          nameLast: 'user',
+        }
+      );
+      const secondSession = secondUserResponse.body.session;
+
+      const res = post(`/v1/admin/quiz/${quizId}/game/start`, { session: secondSession },
+        { autoStartNum: 5 });
+      expect(res.statusCode).toBe(403);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('returns an error if the quiz doesnt have any questions', () => {
+      const emptyQuizResponse = post(
+        '/v1/admin/quiz',
+        { session },
+        {
+          name: 'rmpty Quiz',
+          description: 'no questions in this quiz',
+        }
+      );
+      const emptyQuizId = emptyQuizResponse.body.quizId;
+
+      const res = post(`/v1/admin/quiz/${emptyQuizId}/game/start`, { session },
+        { autoStartNum: 5 });
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('returns error if autoStartNum is greater than 50', () => {
+      const res = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 51 });
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('returns an error if there are already 10 active games', () => {
+      for (let i = 0; i < 10; i++) {
+        post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
+      }
+
+      const res = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
 });
