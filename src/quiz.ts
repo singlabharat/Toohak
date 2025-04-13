@@ -1,5 +1,7 @@
 import { getData } from './dataStore';
-import { EmptyObj, QuizObj, QuizListObj, QuizIdObj } from './interface';
+import { EmptyObj, QuizObj, QuizListObj, QuizIdObj, PlayerObj } from './interface';
+import { Game } from './enum';
+import { generateSession } from './helper';
 
 import {
   getCurrentTime,
@@ -306,6 +308,69 @@ const adminQuizThumbnailUpdate = (session: string, quizId: number, thumbnail: st
   return {};
 };
 
+/**
+ * Starts a new game for a quiz.
+ *
+ * @param {string} session - the session ID of the user
+ * @param {number} quizId - the ID of the quiz
+ * @param {number} autoStartNum - the number of players required to auto-start the game
+ *
+ * @returns {object} - an object containing the gameId
+ */
+
+const adminQuizGameStart = (session: string, quizId: number, autoStartNum: number):
+{ gameId: number } => {
+  const data = getData();
+  const user = getUser(session);
+
+  if (!user) {
+    throw new Error('Session invalid!');
+  }
+
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
+    throw new Error('Quiz does not exist!');
+  }
+
+  if (!user.ownedQuizzes.includes(quizId)) {
+    throw new Error('You are not an owner of this Quiz!');
+  }
+
+  if (autoStartNum > 50) {
+    throw new Error('autoStartNum cannot be greater than 50!');
+  }
+
+  if (quiz.questions.length === 0) {
+    throw new Error('This doesnt have any questions in it!');
+  }
+
+  const activeGames = data.games.filter(
+    (game) => game.quizId === quizId && game.state !== Game.END
+  );
+
+  if (activeGames.length >= 10) {
+    throw new Error('Cant have more than 10 active games for this quiz!');
+  }
+
+  // copying a quiz for the game
+  const quizCopy = JSON.parse(JSON.stringify(quiz));
+  const newGameId = generateSession();
+  const newGame = {
+    gameId: parseInt(newGameId),
+    quizId,
+    state: Game.LOBBY,
+    autoStartNum,
+    players: [] as PlayerObj[],
+    currentQuestionIndex: -1,
+    timeStarted: getCurrentTime(),
+    // storing the quiz copied to the game object
+    quizSnapshot: quizCopy,
+  };
+  // should return gameId if successful
+  data.games.push(newGame);
+  return { gameId: newGame.gameId };
+};
+
 export {
   adminQuizCreate,
   adminQuizRemove,
@@ -315,4 +380,5 @@ export {
   adminQuizDescriptionUpdate,
   adminQuizTransfer,
   adminQuizThumbnailUpdate,
+  adminQuizGameStart,
 };
