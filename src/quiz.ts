@@ -229,6 +229,7 @@ const adminQuizCreate = (
     numQuestions: 0,
     questions: [],
     timeLimit: 0,
+    thumbnailUrl: '',
   };
 
   // Pushes quizId to user's ownedQuizzes array
@@ -302,6 +303,39 @@ const adminQuizTransfer = (
   return {};
 };
 
+/**
+ * Change the thumbnail of the quiz
+ *
+ * @param {string} session
+ * @param {number} quizId
+ * @param {string} thumbnail
+ *
+ * @returns {EmptyObj}
+ */
+const adminQuizThumbnailUpdate = (
+  session: string,
+  quizId: number,
+  thumbnail: string
+): EmptyObj => {
+  const user = getUser(session);
+  if (!user) throw new Error('Session invalid!');
+
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) throw new Error('Quiz does not exists!');
+
+  thumbnail = thumbnail.trim().toLowerCase();
+  if (!thumbnail.endsWith('jpg') && !thumbnail.endsWith('jpeg') && !thumbnail.endsWith('png')) {
+    throw new Error('Thumbnail invalid!');
+  }
+  if (!thumbnail.startsWith('http://') && !thumbnail.startsWith('https://')) {
+    throw new Error('Thumbnail invalid!');
+  }
+
+  quiz.thumbnailUrl = thumbnail;
+  quiz.timeLastEdited = getCurrentTime();
+  return {};
+};
+
 export {
   adminQuizCreate,
   adminQuizRemove,
@@ -310,4 +344,5 @@ export {
   adminQuizNameUpdate,
   adminQuizDescriptionUpdate,
   adminQuizTransfer,
+  adminQuizThumbnailUpdate,
 };

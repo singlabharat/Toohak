@@ -123,8 +123,8 @@ const adminQuizQuestionUpdate = (
   ques.points = questionBody.points;
 
   const randomColors = randomColor(answerOptions.length);
-  for (let i = 0; i < answerOptions.length; i++) {
-    answerOptions[i].answerId = i;
+  for (const i in answerOptions) {
+    answerOptions[i].answerId = Number(i);
     answerOptions[i].colour = randomColors[i];
   }
   ques.answerOptions = answerOptions;

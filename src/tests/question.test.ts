@@ -104,6 +104,7 @@ describe('adminQuizQuestionCreate', () => {
           },
         ],
         timeLimit: 4,
+        thumbnailUrl: '',
       });
       expect(infoRes.body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
       expect(infoRes.body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
@@ -1288,6 +1289,7 @@ describe('adminQuizQuestionMove', () => {
           },
         ],
         timeLimit: 9,
+        thumbnailUrl: '',
       });
       expect(infoRes.body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
       expect(infoRes.body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
