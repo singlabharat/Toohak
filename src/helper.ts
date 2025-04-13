@@ -281,6 +281,22 @@ const isQuestionValid = (
   return true;
 };
 
+/**Checks thumbnail
+ * 
+ * @param {string} thumbnail
+ * @returns {boolean}
+ */
+const checkThumbnail = (thumbnail: string): boolean => {
+  thumbnail = thumbnail.trim().toLowerCase();
+  if (!thumbnail.endsWith('jpg') && !thumbnail.endsWith('jpeg') && !thumbnail.endsWith('png')) {
+    return false;
+  }
+  if (!thumbnail.startsWith('http://') && !thumbnail.startsWith('https://')) {
+    return false;
+  }
+  return true;
+}
+
 /** Gets the user from email
  * The functions assume that email exists.
  * @param {string} email - email to find the user
@@ -378,4 +394,5 @@ export {
   getQuestionFromQuestionId,
   isNewPositionValid,
   generateQuestion,
+  checkThumbnail,
 };
