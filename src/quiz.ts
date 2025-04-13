@@ -13,6 +13,7 @@ import {
   isQuizNameValid,
   getQuizFromQuizId,
   getUserFromEmail,
+  checkThumbnail,
 } from './helper';
 
 /**
@@ -312,16 +313,8 @@ const adminQuizThumbnailUpdate = (
   if (!user) throw new Error('Session invalid!');
 
   const quiz = getQuizFromQuizId(quizId);
-  if (!quiz) throw new Error('Quiz does not exists!');
-
-  thumbnail = thumbnail.trim().toLowerCase();
-  if (!thumbnail.endsWith('jpg') && !thumbnail.endsWith('jpeg') && !thumbnail.endsWith('png')) {
-    throw new Error('Thumbnail invalid!');
-  }
-  if (!thumbnail.startsWith('http://') && !thumbnail.startsWith('https://')) {
-    throw new Error('Thumbnail invalid!');
-  }
-
+  if (!quiz) throw new Error('Quiz does not exist!');
+  if (!checkThumbnail(thumbnail)) throw new Error('Invalid thumbnail!');
   quiz.thumbnailUrl = thumbnail;
   quiz.timeLastEdited = getCurrentTime();
   return {};

@@ -281,8 +281,8 @@ const isQuestionValid = (
   return true;
 };
 
-/**Checks thumbnail
- * 
+/**
+ * Checks thumbnail
  * @param {string} thumbnail
  * @returns {boolean}
  */
@@ -295,7 +295,7 @@ const checkThumbnail = (thumbnail: string): boolean => {
     return false;
   }
   return true;
-}
+};
 
 /** Gets the user from email
  * The functions assume that email exists.
