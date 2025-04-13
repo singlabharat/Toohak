@@ -1,4 +1,4 @@
-import { EmptyObj, ErrorObj, QuestionObj, QuestionIdObj, QuestionStringObj } from './interface';
+import { EmptyObj, QuestionObj, QuestionIdObj, QuestionStringObj } from './interface';
 
 import {
   getCurrentTime,

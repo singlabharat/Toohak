@@ -1,5 +1,5 @@
 import { getData } from './dataStore';
-import { EmptyObj, ErrorObj, QuizObj, QuizListObj, QuizIdObj } from './interface';
+import { EmptyObj, QuizObj, QuizListObj, QuizIdObj } from './interface';
 
 import {
   getCurrentTime,
