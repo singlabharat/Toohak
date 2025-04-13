@@ -1,11 +1,5 @@
 import { getData } from './dataStore';
-import {
-  EmptyObj,
-  ErrorObj,
-  QuizObj,
-  QuizListObj,
-  QuizIdObj,
-} from './interface';
+import { EmptyObj, QuizObj, QuizListObj, QuizIdObj } from './interface';
 
 import {
   getCurrentTime,
@@ -27,16 +21,16 @@ import {
  * @returns {object} - empty object otherwise
  */
 
-const adminQuizRemove = (session: string, quizId: number): EmptyObj | ErrorObj => {
+const adminQuizRemove = (session: string, quizId: number): EmptyObj => {
   const data = getData();
   const user = getUser(session);
-  if (!user) return { error: 'Session invalid' };
+  if (!user) throw new Error('Session invalid');
 
-  if (!getQuizFromQuizId(quizId)) return { error: 'Quiz does not exist' };
+  if (!getQuizFromQuizId(quizId)) throw new Error('Quiz does not exist');
 
   const index = user.ownedQuizzes.indexOf(quizId);
 
-  if (index === -1) return { error: 'Quiz not owned' };
+  if (index === -1) throw new Error('Quiz not owned');
 
   // Remove from user's owned quizzes
   user.ownedQuizzes.splice(index, 1);
@@ -55,14 +49,14 @@ const adminQuizRemove = (session: string, quizId: number): EmptyObj | ErrorObj =
  *
  * @returns {object} - Object that holds current quiz's information
  */
-const adminQuizInfo = (session: string, quizId: number): ErrorObj | QuizObj => {
+const adminQuizInfo = (session: string, quizId: number): QuizObj => {
   const user = getUser(session);
-  if (!user) return { error: 'Session invalid' };
+  if (!user) throw new Error('Session invalid');
   const quiz = getQuizFromQuizId(quizId);
-  if (!quiz) return { error: 'Quiz does not exist' };
+  if (!quiz) throw new Error('Quiz does not exist');
 
   // Checks if user doesn't own this quiz
-  if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
+  if (!user.ownedQuizzes.includes(quizId)) throw new Error('Quiz not owned');
 
   return quiz;
 };
@@ -79,27 +73,24 @@ const adminQuizInfo = (session: string, quizId: number): ErrorObj | QuizObj => {
  *    or name is already used
  * @returns {object} - empty object otherwise
  */
-const adminQuizNameUpdate = (
-  session: string,
-  quizId: number,
-  name: string
-): EmptyObj | ErrorObj => {
+const adminQuizNameUpdate = (session: string, quizId: number, name: string): EmptyObj => {
   const data = getData();
   const user = getUser(session);
   const quiz = getQuizFromQuizId(quizId);
-  if (!user) return { error: 'Session invalid' };
-  if (!quiz) return { error: 'Quiz does not exist' };
-  if (!isQuizNameValid(name)) return { error: 'Name invalid' };
+
+  if (!user) throw new Error('Session invalid');
+  if (!quiz) throw new Error('Quiz does not exist');
+  if (!isQuizNameValid(name)) throw new Error('Name invalid');
 
   // Checks if user doesn't own this quiz
-  if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
+  if (!user.ownedQuizzes.includes(quizId)) throw new Error('Quiz not owned');
 
   // checks for quiz name already being used by this user for another quiz
   const nameUsed = data.quizzes.some(
     (quiz) =>
       quiz.quizId !== quizId && quiz.name === name && user.ownedQuizzes.includes(quiz.quizId)
   );
-  if (nameUsed) return { error: 'Name already used' };
+  if (nameUsed) throw new Error('Name already used');
 
   const timeLastEdited = getCurrentTime();
   quiz.timeLastEdited = timeLastEdited;
@@ -122,21 +113,21 @@ const adminQuizDescriptionUpdate = (
   session: string,
   quizId: number,
   description: string
-): ErrorObj | EmptyObj => {
+): EmptyObj => {
   const user = getUser(session);
   if (!user) {
-    return { error: 'Session invalid' };
+    throw new Error('Session invalid');
   }
   const quiz = getQuizFromQuizId(quizId);
   if (!quiz) {
-    return { error: 'Quiz does not exist' };
+    throw new Error('Quiz does not exist');
   }
   const index = user.ownedQuizzes.indexOf(quizId);
   if (index === -1) {
-    return { error: 'Quiz not owned' };
+    throw new Error('Quiz not owned');
   }
   if (description.length > 100) {
-    return { error: 'Description too long' };
+    throw new Error('Description too long');
   }
   const timeLastEdited = getCurrentTime();
   quiz.description = description;
@@ -185,29 +176,25 @@ const adminQuizList = (session: string): QuizListObj => {
  * {integer} quizId - Unique identifier for quiz
  */
 
-const adminQuizCreate = (
-  session: string,
-  name: string,
-  description: string
-): ErrorObj | QuizIdObj => {
+const adminQuizCreate = (session: string, name: string, description: string): QuizIdObj => {
   const user = getUser(session);
   if (!user) {
-    return { error: 'Session invalid' };
+    throw new Error('Session invalid');
   }
   const data = getData();
   if (!isQuizNameValid(name)) {
-    return { error: 'Quiz name is invalid' };
+    throw new Error('Quiz name is invalid');
   }
 
   if (description.length > 100) {
-    return { error: 'Description is too long' };
+    throw new Error('Description is too long');
   }
 
   // Iterates through user's ownedQuizzes to check if there is overlap in quiz names
   for (const i of user.ownedQuizzes) {
     const quiz = data.quizzes.find((q) => q.quizId === i);
     if (quiz.name === name) {
-      return { error: 'Quiz name already exists' };
+      throw new Error('Quiz name already exists');
     }
   }
 
@@ -244,11 +231,7 @@ const adminQuizCreate = (
  *
  * @returns {EmptyObj}
  */
-const adminQuizTransfer = (
-  session: string,
-  quizId: number,
-  userEmail: string
-): EmptyObj => {
+const adminQuizTransfer = (session: string, quizId: number, userEmail: string): EmptyObj => {
   const data = getData();
 
   // checking if session is valid
@@ -304,11 +287,7 @@ const adminQuizTransfer = (
  *
  * @returns {EmptyObj}
  */
-const adminQuizThumbnailUpdate = (
-  session: string,
-  quizId: number,
-  thumbnail: string
-): EmptyObj => {
+const adminQuizThumbnailUpdate = (session: string, quizId: number, thumbnail: string): EmptyObj => {
   const user = getUser(session);
   if (!user) throw new Error('Session invalid!');
 
