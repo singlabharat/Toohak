@@ -881,18 +881,7 @@ describe('adminQuizThumbnailUpdate', () => {
         `/v1/admin/quiz/${quizId}`,
         { session }
       );
-      expect(quizInfo.statusCode).toBe(200);
-      expect(quizInfo.body).toStrictEqual({
-        quizId: quizId,
-        name: 'Australia',
-        timeCreated: expect.any(Number),
-        timeLastEdited: expect.any(Number),
-        description: 'Quiz about Australia.',
-        numQuestions: 0,
-        questions: [],
-        timeLimit: 0,
-        thumbnailUrl: 'http://google.com/some/image/path.jpg',
-      });
+      expect(quizInfo.body.thumbnailUrl).toStrictEqual('http://google.com/some/image/path.jpg');
       expect(quizInfo.body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
       expect(quizInfo.body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
     });

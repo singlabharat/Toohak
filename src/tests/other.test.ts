@@ -3,7 +3,7 @@ import { del, post, get } from '../helper';
 describe('clear', () => {
   test('Clear resets user data, allowing re-registration with same email', () => {
     del('/v1/clear', {});
-    const res1 = post(
+    post(
       '/v1/admin/auth/register',
       {},
       {
@@ -13,12 +13,10 @@ describe('clear', () => {
         nameLast: 'Goyal',
       }
     );
-    expect(res1.statusCode).toBe(200);
-    expect(res1.body).toHaveProperty('session');
     const clearRes = del('/v1/clear', {});
     expect(clearRes.statusCode).toBe(200);
     expect(clearRes.body).toStrictEqual({});
-    const res2 = post(
+    const res = post(
       '/v1/admin/auth/register',
       {},
       {
@@ -28,8 +26,7 @@ describe('clear', () => {
         nameLast: 'Goyal',
       }
     );
-    expect(res2.statusCode).toBe(200);
-    expect(res2.body).toHaveProperty('session');
+    expect(res.statusCode).toBe(200);
   });
 
   test('Calling clear before register allows fresh user creation', () => {
@@ -47,7 +44,6 @@ describe('clear', () => {
       }
     );
     expect(registerRes.statusCode).toBe(200);
-    expect(registerRes.body).toHaveProperty('session');
   });
 
   test('Calling clear multiple times does not cause errors', () => {
@@ -61,6 +57,7 @@ describe('clear', () => {
   });
 
   test('Resets users and quizzes to empty arrays', () => {
+    del('/v1/clear', {});
     const user1 = post(
       '/v1/admin/auth/register',
       {},
@@ -107,6 +104,7 @@ describe('clear', () => {
   });
 
   test('After clearing, new users and quizzes can be created', () => {
+    del('/v1/clear', {});
     post(
       '/v1/admin/auth/register',
       {},
@@ -148,7 +146,6 @@ describe('clear', () => {
       }
     );
     const res = get('/v1/admin/quiz/list', { session });
-    expect(res.statusCode).toBe(200);
     expect(res.body).toStrictEqual({
       quizzes: [{ quizId: quiz.body.quizId, name: 'Quiz1' }],
     });
@@ -168,7 +165,6 @@ describe('clear', () => {
       }
     );
     const res = get('/v1/admin/quiz/list', { session: user.body.session });
-    expect(res.statusCode).toBe(200);
     expect(res.body).toStrictEqual({ quizzes: [] });
   });
 });

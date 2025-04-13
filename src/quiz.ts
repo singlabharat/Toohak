@@ -297,9 +297,9 @@ const adminQuizTransfer = (
 /**
  * Change the thumbnail of the quiz
  *
- * @param {string} session - session Id of the user
- * @param {number} quizId - Id of the quiz to be transferred
- * @param {string} thumbnail - new owner's email
+ * @param {string} session
+ * @param {number} quizId
+ * @param {string} thumbnail
  *
  * @returns {EmptyObj}
  */
@@ -323,6 +323,7 @@ const adminQuizThumbnailUpdate = (
   }
 
   quiz.thumbnailUrl = thumbnail;
+  quiz.timeLastEdited = getCurrentTime();
   return {};
 };
 

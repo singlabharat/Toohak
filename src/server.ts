@@ -392,9 +392,9 @@ app.put('/v1/admin/quiz/:quizId/thumbnail', (req: Request, res: Response) => {
     saveData();
   } catch (e) {
     const error = e.message;
-    if (error.includes('Session')) return res.status(401).json({ error: e.message });
-    if (error.includes('Quiz')) return res.status(403).json({ error: e.message });
-    return res.status(400).json({ error: e.message });
+    if (error.includes('Session')) return res.status(401).json({ error });
+    if (error.includes('Quiz')) return res.status(403).json({ error });
+    return res.status(400).json({ error });
   }
 });
 // ====================================================================
