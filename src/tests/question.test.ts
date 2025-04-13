@@ -102,10 +102,11 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         ],
         timeLimit: 4,
-        thumbnailUrl: 'http://google.com/some/image/path.jpg',
+        thumbnailUrl: '',
       });
       expect(infoRes.body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
       expect(infoRes.body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
@@ -157,7 +158,7 @@ describe('adminQuizQuestionCreate', () => {
 
     test('Quiz does not exist', () => {
       const questionRes = post(
-        `/v1/admin/quiz/${quizId + 1}/question`,
+        `/v2/admin/quiz/${quizId + 1}/question`,
         { session },
         {
           questionBody: {
@@ -676,6 +677,7 @@ describe('adminQuizQuestionUpdate', () => {
               correct: false,
             },
           ],
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         },
       }
     );
@@ -687,7 +689,7 @@ describe('adminQuizQuestionUpdate', () => {
       const timeNow = getCurrentTime();
 
       const update = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
         { session },
         {
           questionBody: {
@@ -743,6 +745,7 @@ describe('adminQuizQuestionUpdate', () => {
               correct: false,
             },
           ],
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         },
       ]);
 
@@ -755,7 +758,7 @@ describe('adminQuizQuestionUpdate', () => {
     test('Return error if questionId is not valid', () => {
       const invalid = questionId + 1;
       const update = put(
-        `/v2/admin/quiz/${quizId}/question/${invalid}`,
+        `/v1/admin/quiz/${quizId}/question/${invalid}`,
         { session },
         {
           questionBody: {
@@ -785,7 +788,7 @@ describe('adminQuizQuestionUpdate', () => {
 
     test('Returns error when question string is of invalid length', () => {
       const update = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
         { session },
         {
           questionBody: {
@@ -814,7 +817,7 @@ describe('adminQuizQuestionUpdate', () => {
     });
     test('Returns error when the question has less than 2 answers', () => {
       const update = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
         { session },
         {
           questionBody: {
@@ -835,7 +838,7 @@ describe('adminQuizQuestionUpdate', () => {
     });
     test('Returns error when the question has more than 6 answers', () => {
       const update = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
         { session },
         {
           questionBody: {
@@ -884,7 +887,7 @@ describe('adminQuizQuestionUpdate', () => {
     });
     test('Returns error when question timeLimit is not a positive number', () => {
       const update = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
         { session },
         {
           questionBody: {
@@ -913,7 +916,7 @@ describe('adminQuizQuestionUpdate', () => {
     });
     test('Returns error when the total of question timeLimits in a quiz exceeds 3 minutes', () => {
       const update = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
         { session },
         {
           questionBody: {
@@ -942,7 +945,7 @@ describe('adminQuizQuestionUpdate', () => {
     });
     test('Return error when points awarded for the question are less than 1', () => {
       const update = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
         { session },
         {
           questionBody: {
@@ -971,7 +974,7 @@ describe('adminQuizQuestionUpdate', () => {
     });
     test('Return error when points awarded for the question are greater than 10', () => {
       const update = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
         { session },
         {
           questionBody: {
@@ -1000,7 +1003,7 @@ describe('adminQuizQuestionUpdate', () => {
     });
     test('Returns error when length of any answer is shorter than 1 character long', () => {
       const update = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
         { session },
         {
           questionBody: {
@@ -1029,7 +1032,7 @@ describe('adminQuizQuestionUpdate', () => {
     });
     test('Returns error when length of any answer is greater than 30 characters long', () => {
       const update = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
         { session },
         {
           questionBody: {
@@ -1058,7 +1061,7 @@ describe('adminQuizQuestionUpdate', () => {
     });
     test('Returns error when answer strings are duplicates of one another', () => {
       const update = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
         { session },
         {
           questionBody: {
@@ -1087,7 +1090,7 @@ describe('adminQuizQuestionUpdate', () => {
     });
     test('Returns error when there are no correct answers', () => {
       const update = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
         { session },
         {
           questionBody: {
@@ -1116,7 +1119,7 @@ describe('adminQuizQuestionUpdate', () => {
     });
     test('Returns error when session is empty', () => {
       const update = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
         { session: '' },
         {
           questionBody: {
@@ -1227,6 +1230,7 @@ describe('adminQuizQuestionMove', () => {
               correct: false,
             },
           ],
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         },
       }
     );
@@ -1252,6 +1256,7 @@ describe('adminQuizQuestionMove', () => {
               correct: false,
             },
           ],
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         },
       }
     );
@@ -1262,7 +1267,7 @@ describe('adminQuizQuestionMove', () => {
     test('Question chosen successful moves position', () => {
       const timeNow = getCurrentTime();
       const moveRes = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}/move`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
         { session },
         {
           newPosition: 0,
@@ -1307,6 +1312,7 @@ describe('adminQuizQuestionMove', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
           {
             questionId: expect.any(Number),
@@ -1333,6 +1339,7 @@ describe('adminQuizQuestionMove', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         ],
         timeLimit: 9,
@@ -1346,7 +1353,7 @@ describe('adminQuizQuestionMove', () => {
     test('Invalid session', () => {
       const emptySess = '';
       const moveRes = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}/move`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
         { session: emptySess },
         {
           newPosition: 0,
@@ -1390,7 +1397,7 @@ describe('adminQuizQuestionMove', () => {
     });
     test('Invalid questionId', () => {
       const moveRes = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId + 1}/move`,
+        `/v1/admin/quiz/${quizId}/question/${questionId + 1}/move`,
         { session },
         {
           newPosition: 0,
@@ -1401,7 +1408,7 @@ describe('adminQuizQuestionMove', () => {
     });
     test('New position less than 0', () => {
       const moveRes = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}/move`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
         { session },
         {
           newPosition: -1,
@@ -1412,7 +1419,7 @@ describe('adminQuizQuestionMove', () => {
     });
     test('New position is the current position', () => {
       const moveRes = put(
-        `/v2/admin/quiz/${quizId}/question/${questionId}/move`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
         { session },
         {
           newPosition: 1,
@@ -1471,6 +1478,7 @@ describe('adminQuizQuestionDelete', () => {
             { answer: '4', correct: true },
             { answer: '3', correct: false },
           ],
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         },
       }
     );
@@ -1479,7 +1487,7 @@ describe('adminQuizQuestionDelete', () => {
 
   describe('successful cases', () => {
     test('deletes a question from a quiz successfully', () => {
-      const res = del(`/v2/admin/quiz/${quizId}/question/${questionId}`, { session });
+      const res = del(`/v1/admin/quiz/${quizId}/question/${questionId}`, { session });
       expect(res.statusCode).toBe(200);
       expect(res.body).toStrictEqual({});
 
@@ -1492,7 +1500,7 @@ describe('adminQuizQuestionDelete', () => {
 
   describe('Failure cases', () => {
     test('returns error if session is invalid', () => {
-      const res = del(`/v2/admin/quiz/${quizId}/question/${questionId}`, { session: '' });
+      const res = del(`/v1/admin/quiz/${quizId}/question/${questionId}`, { session: '' });
       expect(res.statusCode).toBe(401);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
@@ -1504,7 +1512,7 @@ describe('adminQuizQuestionDelete', () => {
     });
 
     test('returns error if question does not exist', () => {
-      const res = del(`/v2/admin/quiz/${quizId}/question/${questionId + 1}`, { session });
+      const res = del(`/v1/admin/quiz/${quizId}/question/${questionId + 1}`, { session });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
@@ -1523,7 +1531,7 @@ describe('adminQuizQuestionDelete', () => {
       );
       const secondSession = secondUserRes.body.session;
 
-      const res = del(`/v2/admin/quiz/${quizId}/question/${questionId}`, {
+      const res = del(`/v1/admin/quiz/${quizId}/question/${questionId}`, {
         session: secondSession,
       });
       expect(res.statusCode).toBe(403);
@@ -1565,7 +1573,7 @@ describe('adminQuizQuestionSuggestion', () => {
   });
   describe('error cases', () => {
     test('invalid session', () => {
-      const { body, statusCode } = get(`/v2/admin/quiz/${quizId}/question/suggestion`, {
+      const { body, statusCode } = get(`/v1/admin/quiz/${quizId}/question/suggestion`, {
         session: '',
       });
       expect(statusCode).toBe(401);
@@ -1590,7 +1598,7 @@ describe('adminQuizQuestionSuggestion', () => {
         }
       );
       const session2 = userResponse2.body.session;
-      const { body, statusCode } = get(`/v2/admin/quiz/${quizId}/question/suggestion`, {
+      const { body, statusCode } = get(`/v1/admin/quiz/${quizId}/question/suggestion`, {
         session: session2,
       });
       expect(statusCode).toBe(403);
@@ -1599,7 +1607,7 @@ describe('adminQuizQuestionSuggestion', () => {
   });
   describe('success cases', () => {
     test('generates a valid question', () => {
-      const { body, statusCode } = get(`/v2/admin/quiz/${quizId}/question/suggestion`, { session });
+      const { body, statusCode } = get(`/v1/admin/quiz/${quizId}/question/suggestion`, { session });
       expect(statusCode).toBe(200);
       expect(body).toStrictEqual({ question: expect.any(String) });
       expect(body.question.length).toBeGreaterThanOrEqual(5);
