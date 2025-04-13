@@ -1,11 +1,11 @@
-import { getData } from "./dataStore";
+import { getData } from './dataStore';
 import {
   EmptyObj,
   ErrorObj,
   QuizObj,
   QuizListObj,
   QuizIdObj,
-} from "./interface";
+} from './interface';
 
 import {
   getCurrentTime,
@@ -13,7 +13,7 @@ import {
   isQuizNameValid,
   getQuizFromQuizId,
   getUserFromEmail,
-} from "./helper";
+} from './helper';
 
 /**
  * Given a particular quiz, permanently remove the quiz
@@ -32,13 +32,13 @@ const adminQuizRemove = (
 ): EmptyObj | ErrorObj => {
   const data = getData();
   const user = getUser(session);
-  if (!user) return { error: "Session invalid" };
+  if (!user) return { error: 'Session invalid' };
 
-  if (!getQuizFromQuizId(quizId)) return { error: "Quiz does not exist" };
+  if (!getQuizFromQuizId(quizId)) return { error: 'Quiz does not exist' };
 
   const index = user.ownedQuizzes.indexOf(quizId);
 
-  if (index === -1) return { error: "Quiz not owned" };
+  if (index === -1) return { error: 'Quiz not owned' };
 
   // Remove from user's owned quizzes
   user.ownedQuizzes.splice(index, 1);
@@ -59,12 +59,12 @@ const adminQuizRemove = (
  */
 const adminQuizInfo = (session: string, quizId: number): ErrorObj | QuizObj => {
   const user = getUser(session);
-  if (!user) return { error: "Session invalid" };
+  if (!user) return { error: 'Session invalid' };
   const quiz = getQuizFromQuizId(quizId);
-  if (!quiz) return { error: "Quiz does not exist" };
+  if (!quiz) return { error: 'Quiz does not exist' };
 
   // Checks if user doesn't own this quiz
-  if (!user.ownedQuizzes.includes(quizId)) return { error: "Quiz not owned" };
+  if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
 
   return quiz;
 };
@@ -89,12 +89,12 @@ const adminQuizNameUpdate = (
   const data = getData();
   const user = getUser(session);
   const quiz = getQuizFromQuizId(quizId);
-  if (!user) return { error: "Session invalid" };
-  if (!quiz) return { error: "Quiz does not exist" };
-  if (!isQuizNameValid(name)) return { error: "Name invalid" };
+  if (!user) return { error: 'Session invalid' };
+  if (!quiz) return { error: 'Quiz does not exist' };
+  if (!isQuizNameValid(name)) return { error: 'Name invalid' };
 
   // Checks if user doesn't own this quiz
-  if (!user.ownedQuizzes.includes(quizId)) return { error: "Quiz not owned" };
+  if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
 
   // checks for quiz name already being used by this user for another quiz
   const nameUsed = data.quizzes.some(
@@ -103,7 +103,7 @@ const adminQuizNameUpdate = (
       quiz.name === name &&
       user.ownedQuizzes.includes(quiz.quizId)
   );
-  if (nameUsed) return { error: "Name already used" };
+  if (nameUsed) return { error: 'Name already used' };
 
   const timeLastEdited = getCurrentTime();
   quiz.timeLastEdited = timeLastEdited;
@@ -129,18 +129,18 @@ const adminQuizDescriptionUpdate = (
 ): EmptyObj => {
   const user = getUser(session);
   if (!user) {
-    throw new Error("Session invalid");
+    throw new Error('Session invalid');
   }
   const quiz = getQuizFromQuizId(quizId);
   if (!quiz) {
-    throw new Error("Quiz does not exist");
+    throw new Error('Quiz does not exist');
   }
   const index = user.ownedQuizzes.indexOf(quizId);
   if (index === -1) {
-    throw new Error("Quiz not owned");
+    throw new Error('Quiz not owned');
   }
   if (description.length > 100) {
-    throw new Error("Description too long");
+    throw new Error('Description too long');
   }
   const timeLastEdited = getCurrentTime();
   quiz.description = description;
@@ -162,7 +162,7 @@ const adminQuizDescriptionUpdate = (
 const adminQuizList = (session: string): QuizListObj => {
   const user = getUser(session);
 
-  if (!user) throw new Error("Session invalid!");
+  if (!user) throw new Error('Session invalid!');
 
   const quizzes = [];
 
@@ -196,22 +196,22 @@ const adminQuizCreate = (
 ): QuizIdObj => {
   const user = getUser(session);
   if (!user) {
-    throw new Error("Session invalid");
+    throw new Error('Session invalid');
   }
   const data = getData();
   if (!isQuizNameValid(name)) {
-    throw new Error("Quiz name is invalid");
+    throw new Error('Quiz name is invalid');
   }
 
   if (description.length > 100) {
-    throw new Error("Description is too long");
+    throw new Error('Description is too long');
   }
 
   // Iterates through user's ownedQuizzes to check if there is overlap in quiz names
   for (const i of user.ownedQuizzes) {
     const quiz = data.quizzes.find((q) => q.quizId === i);
     if (quiz.name === name) {
-      throw new Error("Quiz name already exists");
+      throw new Error('Quiz name already exists');
     }
   }
 
@@ -259,29 +259,29 @@ const adminQuizTransfer = (
   // checking if session is valid
   const currentUser = getUser(session);
   if (!currentUser) {
-    throw new Error("Session is empty or invalid");
+    throw new Error('Session is empty or invalid');
   }
 
   // check if userEmail is valid
   const newOwner = getUserFromEmail(userEmail);
   if (!newOwner) {
-    throw new Error("userEmail invalid");
+    throw new Error('userEmail invalid');
   }
 
   // Check if userEmail is the same as the current user
   if (currentUser.email === userEmail) {
-    throw new Error("You cannot transfer a quiz to yourself");
+    throw new Error('You cannot transfer a quiz to yourself');
   }
 
   // check for valid quiz based on quizId
   const quiz = getQuizFromQuizId(quizId);
   if (!quiz) {
-    throw new Error("This quiz does not exist!");
+    throw new Error('This quiz does not exist!');
   }
 
   // Check if the quiz is owned by the current user
   if (!currentUser.ownedQuizzes.includes(quizId)) {
-    throw new Error("You are not an owner of this quiz!");
+    throw new Error('You are not an owner of this quiz!');
   }
 
   // Check if the target user already has a quiz with the same name
@@ -290,7 +290,7 @@ const adminQuizTransfer = (
   );
 
   if (duplicateQuiz) {
-    throw new Error("The target user already has a quiz with the same name");
+    throw new Error('The target user already has a quiz with the same name');
   }
 
   // transfer ownership
