@@ -933,3 +933,64 @@ describe('adminQuizThumbnailUpdate', () => {
     });
   });
 });
+
+// --------------------------------------
+// Testing for adminQuizGameStart
+// --------------------------------------
+
+describe('adminQuizGameStart', () => {
+  let session: string;
+  let quizId: number;
+
+  beforeEach(() => {
+    del('/v1/clear', {});
+
+    // setting up a new user
+    const userResponse = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'yumnazaheed@gmail.com',
+        password: 'Password@1234',
+        nameFirst: 'Yumna',
+        nameLast: 'Zaheed',
+      }
+    );
+    session = userResponse.body.session;
+
+    const quizResponse = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'new quiz',
+        description: 'this is a quiz description for new quiz',
+      }
+    );
+    quizId = quizResponse.body.quizId;
+
+    // creating a new question for our new quiz
+    post(
+      `/v1/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'What is 2 + 2?',
+          timeLimit: 10,
+          points: 5,
+          answerOptions: [
+            { answer: '4', correct: true },
+            { answer: '3', correct: false },
+          ],
+        },
+      }
+    );
+  });
+
+  describe('success cases', () => {
+    test('successfully begins a new game', () => {
+      const res = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toStrictEqual({ gameId: expect.any(Number) });
+    });
+  });
+});
