@@ -1,4 +1,4 @@
-import { EmptyObj, ErrorObj, QuestionObj, QuestionIdObj, QuestionStringObj } from './interface';
+import { EmptyObj, QuestionObj, QuestionIdObj, QuestionStringObj } from './interface';
 
 import {
   getCurrentTime,
@@ -231,17 +231,14 @@ const adminQuizQuestionDelete = (session: string, quizId: number, questionId: nu
  * @returns {object}
  *   {string} question - generated question otherwise
  */
-const adminQuizQuestionSuggestion = (
-  session: string,
-  quizId: number
-): QuestionStringObj | ErrorObj => {
+const adminQuizQuestionSuggestion = (session: string, quizId: number): QuestionStringObj => {
   const user = getUser(session);
-  if (!user) return { error: 'Session invalid' };
+  if (!user) throw new Error('Session invalid');
 
   const quiz = getQuizFromQuizId(quizId);
-  if (!quiz) return { error: 'Quiz does not exist' };
+  if (!quiz) throw new Error('Quiz does not exist');
 
-  if (!user.ownedQuizzes.includes(quizId)) return { error: 'Quiz not owned' };
+  if (!user.ownedQuizzes.includes(quizId)) throw new Error('Quiz not owned');
 
   const question = generateQuestion(quiz.name, quiz.description);
 
