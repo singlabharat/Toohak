@@ -26,7 +26,10 @@ import {
  * @returns {object} - empty object otherwise
  */
 
-const adminQuizRemove = (session: string, quizId: number): EmptyObj | ErrorObj => {
+const adminQuizRemove = (
+  session: string,
+  quizId: number
+): EmptyObj | ErrorObj => {
   const data = getData();
   const user = getUser(session);
   if (!user) return { error: 'Session invalid' };
@@ -96,7 +99,9 @@ const adminQuizNameUpdate = (
   // checks for quiz name already being used by this user for another quiz
   const nameUsed = data.quizzes.some(
     (quiz) =>
-      quiz.quizId !== quizId && quiz.name === name && user.ownedQuizzes.includes(quiz.quizId)
+      quiz.quizId !== quizId &&
+      quiz.name === name &&
+      user.ownedQuizzes.includes(quiz.quizId)
   );
   if (nameUsed) return { error: 'Name already used' };
 
@@ -121,21 +126,21 @@ const adminQuizDescriptionUpdate = (
   session: string,
   quizId: number,
   description: string
-): ErrorObj | EmptyObj => {
+): EmptyObj => {
   const user = getUser(session);
   if (!user) {
-    return { error: 'Session invalid' };
+    throw new Error('Session invalid');
   }
   const quiz = getQuizFromQuizId(quizId);
   if (!quiz) {
-    return { error: 'Quiz does not exist' };
+    throw new Error('Quiz does not exist');
   }
   const index = user.ownedQuizzes.indexOf(quizId);
   if (index === -1) {
-    return { error: 'Quiz not owned' };
+    throw new Error('Quiz not owned');
   }
   if (description.length > 100) {
-    return { error: 'Description too long' };
+    throw new Error('Description too long');
   }
   const timeLastEdited = getCurrentTime();
   quiz.description = description;
@@ -188,29 +193,31 @@ const adminQuizCreate = (
   session: string,
   name: string,
   description: string
-): ErrorObj | QuizIdObj => {
+): QuizIdObj => {
   const user = getUser(session);
   if (!user) {
-    return { error: 'Session invalid' };
+    throw new Error('Session invalid');
   }
   const data = getData();
   if (!isQuizNameValid(name)) {
-    return { error: 'Quiz name is invalid' };
+    throw new Error('Quiz name is invalid');
   }
 
   if (description.length > 100) {
-    return { error: 'Description is too long' };
+    throw new Error('Description is too long');
   }
 
   // Iterates through user's ownedQuizzes to check if there is overlap in quiz names
   for (const i of user.ownedQuizzes) {
     const quiz = data.quizzes.find((q) => q.quizId === i);
     if (quiz.name === name) {
-      return { error: 'Quiz name already exists' };
+      throw new Error('Quiz name already exists');
     }
   }
 
-  const quizId = data.quizzes.length ? Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1 : 1;
+  const quizId = data.quizzes.length
+    ? Math.max(...data.quizzes.map((quiz) => quiz.quizId)) + 1
+    : 1;
   const timeCreated = getCurrentTime();
 
   const quiz: QuizObj = {
@@ -289,7 +296,9 @@ const adminQuizTransfer = (
 
   // transfer ownership
   quiz.timeLastEdited = getCurrentTime();
-  currentUser.ownedQuizzes = currentUser.ownedQuizzes.filter((id) => id !== quizId);
+  currentUser.ownedQuizzes = currentUser.ownedQuizzes.filter(
+    (id) => id !== quizId
+  );
   newOwner.ownedQuizzes.push(quizId);
   return {};
 };
