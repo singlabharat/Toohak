@@ -126,21 +126,21 @@ const adminQuizDescriptionUpdate = (
   session: string,
   quizId: number,
   description: string
-): ErrorObj | EmptyObj => {
+): EmptyObj => {
   const user = getUser(session);
   if (!user) {
-    return { error: "Session invalid" };
+    throw new Error("Session invalid");
   }
   const quiz = getQuizFromQuizId(quizId);
   if (!quiz) {
-    return { error: "Quiz does not exist" };
+    throw new Error("Quiz does not exist");
   }
   const index = user.ownedQuizzes.indexOf(quizId);
   if (index === -1) {
-    return { error: "Quiz not owned" };
+    throw new Error("Quiz not owned");
   }
   if (description.length > 100) {
-    return { error: "Description too long" };
+    throw new Error("Description too long");
   }
   const timeLastEdited = getCurrentTime();
   quiz.description = description;
