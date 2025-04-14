@@ -780,6 +780,7 @@ describe('adminQuizQuestionUpdate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -810,6 +811,7 @@ describe('adminQuizQuestionUpdate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -909,6 +911,7 @@ describe('adminQuizQuestionUpdate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -938,6 +941,7 @@ describe('adminQuizQuestionUpdate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -967,6 +971,7 @@ describe('adminQuizQuestionUpdate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -996,6 +1001,7 @@ describe('adminQuizQuestionUpdate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -1025,6 +1031,7 @@ describe('adminQuizQuestionUpdate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -1054,6 +1061,7 @@ describe('adminQuizQuestionUpdate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -1083,6 +1091,7 @@ describe('adminQuizQuestionUpdate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -1112,6 +1121,37 @@ describe('adminQuizQuestionUpdate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Returns error when thumbnail is wrong', () => {
+      const update = put(
+        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Steph Curry',
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+            ],
+            thumbnailUrl: 'htp://google.com/some/image/path.jpg',
           },
         }
       );
@@ -1141,6 +1181,7 @@ describe('adminQuizQuestionUpdate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -1170,6 +1211,7 @@ describe('adminQuizQuestionUpdate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
