@@ -363,7 +363,7 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
   };
   // should return gameId if successful
   data.games.push(newGame);
-  return { gameId: newGame.gameId };
+  return { gameId: newGameId };
 };
 
 export {
