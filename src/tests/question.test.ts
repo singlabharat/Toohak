@@ -719,7 +719,6 @@ describe('adminQuizQuestionUpdate', () => {
       expect(update.statusCode).toBe(200);
 
       const infoRes = get(`/v1/admin/quiz/${quizId}`, { session });
-      expect(infoRes.statusCode).toStrictEqual(200);
       expect(infoRes.body.questions).toStrictEqual([
         {
           questionId: expect.any(Number),
@@ -833,6 +832,7 @@ describe('adminQuizQuestionUpdate', () => {
                 correct: true,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -882,6 +882,7 @@ describe('adminQuizQuestionUpdate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -1128,7 +1129,7 @@ describe('adminQuizQuestionUpdate', () => {
       expect(update.statusCode).toBe(400);
       expect(update.body).toStrictEqual({ error: expect.any(String) });
     });
-    test('Returns error when thumbnail is wrong', () => {
+    test('Returns error when thumbnail start is wrong', () => {
       const update = put(
         `/v2/admin/quiz/${quizId}/question/${questionId}`,
         { session },
@@ -1152,6 +1153,66 @@ describe('adminQuizQuestionUpdate', () => {
               },
             ],
             thumbnailUrl: 'htp://google.com/some/image/path.jpg',
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Returns error when thumbnail end is wrong', () => {
+      const update = put(
+        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Steph Curry',
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+            ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpge',
+          },
+        }
+      );
+      expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Returns error when thumbnail is empty', () => {
+      const update = put(
+        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Steph Curry',
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+            ],
+            thumbnailUrl: '',
           },
         }
       );
@@ -1188,10 +1249,51 @@ describe('adminQuizQuestionUpdate', () => {
       expect(update.statusCode).toBe(401);
       expect(update.body).toStrictEqual({ error: expect.any(String) });
     });
-    test('user is not an owner of this quiz or quiz doesnot exist', () => {
+    test('Returns error when quiz does not exist', () => {
       const update = put(
         `/v2/admin/quiz/${quizId + 2}/question/${questionId}`,
         { session },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+            ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
+          },
+        }
+      );
+      expect(update.statusCode).toBe(403);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Returns error when user is not an owner of this quiz', () => {
+      const user2 = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'maruthi@gmail.com',
+          password: 'Apple@12345',
+          nameFirst: 'Maruthi',
+          nameLast: 'Goyal',
+        }
+      );
+      const session2 = user2.body.session;
+      const update = put(
+        `/v2/admin/quiz/${quizId}/question/${questionId}`,
+        { session: session2 },
         {
           questionBody: {
             question: 'Who is the greatest basketball player of all time?',
