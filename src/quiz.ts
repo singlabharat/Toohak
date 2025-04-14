@@ -1,7 +1,6 @@
 import { getData } from './dataStore';
-import { EmptyObj, QuizObj, QuizListObj, QuizIdObj, PlayerObj } from './interface';
+import { EmptyObj, QuizObj, QuizListObj, QuizIdObj, PlayerObj, GameIdObj } from './interface';
 import { Game } from './enum';
-import { generateSession } from './helper';
 
 import {
   getCurrentTime,
@@ -9,6 +8,7 @@ import {
   isQuizNameValid,
   getQuizFromQuizId,
   getUserFromEmail,
+  generateGameId,
 } from './helper';
 
 /**
@@ -318,8 +318,7 @@ const adminQuizThumbnailUpdate = (session: string, quizId: number, thumbnail: st
  * @returns {object} - an object containing the gameId
  */
 
-const adminQuizGameStart = (session: string, quizId: number, autoStartNum: number):
-{ gameId: number } => {
+const adminQuizGameStart = (session: string, quizId: number, autoStartNum: number): GameIdObj => {
   const data = getData();
   const user = getUser(session);
 
@@ -341,7 +340,7 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
   }
 
   if (quiz.questions.length === 0) {
-    throw new Error('This doesnt have any questions in it!');
+    throw new Error('This quiz does not have any questions in it!');
   }
 
   const activeGames = data.games.filter(
@@ -349,22 +348,19 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
   );
 
   if (activeGames.length >= 10) {
-    throw new Error('Cant have more than 10 active games for this quiz!');
+    throw new Error('Cannot have more than 10 active games for this quiz!');
   }
 
   // copying a quiz for the game
   const quizCopy = JSON.parse(JSON.stringify(quiz));
-  const newGameId = generateSession();
+  const newGameId = generateGameId();
   const newGame = {
     gameId: parseInt(newGameId),
     quizId,
     state: Game.LOBBY,
-    autoStartNum,
     players: [] as PlayerObj[],
-    currentQuestionIndex: -1,
-    timeStarted: getCurrentTime(),
-    // storing the quiz copied to the game object
-    quizSnapshot: quizCopy,
+    atQuestion: -1,
+    metadata: quizCopy,
   };
   // should return gameId if successful
   data.games.push(newGame);
