@@ -1001,13 +1001,13 @@ describe('adminQuizGameStart', () => {
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    test('returns an error if the quiz doesnt exist', () => {
+    test('returns an error if the quiz does not exist', () => {
       const res = post(`/v1/admin/quiz/${quizId + 1}/game/start`, { session }, { autoStartNum: 5 });
       expect(res.statusCode).toBe(403);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    test('returns an error if the user doesnt own the quiz', () => {
+    test('returns an error if the user does not own the quiz', () => {
       const secondUserResponse = post(
         '/v1/admin/auth/register',
         {},
@@ -1026,12 +1026,12 @@ describe('adminQuizGameStart', () => {
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
-    test('returns an error if the quiz doesnt have any questions', () => {
+    test('returns an error if the quiz does not have any questions', () => {
       const emptyQuizResponse = post(
         '/v1/admin/quiz',
         { session },
         {
-          name: 'rmpty Quiz',
+          name: 'empty Quiz',
           description: 'no questions in this quiz',
         }
       );
