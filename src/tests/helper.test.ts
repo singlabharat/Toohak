@@ -14,6 +14,7 @@ import {
   isNewPositionValid,
   // generateQuestion,
   checkThumbnail,
+  ifUserOwnsQuiz,
 } from '../helper';
 import { clear } from '../other';
 import { adminQuizCreate } from '../quiz';
@@ -475,6 +476,31 @@ describe('Helper Functions', () => {
     });
   });
 
+  describe('ifUserOwnsQuiz', () => {
+    let session1: string;
+    let session2: string;
+    let quizId: number;
+    beforeEach(() => {
+      const user1 = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+      session1 = user1.session;
+      const quiz = adminQuizCreate(session1, 'Quiz', 'Quiz');
+      quizId = quiz.quizId;
+      const user2 = adminAuthRegister('maruthi@gmail.com', 'Apple@12345', 'Maruthi', 'Goyal');
+      session2 = user2.session;
+    });
+    describe('Successful cases', () => {
+      test('Returns true if user owns quiz', () => {
+        const user1 = getUser(session1);
+        expect(ifUserOwnsQuiz(user1, quizId)).toBe(true);
+      });
+    });
+    describe('Failure cases', () => {
+      test('Returns false if user doesn\'t own quiz', () => {
+        const user2 = getUser(session2);
+        expect(ifUserOwnsQuiz(user2, quizId)).toBe(false);
+      });
+    });
+  });
 //   describe('generateQuestion', () => {
 //     describe('Success cases', () => {
 //       test('Check correct return type', () => {
