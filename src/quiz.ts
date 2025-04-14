@@ -359,7 +359,7 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
     gameId: newGameId,
     state: Game.LOBBY,
     players: [],
-    atQuestion: -1,
+    atQuestion: 0,
     metadata: quizCopy,
   };
   // should return gameId if successful
