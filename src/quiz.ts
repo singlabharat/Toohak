@@ -1,5 +1,5 @@
 import { getData } from './dataStore';
-import { EmptyObj, QuizObj, QuizListObj, QuizIdObj, PlayerObj, GameIdObj } from './interface';
+import { EmptyObj, QuizObj, QuizListObj, QuizIdObj, GameIdObj } from './interface';
 import { Game } from './enum';
 
 import {
@@ -10,6 +10,7 @@ import {
   getUserFromEmail,
   generateGameId,
 } from './helper';
+// import { string } from 'yaml/dist/schema/common/string';
 
 /**
  * Given a particular quiz, permanently remove the quiz
@@ -357,7 +358,7 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
   const newGame = {
     gameId: newGameId,
     state: Game.LOBBY,
-    players: [] as PlayerObj[],
+    players: [] as string[],
     atQuestion: -1,
     metadata: quizCopy,
   };
