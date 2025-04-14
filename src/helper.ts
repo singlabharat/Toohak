@@ -237,14 +237,14 @@ const getQuizFromQuizId = (quizId: number): QuizObj | undefined => {
 };
 
 /** Checks if user owns a quiz or not
- * 
  * @param {UserObj} user
  * @param {number} quizId
  * @returns {boolean}
  */
 const ifUserOwnsQuiz = (user: UserObj, quizId: number): boolean => {
-  return true
-}
+  if (!user.ownedQuizzes.includes(quizId)) return false;
+  return true;
+};
 
 /** Generates an array of numOptions randomly shuffled colors.
  * @param {number} numOptions - number of options for a question
