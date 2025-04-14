@@ -344,7 +344,7 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
   }
 
   const activeGames = data.games.filter(
-    (game) => game.quizId === quizId && game.state !== Game.END
+    (game) => game.metadata.quizId === quizId && game.state !== Game.END
   );
 
   if (activeGames.length >= 10) {
