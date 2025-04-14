@@ -10,6 +10,7 @@ import {
   getUserFromEmail,
   checkThumbnail,
   generateGameId,
+  ifUserOwnsQuiz,
 } from './helper';
 // import { string } from 'yaml/dist/schema/common/string';
 
@@ -59,7 +60,7 @@ const adminQuizInfo = (session: string, quizId: number): QuizObj => {
   if (!quiz) throw new Error('Quiz does not exist');
 
   // Checks if user doesn't own this quiz
-  if (!user.ownedQuizzes.includes(quizId)) throw new Error('Quiz not owned');
+  if (!ifUserOwnsQuiz(user, quizId)) throw new Error('Quiz not owned');
 
   return quiz;
 };
@@ -86,12 +87,12 @@ const adminQuizNameUpdate = (session: string, quizId: number, name: string): Emp
   if (!isQuizNameValid(name)) throw new Error('Name invalid');
 
   // Checks if user doesn't own this quiz
-  if (!user.ownedQuizzes.includes(quizId)) throw new Error('Quiz not owned');
+  if (!ifUserOwnsQuiz(user, quizId)) throw new Error('Quiz not owned');
 
   // checks for quiz name already being used by this user for another quiz
   const nameUsed = data.quizzes.some(
     (quiz) =>
-      quiz.quizId !== quizId && quiz.name === name && user.ownedQuizzes.includes(quiz.quizId)
+      quiz.quizId !== quizId && quiz.name === name && ifUserOwnsQuiz(user, quizId)
   );
   if (nameUsed) throw new Error('Name already used');
 
@@ -261,13 +262,13 @@ const adminQuizTransfer = (session: string, quizId: number, userEmail: string): 
   }
 
   // Check if the quiz is owned by the current user
-  if (!currentUser.ownedQuizzes.includes(quizId)) {
+  if (!ifUserOwnsQuiz(currentUser, quizId)) {
     throw new Error('You are not an owner of this quiz!');
   }
 
   // Check if the target user already has a quiz with the same name
   const duplicateQuiz = data.quizzes.find(
-    (q) => newOwner.ownedQuizzes.includes(q.quizId) && q.name === quiz.name
+    (q) => ifUserOwnsQuiz(newOwner, q.quizId) && q.name === quiz.name
   );
 
   if (duplicateQuiz) {
@@ -296,6 +297,7 @@ const adminQuizThumbnailUpdate = (session: string, quizId: number, thumbnail: st
 
   const quiz = getQuizFromQuizId(quizId);
   if (!quiz) throw new Error('Quiz does not exist!');
+  if (!ifUserOwnsQuiz(user, quizId)) throw new Error('Quiz is not owned by user!');
   if (!checkThumbnail(thumbnail)) throw new Error('Invalid thumbnail!');
   quiz.thumbnailUrl = thumbnail;
   quiz.timeLastEdited = getCurrentTime();
@@ -325,7 +327,7 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
     throw new Error('Quiz does not exist!');
   }
 
-  if (!user.ownedQuizzes.includes(quizId)) {
+  if (!ifUserOwnsQuiz(user, quizId)) {
     throw new Error('You are not an owner of this Quiz!');
   }
 
