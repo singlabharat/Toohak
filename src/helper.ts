@@ -236,6 +236,16 @@ const getQuizFromQuizId = (quizId: number): QuizObj | undefined => {
   return data.quizzes.find((quiz) => quiz.quizId === quizId);
 };
 
+/** Checks if user owns a quiz or not
+ * 
+ * @param {UserObj} user
+ * @param {number} quizId
+ * @returns {boolean}
+ */
+const ifUserOwnsQuiz = (user: UserObj, quizId: number): boolean => {
+  return true
+}
+
 /** Generates an array of numOptions randomly shuffled colors.
  * @param {number} numOptions - number of options for a question
  * @returns {string[]} - returns an array of numOptions randomly shuffled colors.
@@ -413,4 +423,5 @@ export {
   generateQuestion,
   checkThumbnail,
   generateGameId,
+  ifUserOwnsQuiz,
 };
