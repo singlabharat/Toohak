@@ -67,7 +67,7 @@ describe('adminQuizQuestionCreate', () => {
       expect(questionRes.body).toStrictEqual({ questionId: expect.any(Number) });
 
       // Sample output when viewing the quiz with new question added
-      const infoRes = get(`/v1/admin/quiz/${quizId}`, { session });
+      const infoRes = get(`/v2/admin/quiz/${quizId}`, { session });
       expect(infoRes.statusCode).toStrictEqual(200);
       expect(infoRes.body).toStrictEqual({
         quizId: quizId,
@@ -718,7 +718,7 @@ describe('adminQuizQuestionUpdate', () => {
       expect(update.body).toStrictEqual({});
       expect(update.statusCode).toBe(200);
 
-      const infoRes = get(`/v1/admin/quiz/${quizId}`, { session });
+      const infoRes = get(`/v2/admin/quiz/${quizId}`, { session });
       expect(infoRes.body.questions).toStrictEqual([
         {
           questionId: expect.any(Number),
@@ -1422,7 +1422,7 @@ describe('adminQuizQuestionMove', () => {
       expect(moveRes.body).toStrictEqual({});
 
       // Sample output when viewing quiz after question is moved
-      const infoRes = get(`/v1/admin/quiz/${quizId}`, { session });
+      const infoRes = get(`/v2/admin/quiz/${quizId}`, { session });
       expect(infoRes.statusCode).toStrictEqual(200);
       expect(infoRes.body).toStrictEqual({
         quizId: quizId,
@@ -1637,7 +1637,7 @@ describe('adminQuizQuestionDelete', () => {
       expect(res.body).toStrictEqual({});
 
       // double check to see if the question has been deleted
-      const quizInfo = get(`/v1/admin/quiz/${quizId}`, { session });
+      const quizInfo = get(`/v2/admin/quiz/${quizId}`, { session });
       expect(quizInfo.statusCode).toBe(200);
       expect(quizInfo.body.questions).toHaveLength(0);
     });
