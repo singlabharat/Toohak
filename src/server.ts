@@ -25,6 +25,7 @@ import {
   adminQuizDescriptionUpdate,
   adminQuizTransfer,
   adminQuizThumbnailUpdate,
+  adminQuizGameStart,
 } from './quiz';
 
 import {
@@ -413,6 +414,29 @@ app.put('/v1/admin/quiz/:quizId/thumbnail', (req: Request, res: Response) => {
     return res.status(400).json({ error });
   }
 });
+
+// server function for adminQuizGameStart
+app.post('/v1/admin/quiz/:quizId/game/start', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+  const { autoStartNum } = req.body;
+
+  try {
+    const result = adminQuizGameStart(session, quizId, autoStartNum);
+    res.status(200).json(result);
+    saveData();
+  } catch (e) {
+    const error = e.message;
+    if (error.includes('Session')) {
+      return res.status(401).json({ error });
+    }
+    if (error.includes('Quiz')) {
+      return res.status(403).json({ error });
+    }
+    return res.status(400).json({ error });
+  }
+});
+
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
 // ====================================================================

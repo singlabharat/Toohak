@@ -1,3 +1,5 @@
+import { Game } from './enum';
+
 interface EmptyObj {}
 
 interface ErrorObj {
@@ -33,6 +35,7 @@ interface DataStore {
   users: UserObj[];
   quizzes: QuizObj[];
   sessionMap: Record<string, number>;
+  games: GameObj[];
 }
 
 interface UserDetailsObj {
@@ -94,6 +97,26 @@ interface QuizIdObj {
   quizId: number;
 }
 
+interface PlayerObj {
+  playerId: number;
+  playerName: string;
+  score: number;
+  gameId: number;
+  atQuestion: number;
+}
+
+interface GameObj {
+  gameId: number;
+  state: Game;
+  players: string[];
+  atQuestion: number;
+  metadata: QuizObj;
+}
+
+interface GameIdObj {
+  gameId: number;
+}
+
 export {
   EmptyObj,
   ErrorObj,
@@ -110,4 +133,7 @@ export {
   QuestionStringObj,
   QuestionIdObj,
   OptionObj,
+  PlayerObj,
+  GameObj,
+  GameIdObj,
 };
