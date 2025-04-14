@@ -9,6 +9,7 @@ import {
   getQuestionFromQuestionId,
   isNewPositionValid,
   generateQuestion,
+  checkThumbnail,
 } from './helper';
 
 /** Given details about a question, creates and pushes a question into a specified quiz
@@ -21,7 +22,7 @@ import {
  *  question is present
  *  {integer} points - How many points the player(s) will get for getting the question correct
  *  {array} answerOptions - Array of OptionObj
- *
+ *  {string} thumbnail - thumbnail for the question
  * @returns {object} Unique identifier for the question made
  */
 const adminQuizQuestionCreate = (
@@ -51,15 +52,13 @@ const adminQuizQuestionCreate = (
   ) {
     throw new Error('One or more question elements invalid');
   }
-
-  // Assign colours and answerId to each answer option
+  if (!checkThumbnail(questionBody.thumbnailUrl)) throw new Error('Invalid thumbnail');
   const randomColors = randomColor(questionBody.answerOptions.length);
   const answerOptions = questionBody.answerOptions;
   for (let i = 0; i < questionBody.answerOptions.length; i++) {
     answerOptions[i].answerId = i;
     answerOptions[i].colour = randomColors[i];
   }
-  // Creating question to be pushed
   const questionId = quiz.questions.length
     ? Math.max(...quiz.questions.map((question) => question.questionId)) + 1
     : 1;
@@ -69,9 +68,9 @@ const adminQuizQuestionCreate = (
     timeLimit: questionBody.timeLimit,
     points: questionBody.points,
     answerOptions: answerOptions,
+    thumbnailUrl: questionBody.thumbnailUrl,
   };
 
-  // Updating the quiz based on the new question
   quiz.questions.push(question);
   quiz.timeLastEdited = getCurrentTime();
   quiz.numQuestions++;

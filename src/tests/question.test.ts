@@ -38,7 +38,7 @@ describe('adminQuizQuestionCreate', () => {
     test('Successfully Creates a Questions', () => {
       const timeNow = getCurrentTime();
       const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
+        `/v2/admin/quiz/${quizId}/question`,
         { session },
         {
           questionBody: {
@@ -59,6 +59,7 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -101,6 +102,7 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         ],
         timeLimit: 4,
@@ -125,7 +127,7 @@ describe('adminQuizQuestionCreate', () => {
       );
       const secondSession = userSecondSession.body.session;
       const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
+        `/v2/admin/quiz/${quizId}/question`,
         { session: secondSession },
         {
           questionBody: {
@@ -146,6 +148,7 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -155,7 +158,7 @@ describe('adminQuizQuestionCreate', () => {
 
     test('Quiz does not exist', () => {
       const questionRes = post(
-        `/v1/admin/quiz/${quizId + 1}/question`,
+        `/v2/admin/quiz/${quizId + 1}/question`,
         { session },
         {
           questionBody: {
@@ -176,6 +179,7 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -186,7 +190,7 @@ describe('adminQuizQuestionCreate', () => {
     test('Session is empty', () => {
       const emptySession = '';
       const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
+        `/v2/admin/quiz/${quizId}/question`,
         { session: emptySession },
         {
           questionBody: {
@@ -207,6 +211,7 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -216,7 +221,7 @@ describe('adminQuizQuestionCreate', () => {
 
     test('Question string too short (< 5 characters)', () => {
       const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
+        `/v2/admin/quiz/${quizId}/question`,
         { session },
         {
           questionBody: {
@@ -237,6 +242,7 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -246,7 +252,7 @@ describe('adminQuizQuestionCreate', () => {
 
     test('Question string too lonng (> 50 characters)', () => {
       const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
+        `/v2/admin/quiz/${quizId}/question`,
         { session },
         {
           questionBody: {
@@ -267,6 +273,7 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -276,7 +283,7 @@ describe('adminQuizQuestionCreate', () => {
 
     test('Question has more than 6 answers', () => {
       const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
+        `/v2/admin/quiz/${quizId}/question`,
         { session },
         {
           questionBody: {
@@ -313,6 +320,7 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -322,7 +330,7 @@ describe('adminQuizQuestionCreate', () => {
 
     test('Question has less than 2 answers', () => {
       const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
+        `/v2/admin/quiz/${quizId}/question`,
         { session },
         {
           questionBody: {
@@ -335,6 +343,7 @@ describe('adminQuizQuestionCreate', () => {
                 correct: true,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -343,7 +352,7 @@ describe('adminQuizQuestionCreate', () => {
     });
     test('Question time limit is not positive', () => {
       const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
+        `/v2/admin/quiz/${quizId}/question`,
         { session },
         {
           questionBody: {
@@ -364,6 +373,7 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -372,7 +382,7 @@ describe('adminQuizQuestionCreate', () => {
     });
     test('Points are less than 1', () => {
       const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
+        `/v2/admin/quiz/${quizId}/question`,
         { session },
         {
           questionBody: {
@@ -393,6 +403,7 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -402,7 +413,7 @@ describe('adminQuizQuestionCreate', () => {
 
     test('Points are greater than 10', () => {
       const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
+        `/v2/admin/quiz/${quizId}/question`,
         { session },
         {
           questionBody: {
@@ -423,6 +434,7 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -432,7 +444,7 @@ describe('adminQuizQuestionCreate', () => {
 
     test('Any answer string length is less than 1 character', () => {
       const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
+        `/v2/admin/quiz/${quizId}/question`,
         { session },
         {
           questionBody: {
@@ -453,6 +465,7 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -462,7 +475,7 @@ describe('adminQuizQuestionCreate', () => {
 
     test('Any answer string length is greater than 30 characters', () => {
       const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
+        `/v2/admin/quiz/${quizId}/question`,
         { session },
         {
           questionBody: {
@@ -483,6 +496,7 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -492,7 +506,7 @@ describe('adminQuizQuestionCreate', () => {
 
     test('Any answer strings are duplicates', () => {
       const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
+        `/v2/admin/quiz/${quizId}/question`,
         { session },
         {
           questionBody: {
@@ -513,6 +527,7 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -522,7 +537,7 @@ describe('adminQuizQuestionCreate', () => {
 
     test('No correct answers', () => {
       const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
+        `/v2/admin/quiz/${quizId}/question`,
         { session },
         {
           questionBody: {
@@ -543,6 +558,7 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         }
       );
@@ -552,7 +568,7 @@ describe('adminQuizQuestionCreate', () => {
 
     test('Quiz time limit exceeds 3 minutes', () => {
       const questionRes = post(
-        `/v1/admin/quiz/${quizId}/question`,
+        `/v2/admin/quiz/${quizId}/question`,
         { session },
         {
           questionBody: {
@@ -573,6 +589,38 @@ describe('adminQuizQuestionCreate', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(400);
+      expect(questionRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('Thumbnail is not valid', () => {
+      const questionRes = post(
+        `/v2/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 200,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: false,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+            thumbnailUrl: 'htp:://google.com/some/image/path.jpge',
           },
         }
       );
@@ -608,7 +656,7 @@ describe('adminQuizQuestionUpdate', () => {
     );
     quizId = quiz.body.quizId;
     const ques = post(
-      `/v1/admin/quiz/${quizId}/question`,
+      `/v2/admin/quiz/${quizId}/question`,
       { session },
       {
         questionBody: {
@@ -629,6 +677,7 @@ describe('adminQuizQuestionUpdate', () => {
               correct: false,
             },
           ],
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         },
       }
     );
@@ -696,6 +745,7 @@ describe('adminQuizQuestionUpdate', () => {
               correct: false,
             },
           ],
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         },
       ]);
 
@@ -1159,7 +1209,7 @@ describe('adminQuizQuestionMove', () => {
     );
     quizId = quizCreateRes.body.quizId;
     post(
-      `/v1/admin/quiz/${quizId}/question`,
+      `/v2/admin/quiz/${quizId}/question`,
       { session },
       {
         questionBody: {
@@ -1180,11 +1230,12 @@ describe('adminQuizQuestionMove', () => {
               correct: false,
             },
           ],
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         },
       }
     );
     const questionRes = post(
-      `/v1/admin/quiz/${quizId}/question`,
+      `/v2/admin/quiz/${quizId}/question`,
       { session },
       {
         questionBody: {
@@ -1205,6 +1256,7 @@ describe('adminQuizQuestionMove', () => {
               correct: false,
             },
           ],
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         },
       }
     );
@@ -1260,6 +1312,7 @@ describe('adminQuizQuestionMove', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
           {
             questionId: expect.any(Number),
@@ -1286,6 +1339,7 @@ describe('adminQuizQuestionMove', () => {
                 correct: false,
               },
             ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
         ],
         timeLimit: 9,
@@ -1413,7 +1467,7 @@ describe('adminQuizQuestionDelete', () => {
 
     // Add a question to the quiz
     const questionRes = post(
-      `/v1/admin/quiz/${quizId}/question`,
+      `/v2/admin/quiz/${quizId}/question`,
       { session },
       {
         questionBody: {
@@ -1424,6 +1478,7 @@ describe('adminQuizQuestionDelete', () => {
             { answer: '4', correct: true },
             { answer: '3', correct: false },
           ],
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         },
       }
     );

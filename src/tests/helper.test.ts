@@ -13,6 +13,7 @@ import {
   getQuestionFromQuestionId,
   isNewPositionValid,
   // generateQuestion,
+  checkThumbnail,
 } from '../helper';
 import { clear } from '../other';
 import { adminQuizCreate } from '../quiz';
@@ -364,6 +365,7 @@ describe('Helper Functions', () => {
           { answer: '4', correct: true },
           { answer: '3', correct: false },
         ],
+        thumbnailUrl: 'http://google.com/some/image/path.jpg',
       });
       const ques2 = adminQuizQuestionCreate(session, quizId, {
         question: 'What is 3+3?',
@@ -373,6 +375,7 @@ describe('Helper Functions', () => {
           { answer: '6', correct: true },
           { answer: '3', correct: false },
         ],
+        thumbnailUrl: 'http://google.com/some/image/path.jpg',
       });
       if ('error' in ques2) return;
       ques2Id = ques2.questionId;
@@ -399,6 +402,20 @@ describe('Helper Functions', () => {
     });
   });
 
+  describe('checkThumbnail', () => {
+    describe('Successful cases', () => {
+      test('Returns true for valid thumbnail', () => {
+        expect(checkThumbnail('http://google.com/some/image/path.jpg')).toBe(true);
+      });
+    });
+    describe('Failure cases', () => {
+      test('Returns false when thumbnail is invalid', () => {
+        expect(checkThumbnail('htp://google.com/some/image/path.jpg')).toBe(false);
+        expect(checkThumbnail('http://google.com/some/image/path.jg')).toBe(false);
+      });
+    });
+  });
+
   describe('getQuestionFromQuestionId', () => {
     let quesId: number;
     let quizId: number;
@@ -420,6 +437,7 @@ describe('Helper Functions', () => {
           },
           { answer: '3', correct: false },
         ],
+        thumbnailUrl: 'http://google.com/some/image/path.jpg',
       });
       if ('error' in ques) return;
       quesId = ques.questionId;
@@ -445,6 +463,7 @@ describe('Helper Functions', () => {
               colour: expect.any(String),
             },
           ],
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         });
       });
     });

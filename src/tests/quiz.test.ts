@@ -970,7 +970,7 @@ describe('adminQuizGameStart', () => {
 
     // creating a new question for our new quiz
     post(
-      `/v1/admin/quiz/${quizId}/question`,
+      `/v2/admin/quiz/${quizId}/question`,
       { session },
       {
         questionBody: {
@@ -981,6 +981,7 @@ describe('adminQuizGameStart', () => {
             { answer: '4', correct: true },
             { answer: '3', correct: false },
           ],
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         },
       }
     );
