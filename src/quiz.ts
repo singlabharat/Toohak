@@ -356,7 +356,6 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
   const newGameId = generateGameId();
   const newGame = {
     gameId: parseInt(newGameId),
-    quizId,
     state: Game.LOBBY,
     players: [] as PlayerObj[],
     atQuestion: -1,
