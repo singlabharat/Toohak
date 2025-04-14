@@ -103,13 +103,15 @@ const generateSession = (length: number = 6): string => {
  *
  * @returns {number} - Randomly generated unique game ID.
  */
-const generateGameId = (length: number = 6): string => {
-  let gameId = '';
+const generateGameId = (length: number = 6): number => {
+  const data = getData();
+  let gameId: number;
 
-  for (let i = 0; i < length; i++) {
-    gameId += Math.floor(Math.random() * 10);
-  }
-  return gameId in data.sessionMap ? generateSession() : gameId;
+  do {
+    gameId = Math.floor(100000 + Math.random() * 900000);
+  } while (data.games.some((game) => game.gameId === gameId));
+
+  return gameId;
 };
 
 /** Checks if an email address is valid.

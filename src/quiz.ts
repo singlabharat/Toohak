@@ -355,7 +355,7 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
   const quizCopy = JSON.parse(JSON.stringify(quiz));
   const newGameId = generateGameId();
   const newGame = {
-    gameId: parseInt(newGameId),
+    gameId: newGameId,
     state: Game.LOBBY,
     players: [] as PlayerObj[],
     atQuestion: -1,
