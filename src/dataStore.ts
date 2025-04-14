@@ -54,7 +54,7 @@ const loadData = (): EmptyObj => {
   const dataStore = JSON.parse(String(json));
   data.users = dataStore.users;
   data.quizzes = dataStore.quizzes;
-  data.sessionMap = dataStore.sessionMap;
+  data.sessionMap = {};
   data.games = dataStore.games;
   return {};
 };
