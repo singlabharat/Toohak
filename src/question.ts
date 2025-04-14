@@ -100,7 +100,7 @@ const adminQuizQuestionUpdate = (
   if (!quiz) throw new Error('Quiz does not exist!');
   if (!ifUserOwnsQuiz(user, quizId)) throw new Error('Quiz not owned!');
 
-  const ques = quiz.questions.find((ques) => ques.questionId === questionId);
+  const ques = getQuestionFromQuestionId(quizId, questionId);
   if (!ques) throw new Error('Question does not exists!');
 
   const answerOptions = questionBody.answerOptions;
@@ -117,11 +117,12 @@ const adminQuizQuestionUpdate = (
     quiz.timeLimit += ques.timeLimit;
     throw new Error('Question Invalid!');
   }
-
+  if(!checkThumbnail(questionBody.thumbnailUrl)) throw new Error('Thumbnail not valid!');
   ques.question = questionBody.question;
   ques.timeLimit = questionBody.timeLimit;
   ques.points = questionBody.points;
-
+  ques.thumbnailUrl = questionBody.thumbnailUrl;
+  
   const randomColors = randomColor(answerOptions.length);
   for (const i in answerOptions) {
     answerOptions[i].answerId = Number(i);
