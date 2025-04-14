@@ -117,12 +117,11 @@ const adminQuizQuestionUpdate = (
     quiz.timeLimit += ques.timeLimit;
     throw new Error('Question Invalid!');
   }
-  if(!checkThumbnail(questionBody.thumbnailUrl)) throw new Error('Thumbnail not valid!');
+  if (!checkThumbnail(questionBody.thumbnailUrl)) throw new Error('Thumbnail not valid!');
   ques.question = questionBody.question;
   ques.timeLimit = questionBody.timeLimit;
   ques.points = questionBody.points;
   ques.thumbnailUrl = questionBody.thumbnailUrl;
-  
   const randomColors = randomColor(answerOptions.length);
   for (const i in answerOptions) {
     answerOptions[i].answerId = Number(i);
