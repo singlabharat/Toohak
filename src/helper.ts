@@ -104,9 +104,9 @@ const generateSession = (length: number = 6): string => {
  * @returns {number} - Randomly generated unique game ID.
  */
 const generateGameId = (length: number = 6): number => {
-  const data = getData(); 
+  const data = getData();
   let gameId = '';
-    for (let i = 0; i < length; i++) {
+  for (let i = 0; i < length; i++) {
     gameId += Math.floor(Math.random() * 10);
   }
 
