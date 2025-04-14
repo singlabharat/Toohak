@@ -104,14 +104,15 @@ const generateSession = (length: number = 6): string => {
  * @returns {number} - Randomly generated unique game ID.
  */
 const generateGameId = (length: number = 6): number => {
-  const data = getData();
-  let gameId: number;
+  const data = getData(); 
+  let gameId = '';
+    for (let i = 0; i < length; i++) {
+    gameId += Math.floor(Math.random() * 10);
+  }
 
-  do {
-    gameId = Math.floor(100000 + Math.random() * 900000);
-  } while (data.games.some((game) => game.gameId === gameId));
-
-  return gameId;
+  return data.games.some((game) => game.gameId === parseInt(gameId))
+    ? generateGameId(length)
+    : parseInt(gameId);
 };
 
 /** Checks if an email address is valid.
