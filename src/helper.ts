@@ -98,6 +98,23 @@ const generateSession = (length: number = 6): string => {
   return session in data.sessionMap ? generateSession() : session;
 };
 
+/**
+ * Generates a unique game ID.
+ *
+ * @returns {number} - Randomly generated unique game ID.
+ */
+const generateGameId = (length: number = 6): number => {
+  const data = getData();
+  let gameId = '';
+  for (let i = 0; i < length; i++) {
+    gameId += Math.floor(Math.random() * 10);
+  }
+
+  return data.games.some((game) => game.gameId === parseInt(gameId))
+    ? generateGameId(length)
+    : parseInt(gameId);
+};
+
 /** Checks if an email address is valid.
  *
  * @param {string} email - The email to check.
@@ -378,4 +395,5 @@ export {
   getQuestionFromQuestionId,
   isNewPositionValid,
   generateQuestion,
+  generateGameId,
 };

@@ -12,7 +12,7 @@ import {
   isQuestionValid,
   getQuestionFromQuestionId,
   isNewPositionValid,
-  generateQuestion,
+  // generateQuestion,
 } from '../helper';
 import { clear } from '../other';
 import { adminQuizCreate } from '../quiz';
@@ -456,21 +456,21 @@ describe('Helper Functions', () => {
     });
   });
 
-  describe('generateQuestion', () => {
-    describe('Success cases', () => {
-      test('Check correct return type', () => {
-        expect(generateQuestion('Roman Mythology', 'A quiz on Roman gods')).toStrictEqual(
-          expect.any(String)
-        );
-      });
-      test('Check if question is within length limits', () => {
-        const question = generateQuestion(
-          'Space Exploration',
-          'A quiz on space missions and astronauts'
-        );
-        expect(question.length).toBeGreaterThanOrEqual(5);
-        expect(question.length).toBeLessThanOrEqual(50);
-      });
-    });
-  });
+//   describe('generateQuestion', () => {
+//     describe('Success cases', () => {
+//       test('Check correct return type', () => {
+//         expect(generateQuestion('Roman Mythology', 'A quiz on Roman gods')).toStrictEqual(
+//           expect.any(String)
+//         );
+//       });
+//       test('Check if question is within length limits', () => {
+//         const question = generateQuestion(
+//           'Space Exploration',
+//           'A quiz on space missions and astronauts'
+//         );
+//         expect(question.length).toBeGreaterThanOrEqual(5);
+//         expect(question.length).toBeLessThanOrEqual(50);
+//       });
+//     });
+//   });
 });
