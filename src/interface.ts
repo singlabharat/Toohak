@@ -108,7 +108,7 @@ interface PlayerObj {
 interface GameObj {
   gameId: number;
   state: Game;
-  players: PlayerObj[];
+  players: string[];
   atQuestion: number;
   metadata: QuizObj;
 }
