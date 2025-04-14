@@ -1,5 +1,5 @@
 import { getData } from './dataStore';
-import { EmptyObj, QuizObj, QuizListObj, QuizIdObj, GameIdObj } from './interface';
+import { EmptyObj, QuizObj, QuizListObj, QuizIdObj, GameIdObj, GameObj } from './interface';
 import { Game } from './enum';
 
 import {
@@ -355,10 +355,10 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
   // copying a quiz for the game
   const quizCopy = JSON.parse(JSON.stringify(quiz));
   const newGameId = generateGameId();
-  const newGame = {
+  const newGame: GameObj = {
     gameId: newGameId,
     state: Game.LOBBY,
-    players: [] as string[],
+    players: [],
     atQuestion: -1,
     metadata: quizCopy,
   };
