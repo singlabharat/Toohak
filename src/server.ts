@@ -286,7 +286,7 @@ app.post('/v2/admin/quiz/:quizId/question', (req: Request, res: Response) => {
 
 // Server function for adminQuizQuestionUpdate
 
-app.put('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Response) => {
+app.put('/v2/admin/quiz/:quizId/question/:questionId', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
   const questionId = parseInt(req.params.questionId);
