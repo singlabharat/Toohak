@@ -10,6 +10,7 @@ import {
   isNewPositionValid,
   generateQuestion,
   checkThumbnail,
+  ifUserOwnsQuiz,
 } from './helper';
 
 /** Given details about a question, creates and pushes a question into a specified quiz
@@ -38,7 +39,7 @@ const adminQuizQuestionCreate = (
   if (!quiz) {
     throw new Error('Quiz does not exist');
   }
-  if (!user.ownedQuizzes.includes(quizId)) {
+  if (!ifUserOwnsQuiz(user, quizId)) {
     throw new Error('Quiz not owned');
   }
   if (
@@ -97,7 +98,7 @@ const adminQuizQuestionUpdate = (
 
   const quiz = getQuizFromQuizId(quizId);
   if (!quiz) throw new Error('Quiz does not exist!');
-  if (!user.ownedQuizzes.includes(quizId)) throw new Error('Quiz not owned!');
+  if (!ifUserOwnsQuiz(user, quizId)) throw new Error('Quiz not owned!');
 
   const ques = quiz.questions.find((ques) => ques.questionId === questionId);
   if (!ques) throw new Error('Question does not exists!');
@@ -155,7 +156,7 @@ const adminQuizQuestionMove = (
   if (!quiz) {
     throw new Error('Quiz does not exist');
   }
-  if (!user.ownedQuizzes.includes(quizId)) {
+  if (!ifUserOwnsQuiz(user, quizId)) {
     throw new Error('Quiz not owned');
   }
   const question = getQuestionFromQuestionId(quizId, questionId);
@@ -198,7 +199,7 @@ const adminQuizQuestionDelete = (session: string, quizId: number, questionId: nu
   }
 
   // Check if the current user owns the quiz
-  if (!currentUser.ownedQuizzes.includes(quizId)) {
+  if (!ifUserOwnsQuiz(currentUser, quizId)) {
     throw new Error('You are not an owner of this quiz!');
   }
 
@@ -237,7 +238,7 @@ const adminQuizQuestionSuggestion = (session: string, quizId: number): QuestionS
   const quiz = getQuizFromQuizId(quizId);
   if (!quiz) throw new Error('Quiz does not exist');
 
-  if (!user.ownedQuizzes.includes(quizId)) throw new Error('Quiz not owned');
+  if (!ifUserOwnsQuiz(user, quizId)) throw new Error('Quiz not owned');
 
   const question = generateQuestion(quiz.name, quiz.description);
 
