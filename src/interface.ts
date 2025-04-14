@@ -99,19 +99,23 @@ interface QuizIdObj {
 
 interface PlayerObj {
   playerId: number;
-  name: string;
+  playerName: string;
   score: number;
+  gameId: number;
+  atQuestion: number;
 }
 
 interface GameObj {
   gameId: number;
   quizId: number;
   state: Game;
-  autoStartNum: number;
   players: PlayerObj[];
-  currentQuestionIndex: number;
-  timeStarted: number;
-  quizSnapshot: QuizObj;
+  atQuestion: number;
+  metadata: QuizObj;
+}
+
+interface GameIdObj {
+  gameId: number;
 }
 
 export {
@@ -132,4 +136,5 @@ export {
   OptionObj,
   PlayerObj,
   GameObj,
+  GameIdObj,
 };
