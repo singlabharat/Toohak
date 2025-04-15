@@ -398,15 +398,13 @@ const adminQuizGameStateUpdate = (
     throw new Error('Game ID does not refer to a valid game within this quiz!');
   }
 
-  // converting the action string to the Actions enum
-  if (!Object.values(Actions).includes(action)) {
+  if (!Object.values(Actions).includes(action as Actions)) {
     throw new Error('invalid action entered!');
   }
   const actionEnum = action as Actions;
 
-  // state transitions as per requirements
   switch (actionEnum) {
-    case Actions.NEXT_QUESTION:
+    case Actions.NEXT_QUESTION: {
       if (game.state !== Game.LOBBY && game.state !== Game.ANSWER_SHOW &&
         game.state !== Game.QUESTION_CLOSE) {
         throw new Error('Cannot move to the next question from the current state!');
@@ -416,36 +414,73 @@ const adminQuizGameStateUpdate = (
       }
       game.state = Game.QUESTION_COUNTDOWN;
       game.atQuestion += 1;
-      break;
 
-    case Actions.SKIP_COUNTDOWN:
+      const timeLimit = game.metadata.questions[game.atQuestion - 1].timeLimit;
+      if (timeLimit <= 0) {
+        throw new Error('Invalid time limit for the question!');
+      }
+
+      const countdownTimer = setTimeout(() => {
+        if (game.state === Game.QUESTION_COUNTDOWN) {
+          game.state = Game.QUESTION_OPEN;
+          const questionOpenTimer = setTimeout(() => {
+            if (game.state === Game.QUESTION_OPEN) {
+              game.state = Game.QUESTION_CLOSE;
+            }
+          }, timeLimit * 1000);
+          game.questionOpenTimer = questionOpenTimer;
+        }
+      }, 3000);
+      game.countdownTimer = countdownTimer;
+      break;
+    }
+
+    case Actions.SKIP_COUNTDOWN: {
       if (game.state !== Game.QUESTION_COUNTDOWN) {
-        throw new Error('cannot skip countdown from the current state!');
+        throw new Error('Cannot skip countdown from the current state!');
+      }
+      if (game.countdownTimer) {
+        clearTimeout(game.countdownTimer);
+        game.countdownTimer = null;
       }
       game.state = Game.QUESTION_OPEN;
-      break;
 
-    case Actions.GO_TO_ANSWER:
-      if (game.state !== Game.QUESTION_OPEN && game.state !== Game.QUESTION_CLOSE) {
-        throw new Error('cannot go to answer from the current state!');
-      }
-      game.state = Game.ANSWER_SHOW;
+      const questionOpenTimer = setTimeout(() => {
+        if (game.state === Game.QUESTION_OPEN) {
+          game.state = Game.QUESTION_CLOSE;
+        }
+      }, game.metadata.questions[game.atQuestion - 1].timeLimit * 1000);
+      game.questionOpenTimer = questionOpenTimer;
       break;
+    }
 
-    case Actions.GO_TO_FINAL_RESULTS:
+    case Actions.GO_TO_FINAL_RESULTS: {
       if (game.state !== Game.ANSWER_SHOW && game.state !== Game.QUESTION_CLOSE) {
         throw new Error('cannot go to final results from the current state!');
       }
+      if (game.atQuestion < game.metadata.questions.length) {
+        throw new Error('Cannot go to final results before the last question!');
+      }
       game.state = Game.FINAL_RESULTS;
       break;
+    }
 
-    // game can be ended from any state
-    case Actions.END:
+    case Actions.END: {
+      if (game.countdownTimer) {
+        clearTimeout(game.countdownTimer);
+        game.countdownTimer = null;
+      }
+      if (game.questionOpenTimer) {
+        clearTimeout(game.questionOpenTimer);
+        game.questionOpenTimer = null;
+      }
       game.state = Game.END;
       break;
+    }
 
-    default:
+    default: {
       throw new Error('invalid state transition!');
+    }
   }
   return {};
 };
