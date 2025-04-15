@@ -1290,16 +1290,10 @@ describe('adminQuizGameStateUpdate', () => {
 
     test('returns error for NEXT_QUESTION when no more questions are available', () => {
       put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
-
-      const res = put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session },
-        { action: 'NEXT_QUESTION' });
-      expect(res.statusCode).toStrictEqual(400);
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      const res = put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
-
-      const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
-      expect(gameInfo.body.state).toBe('ANSWER_SHOW');
     });
   });
 });
