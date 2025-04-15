@@ -334,12 +334,12 @@ describe('adminQuizInfo', () => {
   });
   describe('error cases', () => {
     test('invalid session', () => {
-      const { body, statusCode } = get(`/v1/admin/quiz/${quizId}`, { session: '' });
+      const { body, statusCode } = get(`/v2/admin/quiz/${quizId}`, { session: '' });
       expect(statusCode).toBe(401);
       expect(body).toStrictEqual({ error: expect.any(String) });
     });
     test('invalid quiz id', () => {
-      const { body, statusCode } = get(`/v1/admin/quiz/${quizId + 1}`, { session });
+      const { body, statusCode } = get(`/v2/admin/quiz/${quizId + 1}`, { session });
       expect(statusCode).toBe(403);
       expect(body).toStrictEqual({ error: expect.any(String) });
     });
@@ -366,6 +366,13 @@ describe('adminQuizInfo', () => {
         }
       );
       const quizId1 = quizResponse1.body.quizId;
+      put(
+        `/v1/admin/quiz/${quizId1}/thumbnail`,
+        { session },
+        {
+          thumbnailUrl: 'http://google.com/some/image/path.jpg'
+        }
+      );
       const quizResponse2 = post(
         '/v1/admin/quiz',
         { session: session2 },
@@ -375,7 +382,7 @@ describe('adminQuizInfo', () => {
         }
       );
       const quizId2 = quizResponse2.body.quizId;
-      const res1 = get(`/v1/admin/quiz/${quizId1}`, { session });
+      const res1 = get(`/v2/admin/quiz/${quizId1}`, { session });
       expect(res1.statusCode).toBe(200);
       expect(res1.body).toStrictEqual({
         quizId: quizId1,
@@ -386,9 +393,9 @@ describe('adminQuizInfo', () => {
         numQuestions: 0,
         questions: [],
         timeLimit: 0,
-        thumbnailUrl: '',
+        thumbnailUrl: 'http://google.com/some/image/path.jpg',
       });
-      const res2 = get(`/v1/admin/quiz/${quizId2}`, { session: session2 });
+      const res2 = get(`/v2/admin/quiz/${quizId2}`, { session: session2 });
       expect(res2.statusCode).toBe(200);
       expect(res2.body).toStrictEqual({
         quizId: quizId2,
@@ -500,7 +507,7 @@ describe('adminQuizNameUpdate', () => {
       const timeNow = getCurrentTime();
 
       put(`/v1/admin/quiz/${quizId}/name`, { session }, { name: 'New Name' });
-      const { body, statusCode } = get(`/v1/admin/quiz/${quizId}`, { session });
+      const { body, statusCode } = get(`/v2/admin/quiz/${quizId}`, { session });
       expect(statusCode).toBe(200);
       expect(body).toStrictEqual({
         quizId,
@@ -724,7 +731,7 @@ describe('adminQuizTransfer', () => {
         }
       ).body.session;
 
-      const quizInfo = get(`/v1/admin/quiz/${quizId}`, { session: newOwnerSession });
+      const quizInfo = get(`/v2/admin/quiz/${quizId}`, { session: newOwnerSession });
       expect(quizInfo.statusCode).toBe(200);
       expect(quizInfo.body).toStrictEqual({
         quizId,
@@ -878,7 +885,7 @@ describe('adminQuizThumbnailUpdate', () => {
       expect(res.statusCode).toStrictEqual(200);
 
       const quizInfo = get(
-        `/v1/admin/quiz/${quizId}`,
+        `/v2/admin/quiz/${quizId}`,
         { session }
       );
       expect(quizInfo.body.thumbnailUrl).toStrictEqual('http://google.com/some/image/path.jpg');
