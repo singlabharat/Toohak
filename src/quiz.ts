@@ -370,7 +370,7 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
  *
  * @returns {object} - An object containing arrays of active and inactive game IDs.
  */
-const adminQuizGameView = (session: string, quizId: number): { activeGames: number[]; 
+const adminQuizGameView = (session: string, quizId: number): { activeGames: number[];
   inactiveGames: number[] } => {
   const data = getData();
   const user = getUser(session);
