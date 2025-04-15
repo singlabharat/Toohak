@@ -1,6 +1,6 @@
 import { getData } from './dataStore';
 import { EmptyObj, QuizObj, QuizListObj, QuizIdObj, GameIdObj, GameObj } from './interface';
-import { Game } from './enum';
+import { Game, Actions } from './enum';
 
 import {
   getCurrentTime,
@@ -362,6 +362,94 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
   return { gameId: newGameId };
 };
 
+/**
+ * Updates the state of a quiz game based on the provided action.
+ *
+ * @param {string} session - session ID of the user
+ * @param {number} quizId - ID of the quiz
+ * @param {number} gameId - ID of the game
+ * @param {string} action - action to perform
+ *
+ */
+const adminQuizGameStateUpdate = (
+  session: string,
+  quizId: number,
+  gameId: number,
+  action: Actions
+): EmptyObj => {
+  const data = getData();
+  const user = getUser(session);
+
+  if (!user) {
+    throw new Error('Session invalid!');
+  }
+
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
+    throw new Error('Quiz does not exist!');
+  }
+
+  if (!ifUserOwnsQuiz(user, quizId)) {
+    throw new Error('You are not an owner of this Quiz!');
+  }
+
+  const game = data.games.find((g) => g.gameId === gameId && g.metadata.quizId === quizId);
+  if (!game) {
+    throw new Error('Game ID does not refer to a valid game within this quiz!');
+  }
+
+  // converting the action string to the Actions enum
+  if (!Object.values(Actions).includes(action)) {
+    throw new Error('invalid action entered!');
+  }
+  const actionEnum = action as Actions;
+
+  // state transitions as per requirements
+  switch (actionEnum) {
+    case Actions.NEXT_QUESTION:
+      if (game.state !== Game.LOBBY && game.state !== Game.ANSWER_SHOW &&
+        game.state !== Game.QUESTION_CLOSE) {
+        throw new Error('Cannot move to the next question from the current state!');
+      }
+      if (game.atQuestion >= game.metadata.questions.length) {
+        throw new Error('No more questions are available!');
+      }
+      game.state = Game.QUESTION_COUNTDOWN;
+      game.atQuestion += 1;
+      break;
+
+    case Actions.SKIP_COUNTDOWN:
+      if (game.state !== Game.QUESTION_COUNTDOWN) {
+        throw new Error('cannot skip countdown from the current state!');
+      }
+      game.state = Game.QUESTION_OPEN;
+      break;
+
+    case Actions.GO_TO_ANSWER:
+      if (game.state !== Game.QUESTION_OPEN && game.state !== Game.QUESTION_CLOSE) {
+        throw new Error('cannot go to answer from the current state!');
+      }
+      game.state = Game.ANSWER_SHOW;
+      break;
+
+    case Actions.GO_TO_FINAL_RESULTS:
+      if (game.state !== Game.ANSWER_SHOW && game.state !== Game.QUESTION_CLOSE) {
+        throw new Error('cannot go to final results from the current state!');
+      }
+      game.state = Game.FINAL_RESULTS;
+      break;
+
+    // game can be ended from any state
+    case Actions.END:
+      game.state = Game.END;
+      break;
+
+    default:
+      throw new Error('invalid state transition!');
+  }
+  return {};
+};
+
 export {
   adminQuizCreate,
   adminQuizRemove,
@@ -372,4 +460,5 @@ export {
   adminQuizTransfer,
   adminQuizThumbnailUpdate,
   adminQuizGameStart,
+  adminQuizGameStateUpdate,
 };
