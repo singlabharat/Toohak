@@ -448,14 +448,14 @@ const adminQuizGameStateUpdate = (
       game.questionOpenTimer = questionOpenTimer;
       break;
     }
-    
+
     case Actions.GO_TO_ANSWER: {
       if (game.state !== Game.QUESTION_OPEN && game.state !== Game.QUESTION_CLOSE) {
         throw new Error('Cannot go to answer from the current state!');
       }
       game.state = Game.ANSWER_SHOW;
       break;
-    }  
+    }
 
     case Actions.GO_TO_FINAL_RESULTS: {
       if (game.state !== Game.ANSWER_SHOW && game.state !== Game.QUESTION_CLOSE) {

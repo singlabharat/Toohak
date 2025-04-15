@@ -1183,13 +1183,13 @@ describe('adminQuizGameStateUpdate', () => {
 
     test('END clears all timers and transitions to END state', () => {
       put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-    
+
       const res = put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'END' });
       expect(res.statusCode).toStrictEqual(200);
-    
+
       const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
       expect(gameInfo.body.state).toBe('END');
-    
+
       expect(gameInfo.body.countdownTimer).toBeNull();
       expect(gameInfo.body.questionOpenTimer).toBeNull();
     });
@@ -1206,18 +1206,18 @@ describe('adminQuizGameStateUpdate', () => {
 
         gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
         expect(gameInfo.body.state).toBe('QUESTION_OPEN');
-    });
+      });
 
     test('QUESTION_OPEN transitions to QUESTION_CLOSE after timeLimit', async () => {
       put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
       put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
-      
+
       let gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
       expect(gameInfo.body.state).toBe('QUESTION_OPEN');
-      
+
       const timeLimit = gameInfo.body.metadata.questions[gameInfo.body.atQuestion - 1].timeLimit;
       await new Promise((resolve) => setTimeout(resolve, timeLimit * 1000));
-      
+
       gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
       expect(gameInfo.body.state).toBe('QUESTION_CLOSE');
     });
@@ -1291,7 +1291,8 @@ describe('adminQuizGameStateUpdate', () => {
     test('returns error for NEXT_QUESTION when no more questions are available', () => {
       put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
       put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-      const res = put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      const res = put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session },
+        { action: 'NEXT_QUESTION' });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
