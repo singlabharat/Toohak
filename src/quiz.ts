@@ -362,6 +362,42 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
   return { gameId: newGameId };
 };
 
+/**
+ * Retrieves active and inactive game IDs for a quiz.
+ *
+ * @param {string} session - The session ID of the user.
+ * @param {number} quizId - The ID of the quiz.
+ *
+ * @returns {object} - An object containing arrays of active and inactive game IDs.
+ */
+const adminQuizGameView = (session: string, quizId: number): { activeGames: number[]; inactiveGames: number[] } => {
+  const data = getData();
+  const user = getUser(session);
+
+  if (!user) {
+    throw new Error('Session is empty or invalid');
+  }
+
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
+    throw new Error('Quiz does not exist');
+  }
+
+  if (!ifUserOwnsQuiz(user, quizId)) {
+    throw new Error('You are not an owner of this Quiz');
+  }
+
+  const activeGames = data.games
+    .filter((game) => game.metadata.quizId === quizId && game.state !== Game.END) .map((game) => 
+      game.gameId).sort((a, b) => a - b);
+
+  const inactiveGames = data.games
+    .filter((game) => game.metadata.quizId === quizId && game.state === Game.END).map((game) => 
+      game.gameId).sort((a, b) => a - b);
+
+  return { activeGames, inactiveGames };
+};
+
 export {
   adminQuizCreate,
   adminQuizRemove,
@@ -372,4 +408,5 @@ export {
   adminQuizTransfer,
   adminQuizThumbnailUpdate,
   adminQuizGameStart,
+  adminQuizGameView,
 };
