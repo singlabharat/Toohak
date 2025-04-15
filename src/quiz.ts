@@ -415,11 +415,6 @@ const adminQuizGameStateUpdate = (
       game.state = Game.QUESTION_COUNTDOWN;
       game.atQuestion += 1;
 
-      const timeLimit = game.metadata.questions[game.atQuestion - 1].timeLimit;
-      if (timeLimit <= 0) {
-        throw new Error('Invalid time limit for the question!');
-      }
-
       const countdownTimer = setTimeout(() => {
         if (game.state === Game.QUESTION_COUNTDOWN) {
           game.state = Game.QUESTION_OPEN;
@@ -427,7 +422,7 @@ const adminQuizGameStateUpdate = (
             if (game.state === Game.QUESTION_OPEN) {
               game.state = Game.QUESTION_CLOSE;
             }
-          }, timeLimit * 1000);
+          }, game.metadata.questions[game.atQuestion - 1].timeLimit * 1000);
           game.questionOpenTimer = questionOpenTimer;
         }
       }, 3000);
