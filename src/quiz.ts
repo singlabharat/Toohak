@@ -370,7 +370,8 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
  *
  * @returns {object} - An object containing arrays of active and inactive game IDs.
  */
-const adminQuizGameView = (session: string, quizId: number): { activeGames: number[]; inactiveGames: number[] } => {
+const adminQuizGameView = (session: string, quizId: number): { activeGames: number[]; 
+  inactiveGames: number[] } => {
   const data = getData();
   const user = getUser(session);
 
@@ -388,11 +389,11 @@ const adminQuizGameView = (session: string, quizId: number): { activeGames: numb
   }
 
   const activeGames = data.games
-    .filter((game) => game.metadata.quizId === quizId && game.state !== Game.END) .map((game) => 
+    .filter((game) => game.metadata.quizId === quizId && game.state !== Game.END).map((game) =>
       game.gameId).sort((a, b) => a - b);
 
   const inactiveGames = data.games
-    .filter((game) => game.metadata.quizId === quizId && game.state === Game.END).map((game) => 
+    .filter((game) => game.metadata.quizId === quizId && game.state === Game.END).map((game) =>
       game.gameId).sort((a, b) => a - b);
 
   return { activeGames, inactiveGames };
