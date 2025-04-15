@@ -1122,9 +1122,10 @@ describe('adminQuizGameView', () => {
       const game2 = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
       // ending one game to put it in its END state
       const gameId1 = game1.body.gameId;
-      const endGameRes = put(`/v1/admin/quiz/${quizId}/game/${gameId1}`, { session }, { action: 'END' });
+      const endGameRes = put(`/v1/admin/quiz/${quizId}/game/${gameId1}`, { session },
+        { action: 'END' });
       expect(endGameRes.statusCode).toBe(200);
-  
+
       // retrieving active and inactive games
       const res = get(`/v1/admin/quiz/${quizId}/games`, { session });
       expect(res.statusCode).toBe(200);
