@@ -61,6 +61,13 @@ describe('adminQuizGameStatus', () => {
       }
     );
     questionId = questionRes.body.questionId;
+    put(
+      `/v1/admin/quiz/${quizId}/thumbnail`,
+      { session },
+      {
+        thumbnailUrl: 'http://google.com/some/image/path.jpg',
+      }
+    );
     const gameRes = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
     gameId = gameRes.body.gameId;
   });
@@ -101,7 +108,7 @@ describe('adminQuizGameStatus', () => {
             },
           ],
           timeLimit: 4,
-          thumbnailUrl: '',
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         },
       });
     });
