@@ -1,4 +1,4 @@
-import { del, post, get, put, getCurrentTime } from '../helper';
+import { del, post, get, put } from '../helper';
 
 beforeEach(() => {
   del('/v1/clear', {});
@@ -87,6 +87,7 @@ describe('adminQuizGameStatus', () => {
           numQuestions: 1,
           questions: [
             {
+              questionId: questionId,
               question: 'Who is the Monarch of England?',
               timeLimit: 4,
               points: 5,

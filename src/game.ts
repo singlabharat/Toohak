@@ -1,19 +1,10 @@
 import { getData } from './dataStore';
-import { EmptyObj, QuizObj, QuizListObj, QuizIdObj, GameIdObj, GameObj } from './interface';
-import { Game } from './enum';
+import { GameObj } from './interface';
 
-import {
-  getCurrentTime,
-  getUser,
-  isQuizNameValid,
-  getQuizFromQuizId,
-  getUserFromEmail,
-  checkThumbnail,
-  generateGameId,
-  ifUserOwnsQuiz,
-} from './helper';
+import { getUser, getQuizFromQuizId, ifUserOwnsQuiz } from './helper';
 
-/** Given a valid session, quizId, and gameId, returns info about the state of a game, given the quiz is owned
+/** Given a valid session, quizId, and gameId, returns info about the state of a game,
+ * given the quiz is owned
  *
  * @param {string} session - Identifies the logged-in user
  * @param {integer} quizId - Identifies the quiz the user wants to make a question for
