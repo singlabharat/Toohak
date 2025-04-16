@@ -117,6 +117,15 @@ describe('adminQuizGameStatus', () => {
   describe('Failure Case', () => {
     test('Invalid gameId', () => {
       const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId + 1}`, { session });
+      expect(statusRes.statusCode).toStrictEqual(400);
+      expect(statusRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('Invalid session', () => {
+      const invalidSess = '';
+      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session: invalidSess });
+      expect(statusRes.statusCode).toStrictEqual(401);
+      expect(statusRes.body).toStrictEqual({ error: expect.any(String) });
     });
   });
 });
