@@ -1,5 +1,5 @@
 import { getData } from './dataStore';
-import { GameObj } from './interface';
+import { GameStatusObj } from './interface';
 
 import { getUser, getQuizFromQuizId, ifUserOwnsQuiz } from './helper';
 
@@ -10,9 +10,9 @@ import { getUser, getQuizFromQuizId, ifUserOwnsQuiz } from './helper';
  * @param {integer} quizId - Identifies the quiz the user wants to make a question for
  * @param {object} gameId - Identifies the current Game
  *
- * @returns {object} GameObj - Info about the current game
+ * @returns {object} GameStatusObj - Info about the current game
  */
-const adminQuizGameStatus = (session: string, quizId: number, gameId: number): GameObj => {
+const adminQuizGameStatus = (session: string, quizId: number, gameId: number): GameStatusObj => {
   const user = getUser(session);
   if (!user) {
     throw new Error('Session invalid');
@@ -31,7 +31,10 @@ const adminQuizGameStatus = (session: string, quizId: number, gameId: number): G
     throw new Error('Game does not exist');
   }
 
-  return game;
+  const gameWithNoId = { ...game };
+  delete gameWithNoId.gameId;
+
+  return gameWithNoId;
 };
 
 export { adminQuizGameStatus };
