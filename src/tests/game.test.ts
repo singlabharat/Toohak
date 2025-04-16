@@ -113,4 +113,10 @@ describe('adminQuizGameStatus', () => {
       });
     });
   });
+
+  describe('Failure Case', () => {
+    test('Invalid gameId', () => {
+      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId + 1}`, { session });
+    });
+  });
 });
