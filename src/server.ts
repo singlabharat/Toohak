@@ -37,6 +37,8 @@ import {
   adminQuizQuestionCreate,
 } from './question';
 
+import { adminQuizGameStatus } from './game';
+
 import { clear } from './other';
 import { loadData, saveData } from './dataStore';
 // import request from 'sync-request-curl';
@@ -103,8 +105,8 @@ app.get('/v1/admin/user/details', (req: Request, res: Response) => {
   try {
     const result = adminUserDetails(session);
     res.status(200).json(result);
-  } catch (error) {
-    return res.status(401).json({ error: error.message });
+  } catch (e) {
+    return res.status(401).json({ error: e.message });
   }
 });
 
@@ -131,11 +133,11 @@ app.put('/v1/admin/user/details', (req: Request, res: Response) => {
     const result = adminUserDetailsUpdate(session, email, nameFirst, nameLast);
     saveData();
     res.status(200).json(result);
-  } catch (error) {
-    if (error.message.includes('Session')) {
-      return res.status(401).json({ error: error.message });
+  } catch (e) {
+    if (e.message.includes('Session')) {
+      return res.status(401).json({ error: e.message });
     }
-    return res.status(400).json({ error: error.message });
+    return res.status(400).json({ error: e.message });
   }
 });
 
@@ -274,14 +276,14 @@ app.post('/v2/admin/quiz/:quizId/question', (req: Request, res: Response) => {
     const result = adminQuizQuestionCreate(session, quizId, questionBody);
     saveData();
     res.status(200).json(result);
-  } catch (error) {
-    if (error.message.includes('Session')) {
-      return res.status(401).json({ error: error.message });
+  } catch (e) {
+    if (e.message.includes('Session')) {
+      return res.status(401).json({ error: e.message });
     }
-    if (error.message.includes('Quiz')) {
-      return res.status(403).json({ error: error.message });
+    if (e.message.includes('Quiz')) {
+      return res.status(403).json({ error: e.message });
     }
-    return res.status(400).json({ error: error.message });
+    return res.status(400).json({ error: e.message });
   }
 });
 
@@ -315,14 +317,14 @@ app.put('/v1/admin/quiz/:quizId/question/:questionId/move', (req: Request, res: 
     const result = adminQuizQuestionMove(session, quizId, questionId, newPosition);
     saveData();
     res.status(200).json(result);
-  } catch (error) {
-    if (error.message.includes('Session')) {
-      return res.status(401).json({ error: error.message });
+  } catch (e) {
+    if (e.message.includes('Session')) {
+      return res.status(401).json({ error: e.message });
     }
-    if (error.message.includes('Quiz')) {
-      return res.status(403).json({ error: error.message });
+    if (e.message.includes('Quiz')) {
+      return res.status(403).json({ error: e.message });
     }
-    return res.status(400).json({ error: error.message });
+    return res.status(400).json({ error: e.message });
   }
 });
 
@@ -458,6 +460,26 @@ app.put('/v1/admin/quiz/:quizId/game/:gameId', (req: Request, res: Response) => 
       return res.status(403).json({ error });
     }
     return res.status(400).json({ error });
+  }
+});
+
+// Server function for adminQuizGameStatus
+app.get('/v1/admin/quiz/:quizId/game/:gameId', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+  const gameId = parseInt(req.params.gameId);
+
+  try {
+    const result = adminQuizGameStatus(session, quizId, gameId);
+    res.status(200).json(result);
+  } catch (e) {
+    if (e.message.includes('Session')) {
+      return res.status(401).json({ error: e.message });
+    }
+    if (e.message.includes('Quiz')) {
+      return res.status(403).json({ error: e.message });
+    }
+    return res.status(400).json({ error: e.message });
   }
 });
 

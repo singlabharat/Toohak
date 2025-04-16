@@ -16,7 +16,4 @@ enum Actions {
   END = 'END'
 }
 
-export {
-  Game,
-  Actions,
-};
+export { Game, Actions };

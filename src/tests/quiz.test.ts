@@ -370,7 +370,7 @@ describe('adminQuizInfo', () => {
         `/v1/admin/quiz/${quizId1}/thumbnail`,
         { session },
         {
-          thumbnailUrl: 'http://google.com/some/image/path.jpg'
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         }
       );
       const quizResponse2 = post(
@@ -878,16 +878,13 @@ describe('adminQuizThumbnailUpdate', () => {
         `/v1/admin/quiz/${quizId}/thumbnail`,
         { session },
         {
-          thumbnailUrl: 'http://google.com/some/image/path.jpg'
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         }
       );
       expect(res.body).toStrictEqual({});
       expect(res.statusCode).toStrictEqual(200);
 
-      const quizInfo = get(
-        `/v2/admin/quiz/${quizId}`,
-        { session }
-      );
+      const quizInfo = get(`/v2/admin/quiz/${quizId}`, { session });
       expect(quizInfo.body.thumbnailUrl).toStrictEqual('http://google.com/some/image/path.jpg');
       expect(quizInfo.body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
       expect(quizInfo.body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
@@ -899,7 +896,7 @@ describe('adminQuizThumbnailUpdate', () => {
         `/v1/admin/quiz/${quizId}/thumbnail`,
         { session },
         {
-          thumbnailUrl: 'http://google.com/some/image/path.balle'
+          thumbnailUrl: 'http://google.com/some/image/path.balle',
         }
       );
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -910,7 +907,7 @@ describe('adminQuizThumbnailUpdate', () => {
         `/v1/admin/quiz/${quizId}/thumbnail`,
         { session },
         {
-          thumbnailUrl: 'htp://google.com/some/image/path.jpg'
+          thumbnailUrl: 'htp://google.com/some/image/path.jpg',
         }
       );
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -921,7 +918,7 @@ describe('adminQuizThumbnailUpdate', () => {
         `/v1/admin/quiz/${quizId}/thumbnail`,
         { session: '' },
         {
-          thumbnailUrl: 'http://google.com/some/image/path.jpg'
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         }
       );
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -932,7 +929,7 @@ describe('adminQuizThumbnailUpdate', () => {
         `/v1/admin/quiz/${quizId + 1}/thumbnail`,
         { session },
         {
-          thumbnailUrl: 'http://google.com/some/image/path.jpg'
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         }
       );
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -1028,8 +1025,11 @@ describe('adminQuizGameStart', () => {
       );
       const secondSession = secondUserResponse.body.session;
 
-      const res = post(`/v1/admin/quiz/${quizId}/game/start`, { session: secondSession },
-        { autoStartNum: 5 });
+      const res = post(
+        `/v1/admin/quiz/${quizId}/game/start`,
+        { session: secondSession },
+        { autoStartNum: 5 }
+      );
       expect(res.statusCode).toBe(403);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
@@ -1045,8 +1045,11 @@ describe('adminQuizGameStart', () => {
       );
       const emptyQuizId = emptyQuizResponse.body.quizId;
 
-      const res = post(`/v1/admin/quiz/${emptyQuizId}/game/start`, { session },
-        { autoStartNum: 5 });
+      const res = post(
+        `/v1/admin/quiz/${emptyQuizId}/game/start`,
+        { session },
+        { autoStartNum: 5 }
+      );
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
