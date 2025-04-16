@@ -11,6 +11,7 @@ beforeEach(() => {
 describe('adminQuizGameStatus', () => {
   let session: string;
   let quizId: number;
+  let gameId: number;
   beforeEach(() => {
     const userRes = post(
       '/v1/admin/auth/register',
@@ -84,6 +85,8 @@ describe('adminQuizGameStatus', () => {
         },
       }
     );
+    const gameRes = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
+    gameId = gameRes.body.gameId;
   });
   describe('Success Case', () => {
     test('Successfully Retrieves Status of a Particular game', () => {});
