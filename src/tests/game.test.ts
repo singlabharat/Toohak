@@ -127,5 +127,28 @@ describe('adminQuizGameStatus', () => {
       expect(statusRes.statusCode).toStrictEqual(401);
       expect(statusRes.body).toStrictEqual({ error: expect.any(String) });
     });
+
+    test('Quiz does not Exist', () => {
+      const statusRes = get(`/v1/admin/quiz/${quizId + 1}/game/${gameId}`, { session });
+      expect(statusRes.statusCode).toStrictEqual(403);
+      expect(statusRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('Quiz not owned', () => {
+      const newUser = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'email@sample.com',
+          password: 'samplePassword123',
+          nameFirst: 'Franz',
+          nameLast: 'Goseco',
+        }
+      );
+      const newSession = newUser.body.session;
+      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session: newSession });
+      expect(statusRes.statusCode).toStrictEqual(403);
+      expect(statusRes.body).toStrictEqual({ error: expect.any(String) });
+    });
   });
 });
