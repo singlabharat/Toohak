@@ -96,14 +96,20 @@ describe('adminQuizGameStatus', () => {
                 {
                   answer: 'Prince Charles',
                   correct: true,
+                  answerId: expect.any(Number),
+                  colour: expect.any(String),
                 },
                 {
                   answer: 'Queen Elizabeth',
                   correct: false,
+                  answerId: expect.any(Number),
+                  colour: expect.any(String),
                 },
                 {
                   answer: 'Prince William',
                   correct: false,
+                  answerId: expect.any(Number),
+                  colour: expect.any(String),
                 },
               ],
             },
@@ -140,10 +146,10 @@ describe('adminQuizGameStatus', () => {
         '/v1/admin/auth/register',
         {},
         {
-          email: 'email@sample.com',
-          password: 'samplePassword123',
-          nameFirst: 'Franz',
-          nameLast: 'Goseco',
+          email: 'email@sample2.com',
+          password: 'sample2Password123',
+          nameFirst: 'Ronald',
+          nameLast: 'McDonald',
         }
       );
       const newSession = newUser.body.session;
