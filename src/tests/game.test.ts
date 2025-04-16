@@ -11,6 +11,7 @@ beforeEach(() => {
 describe('adminQuizGameStatus', () => {
   let session: string;
   let quizId: number;
+  let questionId: number;
   let gameId: number;
   beforeEach(() => {
     const userRes = post(
@@ -33,7 +34,7 @@ describe('adminQuizGameStatus', () => {
       }
     );
     quizId = quizCreateRes.body.quizId;
-    post(
+    const questionRes = post(
       `/v2/admin/quiz/${quizId}/question`,
       { session },
       {
@@ -59,36 +60,50 @@ describe('adminQuizGameStatus', () => {
         },
       }
     );
-    post(
-      `/v2/admin/quiz/${quizId}/question`,
-      { session },
-      {
-        questionBody: {
-          question: 'Finish this line: "Once I make my move, then -"',
-          timeLimit: 5,
-          points: 8,
-          answerOptions: [
-            {
-              answer: 'No, Ron, no!',
-              correct: false,
-            },
-            {
-              answer: "you're free to check the king.",
-              correct: true,
-            },
-            {
-              answer: 'There must be another way!',
-              correct: false,
-            },
-          ],
-          thumbnailUrl: 'http://google.com/some/image/path.jpg',
-        },
-      }
-    );
+    questionId = questionRes.body.questionId;
     const gameRes = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
     gameId = gameRes.body.gameId;
   });
   describe('Success Case', () => {
-    test('Successfully Retrieves Status of a Particular game', () => {});
+    test('Successfully Retrieves Status of a newly made game', () => {
+      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      expect(statusRes.body).toStrictEqual({
+        state: 'LOBBY',
+        atQuestion: 0,
+        players: [],
+        metadata: {
+          quizId: quizId,
+          name: 'Quiz',
+          description: 'Description',
+          timeCreated: expect.any(Number),
+          timeLastEdited: expect.any(Number),
+          numQuestions: 1,
+          questions: [
+            {
+              question: 'Who is the Monarch of England?',
+              timeLimit: 4,
+              points: 5,
+              thumbnailUrl: 'http://google.com/some/image/path.jpg',
+              answerOptions: [
+                {
+                  answer: 'Prince Charles',
+                  correct: true,
+                },
+                {
+                  answer: 'Queen Elizabeth',
+                  correct: false,
+                },
+                {
+                  answer: 'Prince William',
+                  correct: false,
+                },
+              ],
+            },
+          ],
+          timeLimit: 4,
+          thumbnailUrl: '',
+        },
+      });
+    });
   });
 });
