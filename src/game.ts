@@ -1,5 +1,5 @@
 import { getData } from './dataStore';
-import { GameStatusObj, GameIdObj, GameObj, EmptyObj } from './interface';
+import { GameStatusObj, GameIdObj, GameObj, EmptyObj, PlayerIdObj } from './interface';
 import { Game, Actions } from './enum';
 import { getUser, getQuizFromQuizId, ifUserOwnsQuiz, generateGameId } from './helper';
 
@@ -265,6 +265,16 @@ const adminQuizGameView = (session: string, quizId: number): { activeGames: numb
   return { activeGames, inactiveGames };
 };
 
+/**
+ * Adds a player to the current game in LOBBY state
+ *
+ * @param {object} 
+ * {numnber} gameId - Id of the game
+ * {string} playerName - Name of player
+ *
+ * @returns {object} - Returns player Id
+ */
+const adminQuizGameJoin = ():
 export {
   adminQuizGameStart,
   adminQuizGameStatus,
