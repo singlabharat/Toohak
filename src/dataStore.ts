@@ -67,7 +67,7 @@ const loadData = (): EmptyObj => {
  * @returns {object} EmptyObj - upon successful save
  */
 const saveData = (): EmptyObj => {
-  const json = JSON.stringify(data, null, 1);
+  const json = JSON.stringify(data, null, 2);
   fs.writeFileSync(database, json);
   return {};
 };
