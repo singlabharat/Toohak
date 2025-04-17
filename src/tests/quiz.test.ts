@@ -37,6 +37,22 @@ describe('adminQuizRemove', () => {
       }
     );
     quizId = quizResponse.body.quizId;
+    post(
+      `/v2/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'What is 2 + 2?',
+          timeLimit: 10,
+          points: 5,
+          answerOptions: [
+            { answer: '4', correct: true },
+            { answer: '3', correct: false },
+          ],
+          thumbnailUrl: 'http://example.com/image.jpg',
+        },
+      }
+    );
     const gameResponse = post(`/v1/admin/quiz/${quizId}/game/start`, { session },
       { autoStartNum: 5 });
     gameId = gameResponse.body.gameId;
@@ -77,8 +93,8 @@ describe('adminQuizRemove', () => {
   });
   describe('success cases', () => {
     test('removes quiz', () => {
-      del(`/v1/admin/quiz/${quizId}`, { session });
-      const { body, statusCode } = get('/v2/admin/quiz/list', { session });
+      del(`/v2/admin/quiz/${quizId}`, { session });
+      const { body, statusCode } = get('/v1/admin/quiz/list', { session });
       expect(body).toStrictEqual({ quizzes: [] });
       expect(statusCode).toBe(200);
     });
