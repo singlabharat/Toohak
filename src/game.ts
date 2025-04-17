@@ -1,0 +1,235 @@
+import { getData } from './dataStore';
+import { GameStatusObj, GameIdObj, GameObj, EmptyObj } from './interface';
+import { Game, Actions } from './enum';
+import { getUser, getQuizFromQuizId, ifUserOwnsQuiz, generateGameId } from './helper';
+
+/**
+ * Starts a new game for a quiz.
+ *
+ * @param {string} session - the session ID of the user
+ * @param {number} quizId - the ID of the quiz
+ * @param {number} autoStartNum - the number of players required to auto-start the game
+ *
+ * @returns {object} - an object containing the gameId
+ */
+
+const adminQuizGameStart = (session: string, quizId: number, autoStartNum: number): GameIdObj => {
+  const data = getData();
+  const user = getUser(session);
+
+  if (!user) {
+    throw new Error('Session invalid!');
+  }
+
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
+    throw new Error('Quiz does not exist!');
+  }
+
+  if (!ifUserOwnsQuiz(user, quizId)) {
+    throw new Error('You are not an owner of this Quiz!');
+  }
+
+  if (autoStartNum > 50) {
+    throw new Error('autoStartNum cannot be greater than 50!');
+  }
+
+  if (quiz.questions.length === 0) {
+    throw new Error('This quiz does not have any questions in it!');
+  }
+
+  const activeGames = data.games.filter(
+    (game) => game.metadata.quizId === quizId && game.state !== Game.END
+  );
+
+  if (activeGames.length >= 10) {
+    throw new Error('Cannot have more than 10 active games for this quiz!');
+  }
+
+  const quizCopy = JSON.parse(JSON.stringify(quiz));
+  const newGameId = generateGameId();
+  const newGame: GameObj = {
+    gameId: newGameId,
+    state: Game.LOBBY,
+    players: [],
+    atQuestion: 0,
+    metadata: quizCopy,
+    countdownTimer: null,
+    questionOpenTimer: null,
+  };
+  data.games.push(newGame);
+  return { gameId: newGameId };
+};
+
+/** Given a valid session, quizId, and gameId, returns info about the state of a game,
+ * given the quiz is owned
+ *
+ * @param {string} session - Identifies the logged-in user
+ * @param {integer} quizId - Identifies the quiz the user wants to make a question for
+ * @param {object} gameId - Identifies the current Game
+ *
+ * @returns {object} GameStatusObj - Info about the current game
+ */
+const adminQuizGameStatus = (session: string, quizId: number, gameId: number): GameStatusObj => {
+  const user = getUser(session);
+  if (!user) {
+    throw new Error('Session invalid');
+  }
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
+    throw new Error('Quiz does not exist');
+  }
+  if (!ifUserOwnsQuiz(user, quizId)) {
+    throw new Error('Quiz not owned');
+  }
+
+  const data = getData();
+  const game = data.games.find((game) => game.gameId === gameId);
+  if (!game) {
+    throw new Error('Game does not exist');
+  }
+
+  return {
+    state: game.state,
+    atQuestion: game.atQuestion,
+    players: game.players,
+    metadata: game.metadata,
+  };
+};
+
+/**
+ * Updates the state of a quiz game based on the provided action.
+ *
+ * @param {string} session - session ID of the user
+ * @param {number} quizId - ID of the quiz
+ * @param {number} gameId - ID of the game
+ * @param {string} action - action to perform
+ *
+ */
+const adminQuizGameStateUpdate = (
+  session: string,
+  quizId: number,
+  gameId: number,
+  action: Actions
+): EmptyObj => {
+  const data = getData();
+  const user = getUser(session);
+
+  if (!user) {
+    throw new Error('Session invalid!');
+  }
+
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
+    throw new Error('Quiz does not exist!');
+  }
+
+  if (!ifUserOwnsQuiz(user, quizId)) {
+    throw new Error('You are not an owner of this Quiz!');
+  }
+
+  const game = data.games.find((game) => game.gameId === gameId);
+  if (!game) {
+    throw new Error('Game ID does not refer to a valid game within this quiz!');
+  }
+
+  if (!Object.values(Actions).includes(action as Actions)) {
+    throw new Error('Invalid action entered!');
+  }
+  const actionEnum = action as Actions;
+
+  switch (actionEnum) {
+    case Actions.NEXT_QUESTION: {
+      if (game.state !== Game.LOBBY && game.state !== Game.ANSWER_SHOW &&
+        game.state !== Game.QUESTION_CLOSE) {
+        throw new Error('Cannot move to the next question from the current state!');
+      }
+      if (game.atQuestion >= game.metadata.questions.length) {
+        throw new Error('No more questions are available!');
+      }
+
+      if (game.countdownTimer) {
+        clearTimeout(game.countdownTimer);
+        game.countdownTimer = null;
+      }
+
+      game.atQuestion += 1;
+      game.state = Game.QUESTION_COUNTDOWN;
+
+      game.countdownTimer = setTimeout(() => {
+        if (game.state === Game.QUESTION_COUNTDOWN) {
+          game.state = Game.QUESTION_OPEN;
+          game.questionOpenTimer = setTimeout(() => {
+            if (game.state === Game.QUESTION_OPEN) {
+              game.state = Game.QUESTION_CLOSE;
+            }
+          }, game.metadata.questions[game.atQuestion - 1].timeLimit * 1000);
+        }
+      }, 3000);
+      break;
+    }
+
+    case Actions.SKIP_COUNTDOWN: {
+      if (game.state !== Game.QUESTION_COUNTDOWN) {
+        throw new Error('Cannot skip countdown from the current state!');
+      }
+      if (game.countdownTimer) {
+        clearTimeout(game.countdownTimer);
+        game.countdownTimer = null;
+      }
+      game.state = Game.QUESTION_OPEN;
+
+      game.questionOpenTimer = setTimeout(() => {
+        if (game.state === Game.QUESTION_OPEN) {
+          game.state = Game.QUESTION_CLOSE;
+        }
+      }, game.metadata.questions[game.atQuestion - 1].timeLimit * 1000);
+      break;
+    }
+
+    case Actions.GO_TO_ANSWER: {
+      if (game.state === Game.ANSWER_SHOW) {
+        throw new Error('Already in ANSWER_SHOW state!');
+      }
+      if (game.state !== Game.QUESTION_OPEN && game.state !== Game.QUESTION_CLOSE) {
+        throw new Error('Cannot go to answer from the current state!');
+      }
+      game.state = Game.ANSWER_SHOW;
+      break;
+    }
+
+    case Actions.GO_TO_FINAL_RESULTS: {
+      if (game.state === Game.FINAL_RESULTS) {
+        throw new Error('Already in FINAL_RESULTS state!');
+      }
+      if (game.state !== Game.ANSWER_SHOW && game.state !== Game.QUESTION_CLOSE) {
+        throw new Error('Cannot go to final results from the current state!');
+      }
+      if (game.atQuestion < game.metadata.questions.length) {
+        throw new Error('Cannot go to final results before the last question!');
+      }
+      game.state = Game.FINAL_RESULTS;
+      break;
+    }
+
+    case Actions.END: {
+      if (game.countdownTimer) {
+        clearTimeout(game.countdownTimer);
+        game.countdownTimer = null;
+      }
+      if (game.questionOpenTimer) {
+        clearTimeout(game.questionOpenTimer);
+        game.questionOpenTimer = null;
+      }
+      game.state = Game.END;
+      break;
+    }
+  }
+  return {};
+};
+
+export {
+  adminQuizGameStart,
+  adminQuizGameStatus,
+  adminQuizGameStateUpdate
+};

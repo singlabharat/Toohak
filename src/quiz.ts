@@ -1,6 +1,5 @@
 import { getData } from './dataStore';
-import { EmptyObj, QuizObj, QuizListObj, QuizIdObj, GameIdObj, GameObj } from './interface';
-import { Game } from './enum';
+import { EmptyObj, QuizObj, QuizListObj, QuizIdObj } from './interface';
 
 import {
   getCurrentTime,
@@ -9,7 +8,6 @@ import {
   getQuizFromQuizId,
   getUserFromEmail,
   checkThumbnail,
-  generateGameId,
   ifUserOwnsQuiz,
 } from './helper';
 // import { string } from 'yaml/dist/schema/common/string';
@@ -304,101 +302,6 @@ const adminQuizThumbnailUpdate = (session: string, quizId: number, thumbnail: st
   return {};
 };
 
-/**
- * Starts a new game for a quiz.
- *
- * @param {string} session - the session ID of the user
- * @param {number} quizId - the ID of the quiz
- * @param {number} autoStartNum - the number of players required to auto-start the game
- *
- * @returns {object} - an object containing the gameId
- */
-
-const adminQuizGameStart = (session: string, quizId: number, autoStartNum: number): GameIdObj => {
-  const data = getData();
-  const user = getUser(session);
-
-  if (!user) {
-    throw new Error('Session invalid!');
-  }
-
-  const quiz = getQuizFromQuizId(quizId);
-  if (!quiz) {
-    throw new Error('Quiz does not exist!');
-  }
-
-  if (!ifUserOwnsQuiz(user, quizId)) {
-    throw new Error('You are not an owner of this Quiz!');
-  }
-
-  if (autoStartNum > 50) {
-    throw new Error('autoStartNum cannot be greater than 50!');
-  }
-
-  if (quiz.questions.length === 0) {
-    throw new Error('This quiz does not have any questions in it!');
-  }
-
-  const activeGames = data.games.filter(
-    (game) => game.metadata.quizId === quizId && game.state !== Game.END
-  );
-
-  if (activeGames.length >= 10) {
-    throw new Error('Cannot have more than 10 active games for this quiz!');
-  }
-
-  // copying a quiz for the game
-  const quizCopy = JSON.parse(JSON.stringify(quiz));
-  const newGameId = generateGameId();
-  const newGame: GameObj = {
-    gameId: newGameId,
-    state: Game.LOBBY,
-    players: [],
-    atQuestion: 0,
-    metadata: quizCopy,
-  };
-  // should return gameId if successful
-  data.games.push(newGame);
-  return { gameId: newGameId };
-};
-
-/**
- * Retrieves active and inactive game IDs for a quiz.
- *
- * @param {string} session - The session ID of the user.
- * @param {number} quizId - The ID of the quiz.
- *
- * @returns {object} - An object containing arrays of active and inactive game IDs.
- */
-const adminQuizGameView = (session: string, quizId: number): { activeGames: number[];
-  inactiveGames: number[] } => {
-  const data = getData();
-  const user = getUser(session);
-
-  if (!user) {
-    throw new Error('Session is empty or invalid');
-  }
-
-  const quiz = getQuizFromQuizId(quizId);
-  if (!quiz) {
-    throw new Error('Quiz does not exist');
-  }
-
-  if (!ifUserOwnsQuiz(user, quizId)) {
-    throw new Error('You are not an owner of this Quiz');
-  }
-
-  const activeGames = data.games
-    .filter((game) => game.metadata.quizId === quizId && game.state !== Game.END).map((game) =>
-      game.gameId).sort((a, b) => a - b);
-
-  const inactiveGames = data.games
-    .filter((game) => game.metadata.quizId === quizId && game.state === Game.END).map((game) =>
-      game.gameId).sort((a, b) => a - b);
-
-  return { activeGames, inactiveGames };
-};
-
 export {
   adminQuizCreate,
   adminQuizRemove,
@@ -408,6 +311,4 @@ export {
   adminQuizDescriptionUpdate,
   adminQuizTransfer,
   adminQuizThumbnailUpdate,
-  adminQuizGameStart,
-  adminQuizGameView,
 };

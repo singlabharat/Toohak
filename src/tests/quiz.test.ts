@@ -370,7 +370,7 @@ describe('adminQuizInfo', () => {
         `/v1/admin/quiz/${quizId1}/thumbnail`,
         { session },
         {
-          thumbnailUrl: 'http://google.com/some/image/path.jpg'
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         }
       );
       const quizResponse2 = post(
@@ -878,16 +878,13 @@ describe('adminQuizThumbnailUpdate', () => {
         `/v1/admin/quiz/${quizId}/thumbnail`,
         { session },
         {
-          thumbnailUrl: 'http://google.com/some/image/path.jpg'
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         }
       );
       expect(res.body).toStrictEqual({});
       expect(res.statusCode).toStrictEqual(200);
 
-      const quizInfo = get(
-        `/v2/admin/quiz/${quizId}`,
-        { session }
-      );
+      const quizInfo = get(`/v2/admin/quiz/${quizId}`, { session });
       expect(quizInfo.body.thumbnailUrl).toStrictEqual('http://google.com/some/image/path.jpg');
       expect(quizInfo.body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
       expect(quizInfo.body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
@@ -899,7 +896,7 @@ describe('adminQuizThumbnailUpdate', () => {
         `/v1/admin/quiz/${quizId}/thumbnail`,
         { session },
         {
-          thumbnailUrl: 'http://google.com/some/image/path.balle'
+          thumbnailUrl: 'http://google.com/some/image/path.balle',
         }
       );
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -910,7 +907,7 @@ describe('adminQuizThumbnailUpdate', () => {
         `/v1/admin/quiz/${quizId}/thumbnail`,
         { session },
         {
-          thumbnailUrl: 'htp://google.com/some/image/path.jpg'
+          thumbnailUrl: 'htp://google.com/some/image/path.jpg',
         }
       );
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -921,7 +918,7 @@ describe('adminQuizThumbnailUpdate', () => {
         `/v1/admin/quiz/${quizId}/thumbnail`,
         { session: '' },
         {
-          thumbnailUrl: 'http://google.com/some/image/path.jpg'
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         }
       );
       expect(res.body).toStrictEqual({ error: expect.any(String) });
@@ -932,246 +929,11 @@ describe('adminQuizThumbnailUpdate', () => {
         `/v1/admin/quiz/${quizId + 1}/thumbnail`,
         { session },
         {
-          thumbnailUrl: 'http://google.com/some/image/path.jpg'
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
         }
       );
       expect(res.body).toStrictEqual({ error: expect.any(String) });
       expect(res.statusCode).toStrictEqual(403);
-    });
-  });
-});
-
-// --------------------------------------
-// Testing for adminQuizGameStart
-// --------------------------------------
-
-describe('adminQuizGameStart', () => {
-  let session: string;
-  let quizId: number;
-
-  beforeEach(() => {
-    del('/v1/clear', {});
-
-    // setting up a new user
-    const userResponse = post(
-      '/v1/admin/auth/register',
-      {},
-      {
-        email: 'yumnazaheed@gmail.com',
-        password: 'Password@1234',
-        nameFirst: 'Yumna',
-        nameLast: 'Zaheed',
-      }
-    );
-    session = userResponse.body.session;
-
-    const quizResponse = post(
-      '/v1/admin/quiz',
-      { session },
-      {
-        name: 'new quiz',
-        description: 'this is a quiz description for new quiz',
-      }
-    );
-    quizId = quizResponse.body.quizId;
-
-    // creating a new question for our new quiz
-    post(
-      `/v2/admin/quiz/${quizId}/question`,
-      { session },
-      {
-        questionBody: {
-          question: 'What is 2 + 2?',
-          timeLimit: 10,
-          points: 5,
-          answerOptions: [
-            { answer: '4', correct: true },
-            { answer: '3', correct: false },
-          ],
-          thumbnailUrl: 'http://google.com/some/image/path.jpg',
-        },
-      }
-    );
-  });
-
-  describe('success cases', () => {
-    test('successfully begins a new game', () => {
-      const res = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
-      expect(res.statusCode).toBe(200);
-      expect(res.body).toStrictEqual({ gameId: expect.any(Number) });
-    });
-  });
-
-  describe('failure cases', () => {
-    test('returns an error for an invalid session', () => {
-      const res = post(`/v1/admin/quiz/${quizId}/game/start`, { session: '' }, { autoStartNum: 5 });
-      expect(res.statusCode).toBe(401);
-      expect(res.body).toStrictEqual({ error: expect.any(String) });
-    });
-
-    test('returns an error if the quiz does not exist', () => {
-      const res = post(`/v1/admin/quiz/${quizId + 1}/game/start`, { session }, { autoStartNum: 5 });
-      expect(res.statusCode).toBe(403);
-      expect(res.body).toStrictEqual({ error: expect.any(String) });
-    });
-
-    test('returns an error if the user does not own the quiz', () => {
-      const secondUserResponse = post(
-        '/v1/admin/auth/register',
-        {},
-        {
-          email: 'anotheremail@gmail.com',
-          password: 'Password@123',
-          nameFirst: 'another',
-          nameLast: 'user',
-        }
-      );
-      const secondSession = secondUserResponse.body.session;
-
-      const res = post(`/v1/admin/quiz/${quizId}/game/start`, { session: secondSession },
-        { autoStartNum: 5 });
-      expect(res.statusCode).toBe(403);
-      expect(res.body).toStrictEqual({ error: expect.any(String) });
-    });
-
-    test('returns an error if the quiz does not have any questions', () => {
-      const emptyQuizResponse = post(
-        '/v1/admin/quiz',
-        { session },
-        {
-          name: 'empty Quiz',
-          description: 'no questions in this quiz',
-        }
-      );
-      const emptyQuizId = emptyQuizResponse.body.quizId;
-
-      const res = post(`/v1/admin/quiz/${emptyQuizId}/game/start`, { session },
-        { autoStartNum: 5 });
-      expect(res.statusCode).toBe(400);
-      expect(res.body).toStrictEqual({ error: expect.any(String) });
-    });
-
-    test('returns error if autoStartNum is greater than 50', () => {
-      const res = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 51 });
-      expect(res.statusCode).toBe(400);
-      expect(res.body).toStrictEqual({ error: expect.any(String) });
-    });
-
-    test('returns an error if there are already 10 active games', () => {
-      for (let i = 0; i < 10; i++) {
-        post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
-      }
-
-      const res = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
-      expect(res.statusCode).toBe(400);
-      expect(res.body).toStrictEqual({ error: expect.any(String) });
-    });
-  });
-});
-
-// --------------------------------------
-// Testing for adminQuizGameView
-// --------------------------------------
-describe('adminQuizGameView', () => {
-  let session: string;
-  let quizId: number;
-
-  beforeEach(() => {
-    del('/v1/clear', {});
-
-    // registering new a user
-    const userResponse = post(
-      '/v1/admin/auth/register',
-      {},
-      {
-        email: 'yumnazaheed@gmail.com',
-        password: 'Password@1234',
-        nameFirst: 'Yumna',
-        nameLast: 'Zaheed',
-      }
-    );
-    session = userResponse.body.session;
-
-    // creating a new quiz
-    const quizResponse = post(
-      '/v1/admin/quiz',
-      { session },
-      {
-        name: 'Test Quiz',
-        description: 'This is a test quiz description',
-      }
-    );
-    quizId = quizResponse.body.quizId;
-
-    // adding a question to the quiz
-    post(
-      `/v2/admin/quiz/${quizId}/question`,
-      { session },
-      {
-        questionBody: {
-          question: 'What is 2 + 2?',
-          timeLimit: 10,
-          points: 5,
-          answerOptions: [
-            { answer: '4', correct: true },
-            { answer: '3', correct: false },
-          ],
-          thumbnailUrl: 'http://example.com/image.jpg',
-        },
-      }
-    );
-  });
-
-  describe('success case', () => {
-    test(' successfully returns active and inactive games for a quiz', () => {
-      // creating two new games for the same quiz
-      const game1 = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
-      const game2 = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
-      // ending one game to put it in its END state
-      const gameId1 = game1.body.gameId;
-      const endGameRes = put(`/v1/admin/quiz/${quizId}/game/${gameId1}`, { session },
-        { action: 'END' });
-      expect(endGameRes.statusCode).toBe(200);
-
-      // retrieving active and inactive games
-      const res = get(`/v1/admin/quiz/${quizId}/games`, { session });
-      expect(res.statusCode).toBe(200);
-      expect(res.body).toStrictEqual({
-        activeGames: [game2.body.gameId],
-        inactiveGames: [gameId1],
-      });
-    });
-  });
-
-  describe('failure cases', () => {
-    test('returns an error for an invalid session', () => {
-      const res = get(`/v1/admin/quiz/${quizId}/games`, { session: '' });
-      expect(res.statusCode).toBe(401);
-      expect(res.body).toStrictEqual({ error: expect.any(String) });
-    });
-
-    test('returns an error if the quiz does not exist', () => {
-      const res = get(`/v1/admin/quiz/${quizId + 1}/games`, { session });
-      expect(res.statusCode).toBe(403);
-      expect(res.body).toStrictEqual({ error: expect.any(String) });
-    });
-
-    test('returns an error if the user does not own the quiz', () => {
-      const secondUserResponse = post(
-        '/v1/admin/auth/register',
-        {},
-        {
-          email: 'anotheruser@gmail.com',
-          password: 'Password@12345!',
-          nameFirst: 'Another',
-          nameLast: 'User',
-        }
-      );
-      const secondSession = secondUserResponse.body.session;
-
-      const res = get(`/v1/admin/quiz/${quizId}/games`, { session: secondSession });
-      expect(res.statusCode).toBe(403);
-      expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
   });
 });
