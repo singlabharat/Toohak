@@ -35,7 +35,12 @@ import {
   adminQuizQuestionCreate,
 } from './question';
 
-import { adminQuizGameStatus, adminQuizGameStart, adminQuizGameStateUpdate } from './game';
+import {
+  adminQuizGameStatus,
+  adminQuizGameStart,
+  adminQuizGameStateUpdate,
+  adminQuizGameView
+} from './game';
 
 import { clear } from './other';
 import { loadData, saveData } from './dataStore';
@@ -478,6 +483,22 @@ app.put('/v1/admin/quiz/:quizId/game/:gameId', (req: Request, res: Response) => 
       return res.status(403).json({ error });
     }
     return res.status(400).json({ error });
+  }
+});
+
+// server function for adminQuizGameView
+app.get('/v1/admin/quiz/:quizId/games', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+  try {
+    const result = adminQuizGameView(session, quizId);
+    res.status(200).json(result);
+  } catch (e) {
+    const error = e.message;
+    if (error.includes('Session')) {
+      return res.status(401).json({ error });
+    }
+    return res.status(403).json({ error });
   }
 });
 
