@@ -886,4 +886,22 @@ describe('adminQuizGameJoin', () => {
       });
     });
   });
+
+  describe('Failure Cases', () => {
+    test('Invalid gameId', () => {
+      const playerRes = post(
+        '/v1/player/join',
+        {},
+        {
+          gameId: gameId + 1,
+          playerName: 'Franz',
+        }
+      );
+
+      expect(playerRes.statusCode).toStrictEqual(400);
+      expect(playerRes.body).toStrictEqual({
+        error: expect.any(String),
+      });
+    });
+  });
 });
