@@ -39,7 +39,7 @@ import {
   adminQuizGameStatus,
   adminQuizGameStart,
   adminQuizGameStateUpdate,
-  adminQuizGameViewActive
+  adminQuizGameView
 } from './game';
 
 import { clear } from './other';
@@ -486,12 +486,12 @@ app.put('/v1/admin/quiz/:quizId/game/:gameId', (req: Request, res: Response) => 
   }
 });
 
-// server function for adminQuizGameViewActive
+// server function for adminQuizGameView
 app.get('/v1/admin/quiz/:quizId/games', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
   try {
-    const result = adminQuizGameViewActive(session, quizId);
+    const result = adminQuizGameView(session, quizId);
     res.status(200).json(result);
   } catch (e) {
     const error = e.message;
