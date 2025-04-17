@@ -1,4 +1,4 @@
-import express, { json, Request, Response } from 'express';
+import express, { json, Request, response, Response } from 'express';
 import { echo } from './newecho';
 import morgan from 'morgan';
 import config from './config.json';
@@ -39,7 +39,8 @@ import {
   adminQuizGameStatus,
   adminQuizGameStart,
   adminQuizGameStateUpdate,
-  adminQuizGameView
+  adminQuizGameView,
+  adminQuizGameJoin,
 } from './game';
 
 import { clear } from './other';
@@ -109,7 +110,8 @@ app.get('/v1/admin/user/details', (req: Request, res: Response) => {
     const result = adminUserDetails(session);
     res.status(200).json(result);
   } catch (e) {
-    return res.status(401).json({ error: e.message });
+    const error = e.message;
+    return res.status(401).json({ error });
   }
 });
 
@@ -137,10 +139,11 @@ app.put('/v1/admin/user/details', (req: Request, res: Response) => {
     saveData();
     res.status(200).json(result);
   } catch (e) {
-    if (e.message.includes('Session')) {
-      return res.status(401).json({ error: e.message });
+    const error = e.message;
+    if (error.includes('Session')) {
+      return res.status(401).json({ error });
     }
-    return res.status(400).json({ error: e.message });
+    return res.status(400).json({ error });
   }
 });
 
@@ -280,13 +283,14 @@ app.post('/v2/admin/quiz/:quizId/question', (req: Request, res: Response) => {
     saveData();
     res.status(200).json(result);
   } catch (e) {
-    if (e.message.includes('Session')) {
-      return res.status(401).json({ error: e.message });
+    const error = e.message;
+    if (error.includes('Session')) {
+      return res.status(401).json({ error });
     }
-    if (e.message.includes('Quiz')) {
-      return res.status(403).json({ error: e.message });
+    if (error.includes('Quiz')) {
+      return res.status(403).json({ error });
     }
-    return res.status(400).json({ error: e.message });
+    return res.status(400).json({ error });
   }
 });
 
@@ -321,13 +325,14 @@ app.put('/v1/admin/quiz/:quizId/question/:questionId/move', (req: Request, res: 
     saveData();
     res.status(200).json(result);
   } catch (e) {
-    if (e.message.includes('Session')) {
-      return res.status(401).json({ error: e.message });
+    const error = e.message;
+    if (error.includes('Session')) {
+      return res.status(401).json({ error });
     }
-    if (e.message.includes('Quiz')) {
-      return res.status(403).json({ error: e.message });
+    if (error.includes('Quiz')) {
+      return res.status(403).json({ error });
     }
-    return res.status(400).json({ error: e.message });
+    return res.status(400).json({ error });
   }
 });
 
@@ -453,13 +458,14 @@ app.get('/v1/admin/quiz/:quizId/game/:gameId', (req: Request, res: Response) => 
     const result = adminQuizGameStatus(session, quizId, gameId);
     res.status(200).json(result);
   } catch (e) {
-    if (e.message.includes('Session')) {
-      return res.status(401).json({ error: e.message });
+    const error = e.message;
+    if (error.includes('Session')) {
+      return res.status(401).json({ error });
     }
-    if (e.message.includes('Quiz')) {
-      return res.status(403).json({ error: e.message });
+    if (error.includes('Quiz')) {
+      return res.status(403).json({ error });
     }
-    return res.status(400).json({ error: e.message });
+    return res.status(400).json({ error });
   }
 });
 
@@ -502,6 +508,17 @@ app.get('/v1/admin/quiz/:quizId/games', (req: Request, res: Response) => {
   }
 });
 
+// Server function for adminQuizGameJoin
+app.post('/v1/player/join', (req: Request, res: Response) => {
+  try {
+    const result = adminQuizgameJoin(req.body);
+    res.status(200).json(result);
+    saveData();
+  } catch (e) {
+    const error = e.message;
+    return res.status(400).json({ error });
+  }
+});
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
 // ====================================================================
