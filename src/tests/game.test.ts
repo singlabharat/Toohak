@@ -527,3 +527,102 @@ describe('adminQuizGameStateUpdate', () => {
     });
   });
 });
+
+// --------------------------------------
+// Testing for adminQuizGame
+// --------------------------------------
+describe('adminQuizGame', () => {
+  let session: string;
+  let quizId: number;
+
+  beforeEach(() => {
+    del('/v1/clear', {});
+    const userResponse = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'yumnazaheed@gmail.com',
+        password: 'Password@1234',
+        nameFirst: 'Yumna',
+        nameLast: 'Zaheed',
+      }
+    );
+    session = userResponse.body.session;
+    const quizResponse = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'Test Quiz',
+        description: 'This is a test quiz description',
+      }
+    );
+    quizId = quizResponse.body.quizId;
+
+    post(
+      `/v2/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'What is 2 + 2?',
+          timeLimit: 10,
+          points: 5,
+          answerOptions: [
+            { answer: '4', correct: true },
+            { answer: '3', correct: false },
+          ],
+          thumbnailUrl: 'http://example.com/image.jpg',
+        },
+      }
+    );
+  });
+
+  describe('success case', () => {
+    test(' successfully returns active and inactive games for a quiz', () => {
+      const game1 = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
+      const game2 = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
+      const gameId1 = game1.body.gameId;
+      const endGameRes = put(`/v1/admin/quiz/${quizId}/game/${gameId1}`, { session },
+        { action: 'END' });
+      expect(endGameRes.statusCode).toBe(200);
+
+      const res = get(`/v1/admin/quiz/${quizId}/games`, { session });
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toStrictEqual({
+        activeGames: [game2.body.gameId],
+        inactiveGames: [gameId1],
+      });
+    });
+  });
+
+  describe('failure cases', () => {
+    test('returns an error for an invalid session', () => {
+      const res = get(`/v1/admin/quiz/${quizId}/games`, { session: '' });
+      expect(res.statusCode).toBe(401);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('returns an error if the quiz does not exist', () => {
+      const res = get(`/v1/admin/quiz/${quizId + 1}/games`, { session });
+      expect(res.statusCode).toBe(403);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('returns an error if the user does not own the quiz', () => {
+      const secondUserResponse = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'anotheruser@gmail.com',
+          password: 'Password@12345!',
+          nameFirst: 'Another',
+          nameLast: 'User',
+        }
+      );
+      const secondSession = secondUserResponse.body.session;
+
+      const res = get(`/v1/admin/quiz/${quizId}/games`, { session: secondSession });
+      expect(res.statusCode).toBe(403);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
+});
