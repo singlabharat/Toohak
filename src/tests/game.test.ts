@@ -434,7 +434,8 @@ describe('adminQuizGameStateUpdate', () => {
       expect(gameInfo.body.questionOpenTimer === null);
     });
 
-    test('NEXT_QUESTION transitions to QUESTION_COUNTDOWN, then QUESTION_OPEN after 3 seconds', async () => {
+    test(`NEXT_QUESTION transitions to 
+      QUESTION_COUNTDOWN, then QUESTION_OPEN after 3 seconds`, async () => {
       const res = put(
         `/v1/admin/quiz/${quizId}/game/${gameId}`,
         { session },
