@@ -951,7 +951,7 @@ describe('adminQuizGameJoin', () => {
         {},
         {
           gameId: gameId,
-          playerName: 'Stephen',
+          playerName: 'Franz',
         }
       );
       expect(player2Res.statusCode).toStrictEqual(400);
