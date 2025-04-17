@@ -111,7 +111,7 @@ interface PlayerIdObj {
 interface GameObj {
   gameId: number;
   state: Game;
-  players: string[];
+  players: PlayerObj[];
   atQuestion: number;
   metadata: QuizObj;
   countdownTimer?: ReturnType<typeof setTimeout> | null;
@@ -120,7 +120,7 @@ interface GameObj {
 
 interface GameStatusObj {
   state: Game;
-  players: string[];
+  players: PlayerObj[];
   atQuestion: number;
   metadata: QuizObj;
   countdownTimer?: ReturnType<typeof setTimeout> | null;
