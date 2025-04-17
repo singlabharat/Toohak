@@ -473,8 +473,8 @@ app.put('/v1/admin/quiz/:quizId/game/:gameId', (req: Request, res: Response) => 
 
   try {
     const result = adminQuizGameStateUpdate(session, quizId, gameId, action);
-    res.status(200).json(result);
     saveData();
+    res.status(200).json(result);
   } catch (e) {
     const error = e.message;
     if (error.includes('Session')) {
