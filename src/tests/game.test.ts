@@ -903,5 +903,22 @@ describe('adminQuizGameJoin', () => {
         error: expect.any(String),
       });
     });
+
+    test('Game NOT in LOBBY state', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      const playerRes = post(
+        '/v1/player/join',
+        {},
+        {
+          gameId: gameId,
+          playerName: 'Franz',
+        }
+      );
+
+      expect(playerRes.statusCode).toStrictEqual(400);
+      expect(playerRes.body).toStrictEqual({
+        error: expect.any(String),
+      });
+    });
   });
 });
