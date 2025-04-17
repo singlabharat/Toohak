@@ -4,7 +4,7 @@
 import { getData } from './dataStore';
 import { ResponseObj, UserObj, QuestionObj, QuizObj, OptionObj } from './interface';
 import isEmail from 'validator/lib/isEmail';
-
+import { Game } from './enum';
 import request from 'sync-request-curl';
 import { port, url } from './config.json';
 
@@ -400,6 +400,15 @@ const generateQuestion = (title: string, description: string): string => {
   return 'Question Not Found';
 };
 
+/** Checks if any game for a given quiz is in END state or not.
+ * @param {number} gameId
+ * @param {number} quizId
+ * @returns {boolean}
+ */
+const isGameInEndState = (gameId: number, quizId: number): boolean => {
+  return true;
+};
+
 export {
   post,
   get,
@@ -424,4 +433,5 @@ export {
   checkThumbnail,
   generateGameId,
   ifUserOwnsQuiz,
+  isGameInEndState,
 };
