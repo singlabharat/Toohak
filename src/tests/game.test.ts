@@ -529,9 +529,9 @@ describe('adminQuizGameStateUpdate', () => {
 });
 
 // --------------------------------------
-// Testing for adminQuizGame
+// Testing for adminQuizGameView
 // --------------------------------------
-describe('adminQuizGame', () => {
+describe('adminQuizGameView', () => {
   let session: string;
   let quizId: number;
 

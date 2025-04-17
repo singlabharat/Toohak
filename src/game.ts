@@ -231,10 +231,10 @@ const adminQuizGameStateUpdate = (
 /**
  * Retrieves active and inactive game IDs for a quiz.
  *
- * @param {string} session - The session ID of the user.
- * @param {number} quizId - The ID of the quiz.
+ * @param {string} session - session ID of the user.
+ * @param {number} quizId - ID of the quiz.
  *
- * @returns {object} - An object containing arrays of active and inactive game IDs.
+ * @returns {object} - object containing arrays of active and inactive game IDs.
  */
 const adminQuizGameView = (session: string, quizId: number): { activeGames: number[];
   inactiveGames: number[] } => {
