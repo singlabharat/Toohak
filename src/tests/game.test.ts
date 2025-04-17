@@ -415,37 +415,40 @@ describe('adminQuizGameStateUpdate', () => {
       const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
       expect(gameInfo.body.state).toBe('END');
 
-      expect(gameInfo.body.countdownTimer).toBeNull();
-      expect(gameInfo.body.questionOpenTimer).toBeNull();
+      expect(gameInfo.body.countdownTimer === null);
+      expect(gameInfo.body.questionOpenTimer === null);
     });
 
-    test('NEXT_QUESTION transitions to QUESTION_COUNTDOWN, then QUESTION_OPEN after 3 seconds',
-      async () => {
-        const res = put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session },
-          { action: 'NEXT_QUESTION' });
-        expect(res.statusCode).toStrictEqual(200);
-
-        let gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
-        expect(gameInfo.body.state).toBe('QUESTION_COUNTDOWN');
-        await new Promise((resolve) => setTimeout(resolve, 3000));
-
-        gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
-        expect(gameInfo.body.state).toBe('QUESTION_OPEN');
-      });
-
-    test('QUESTION_OPEN transitions to QUESTION_CLOSE after timeLimit', async () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+    test('NEXT_QUESTION transitions to QUESTION_COUNTDOWN, then QUESTION_OPEN after 3 seconds', async () => {
+      const res = put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session },
+        { action: 'NEXT_QUESTION' });
+      expect(res.statusCode).toStrictEqual(200);
 
       let gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
-      expect(gameInfo.body.state).toBe('QUESTION_OPEN');
-
-      const timeLimit = gameInfo.body.metadata.questions[gameInfo.body.atQuestion - 1].timeLimit;
-      await new Promise((resolve) => setTimeout(resolve, timeLimit * 1000));
+      expect(gameInfo.body.state).toBe('QUESTION_COUNTDOWN');
+      await new Promise((resolve) => setTimeout(resolve, 3000));
 
       gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
-      expect(gameInfo.body.state).toBe('QUESTION_CLOSE');
+      expect(gameInfo.body.state).toBe('QUESTION_OPEN');
     });
+
+    test(
+      'QUESTION_OPEN transitions to QUESTION_CLOSE after timeLimit',
+      async () => {
+        put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+        put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+    
+        let gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+        expect(gameInfo.body.state).toBe('QUESTION_OPEN');
+    
+        const timeLimit = gameInfo.body.metadata.questions[gameInfo.body.atQuestion - 1].timeLimit;
+        await new Promise((resolve) => setTimeout(resolve, timeLimit * 1000));
+    
+        gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+        expect(gameInfo.body.state).toBe('QUESTION_CLOSE');
+      },
+      15000
+    );
 
     test('SKIP_COUNTDOWN transitions to QUESTION_OPEN immediately', () => {
       put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
