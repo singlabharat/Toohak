@@ -402,7 +402,7 @@ const generateQuestion = (title: string, description: string): string => {
 
 /** Checks if any game for a given quiz is in END state or not.
  * @param {number} quizId
- * @returns {boolean}
+ * @returns {boolean} - returns true if there is no game in end state and false if it is.
  */
 const isGameInEndState = (quizId: number): boolean => {
   const games = getData().games;
