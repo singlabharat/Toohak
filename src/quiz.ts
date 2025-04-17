@@ -1,6 +1,5 @@
 import { getData } from './dataStore';
-import { EmptyObj, QuizObj, QuizListObj, QuizIdObj, GameIdObj, GameObj } from './interface';
-import { Game, Actions } from './enum';
+import { EmptyObj, QuizObj, QuizListObj, QuizIdObj } from './interface';
 
 import {
   getCurrentTime,
@@ -9,7 +8,6 @@ import {
   getQuizFromQuizId,
   getUserFromEmail,
   checkThumbnail,
-  generateGameId,
   ifUserOwnsQuiz,
 } from './helper';
 // import { string } from 'yaml/dist/schema/common/string';
@@ -304,190 +302,6 @@ const adminQuizThumbnailUpdate = (session: string, quizId: number, thumbnail: st
   return {};
 };
 
-/**
- * Starts a new game for a quiz.
- *
- * @param {string} session - the session ID of the user
- * @param {number} quizId - the ID of the quiz
- * @param {number} autoStartNum - the number of players required to auto-start the game
- *
- * @returns {object} - an object containing the gameId
- */
-
-const adminQuizGameStart = (session: string, quizId: number, autoStartNum: number): GameIdObj => {
-  const data = getData();
-  const user = getUser(session);
-
-  if (!user) {
-    throw new Error('Session invalid!');
-  }
-
-  const quiz = getQuizFromQuizId(quizId);
-  if (!quiz) {
-    throw new Error('Quiz does not exist!');
-  }
-
-  if (!ifUserOwnsQuiz(user, quizId)) {
-    throw new Error('You are not an owner of this Quiz!');
-  }
-
-  if (autoStartNum > 50) {
-    throw new Error('autoStartNum cannot be greater than 50!');
-  }
-
-  if (quiz.questions.length === 0) {
-    throw new Error('This quiz does not have any questions in it!');
-  }
-
-  const activeGames = data.games.filter(
-    (game) => game.metadata.quizId === quizId && game.state !== Game.END
-  );
-
-  if (activeGames.length >= 10) {
-    throw new Error('Cannot have more than 10 active games for this quiz!');
-  }
-
-  // copying a quiz for the game
-  const quizCopy = JSON.parse(JSON.stringify(quiz));
-  const newGameId = generateGameId();
-  const newGame: GameObj = {
-    gameId: newGameId,
-    state: Game.LOBBY,
-    players: [],
-    atQuestion: 0,
-    metadata: quizCopy,
-  };
-  // should return gameId if successful
-  data.games.push(newGame);
-  return { gameId: newGameId };
-};
-
-/**
- * Updates the state of a quiz game based on the provided action.
- *
- * @param {string} session - session ID of the user
- * @param {number} quizId - ID of the quiz
- * @param {number} gameId - ID of the game
- * @param {string} action - action to perform
- *
- */
-const adminQuizGameStateUpdate = (
-  session: string,
-  quizId: number,
-  gameId: number,
-  action: Actions
-): EmptyObj => {
-  const data = getData();
-  const user = getUser(session);
-
-  if (!user) {
-    throw new Error('Session invalid!');
-  }
-
-  const quiz = getQuizFromQuizId(quizId);
-  if (!quiz) {
-    throw new Error('Quiz does not exist!');
-  }
-
-  if (!ifUserOwnsQuiz(user, quizId)) {
-    throw new Error('You are not an owner of this Quiz!');
-  }
-
-  const game = data.games.find((g) => g.gameId === gameId && g.metadata.quizId === quizId);
-  if (!game) {
-    throw new Error('Game ID does not refer to a valid game within this quiz!');
-  }
-
-  if (!Object.values(Actions).includes(action as Actions)) {
-    throw new Error('invalid action entered!');
-  }
-  const actionEnum = action as Actions;
-
-  switch (actionEnum) {
-    case Actions.NEXT_QUESTION: {
-      if (game.state !== Game.LOBBY && game.state !== Game.ANSWER_SHOW &&
-        game.state !== Game.QUESTION_CLOSE) {
-        throw new Error('Cannot move to the next question from the current state!');
-      }
-      if (game.atQuestion >= game.metadata.questions.length) {
-        throw new Error('No more questions are available!');
-      }
-      game.state = Game.QUESTION_COUNTDOWN;
-      game.atQuestion += 1;
-
-      const countdownTimer = setTimeout(() => {
-        if (game.state === Game.QUESTION_COUNTDOWN) {
-          game.state = Game.QUESTION_OPEN;
-          const questionOpenTimer = setTimeout(() => {
-            if (game.state === Game.QUESTION_OPEN) {
-              game.state = Game.QUESTION_CLOSE;
-            }
-          }, game.metadata.questions[game.atQuestion - 1].timeLimit * 1000);
-          game.questionOpenTimer = questionOpenTimer;
-        }
-      }, 3000);
-      game.countdownTimer = countdownTimer;
-      break;
-    }
-
-    case Actions.SKIP_COUNTDOWN: {
-      if (game.state !== Game.QUESTION_COUNTDOWN) {
-        throw new Error('Cannot skip countdown from the current state!');
-      }
-      if (game.countdownTimer) {
-        clearTimeout(game.countdownTimer);
-        game.countdownTimer = null;
-      }
-      game.state = Game.QUESTION_OPEN;
-
-      const questionOpenTimer = setTimeout(() => {
-        if (game.state === Game.QUESTION_OPEN) {
-          game.state = Game.QUESTION_CLOSE;
-        }
-      }, game.metadata.questions[game.atQuestion - 1].timeLimit * 1000);
-      game.questionOpenTimer = questionOpenTimer;
-      break;
-    }
-
-    case Actions.GO_TO_ANSWER: {
-      if (game.state !== Game.QUESTION_OPEN && game.state !== Game.QUESTION_CLOSE) {
-        throw new Error('Cannot go to answer from the current state!');
-      }
-      game.state = Game.ANSWER_SHOW;
-      break;
-    }
-
-    case Actions.GO_TO_FINAL_RESULTS: {
-      if (game.state !== Game.ANSWER_SHOW && game.state !== Game.QUESTION_CLOSE) {
-        throw new Error('cannot go to final results from the current state!');
-      }
-      if (game.atQuestion < game.metadata.questions.length) {
-        throw new Error('Cannot go to final results before the last question!');
-      }
-      game.state = Game.FINAL_RESULTS;
-      break;
-    }
-
-    case Actions.END: {
-      if (game.countdownTimer) {
-        clearTimeout(game.countdownTimer);
-        game.countdownTimer = null;
-      }
-      if (game.questionOpenTimer) {
-        clearTimeout(game.questionOpenTimer);
-        game.questionOpenTimer = null;
-      }
-      game.state = Game.END;
-      break;
-    }
-
-    default: {
-      throw new Error('invalid state transition!');
-    }
-  }
-  return {};
-};
-
 export {
   adminQuizCreate,
   adminQuizRemove,
@@ -497,6 +311,4 @@ export {
   adminQuizDescriptionUpdate,
   adminQuizTransfer,
   adminQuizThumbnailUpdate,
-  adminQuizGameStart,
-  adminQuizGameStateUpdate,
 };
