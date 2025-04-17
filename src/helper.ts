@@ -400,6 +400,18 @@ const generateQuestion = (title: string, description: string): string => {
   return 'Question Not Found';
 };
 
+/** Returns true or false if a string is alphanumeric
+ *
+ * @param {string} - string to be checked
+ *
+ * @returns {boolean} - True if alphanumeric, false if not
+ */
+const isAlphaNumSpace = (string: string): boolean => {
+  // Using regex
+  const alphaNum = /^[a-zA-Z0-9 ]+$/;
+  return alphaNum.test(string);
+};
+
 export {
   post,
   get,
@@ -424,4 +436,5 @@ export {
   checkThumbnail,
   generateGameId,
   ifUserOwnsQuiz,
+  isAlphaNumSpace,
 };
