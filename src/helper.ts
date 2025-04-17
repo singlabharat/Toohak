@@ -432,14 +432,12 @@ const getGameFromGameId = (gameId: number): GameObj | undefined => {
  * @returns {boolean} True if player in game, false if not
  */
 const isPlayerInGame = (playerName: string, gameId: number): boolean => {
-  const data = getData();
-  const game = data.games.find((game) => game.gameId === gameId);
-  const player = game.players.find((player) => player.playerName === `${playerName}`);
-  if (!player) {
-    return false;
+  const game = getGameFromGameId(gameId);
+  if (game.players.includes(playerName)) {
+    return true;
   }
 
-  return true;
+  return false;
 };
 export {
   post,
