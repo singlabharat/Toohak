@@ -514,7 +514,7 @@ describe('Helper Functions', () => {
       session = user.session;
       const quiz = adminQuizCreate(session, 'Quiz1', 'Test');
       quizId = quiz.quizId;
-      const ques = adminQuizQuestionCreate(session, quizId, {
+      adminQuizQuestionCreate(session, quizId, {
         question: 'What is 2+2?',
         timeLimit: 4,
         points: 3,

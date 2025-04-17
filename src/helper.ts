@@ -407,7 +407,7 @@ const generateQuestion = (title: string, description: string): string => {
 const isGameInEndState = (quizId: number): boolean => {
   const games = getData().games;
   for (const game of games) {
-    if (game.metadata.quizId === quizId && game.state === Game.END) return false; 
+    if (game.metadata.quizId === quizId && game.state === Game.END) return false;
   }
   return true;
 };
