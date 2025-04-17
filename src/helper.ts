@@ -2,11 +2,12 @@
  */
 
 import { getData } from './dataStore';
-import { ResponseObj, UserObj, QuestionObj, QuizObj, OptionObj } from './interface';
+import { ResponseObj, UserObj, QuestionObj, QuizObj, OptionObj, GameObj } from './interface';
 import isEmail from 'validator/lib/isEmail';
 
 import request from 'sync-request-curl';
 import { port, url } from './config.json';
+import { Game } from './enum';
 
 const SERVER_URL = `${url}:${port}`;
 const TIMEOUT_MS = 5 * 1000;
@@ -412,6 +413,34 @@ const isAlphaNumSpace = (string: string): boolean => {
   return alphaNum.test(string);
 };
 
+/** Finds game from gameId
+ *
+ * @param {number} gameId - identifier for game
+ *
+ * @returns {GameObj | undefined } GameObj - returns GameObj of specified game, undefiend if not
+ */
+const getGameFromGameId = (gameId: number): GameObj | undefined => {
+  const data = getData();
+  return data.games.find((game) => game.gameId === gameId);
+};
+
+/** Returns true if a player is in specified game
+ *
+ * @param {string} playerName - Name of player
+ * @param {number} gameId - Unique identifier for game
+ *
+ * @returns {boolean} True if player in game, false if not
+ */
+const isPlayerInGame = (playerName: string, gameId: number): boolean => {
+  const data = getData();
+  const game = data.games.find((game) => game.gameId === gameId);
+  const player = game.players.find((player) => player.playerName === `${playerName}`);
+  if (!player) {
+    return false;
+  }
+
+  return true;
+};
 export {
   post,
   get,
@@ -437,4 +466,6 @@ export {
   generateGameId,
   ifUserOwnsQuiz,
   isAlphaNumSpace,
+  isPlayerInGame,
+  getGameFromGameId,
 };
