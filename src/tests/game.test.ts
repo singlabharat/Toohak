@@ -936,5 +936,28 @@ describe('adminQuizGameJoin', () => {
         error: expect.any(String),
       });
     });
+
+    test('Name not unique - Name the same as someone else already in the game', () => {
+      post(
+        '/v1/player/join',
+        {},
+        {
+          gameId: gameId,
+          playerName: 'Franz',
+        }
+      );
+      const player2Res = post(
+        '/v1/player/join',
+        {},
+        {
+          gameId: gameId,
+          playerName: 'Stephen',
+        }
+      );
+      expect(player2Res.statusCode).toStrictEqual(400);
+      expect(player2Res.body).toStrictEqual({
+        error: expect.any(String),
+      });
+    });
   });
 });
