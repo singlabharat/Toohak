@@ -1,7 +1,15 @@
 import { getData } from './dataStore';
-import { GameStatusObj, GameIdObj, GameObj, EmptyObj, PlayerIdObj } from './interface';
+import { GameStatusObj, GameIdObj, GameObj, EmptyObj, PlayerIdObj, PlayerObj } from './interface';
 import { Game, Actions } from './enum';
-import { getUser, getQuizFromQuizId, ifUserOwnsQuiz, generateGameId } from './helper';
+import {
+  getUser,
+  getQuizFromQuizId,
+  ifUserOwnsQuiz,
+  generateGameId,
+  isAlphaNumSpace,
+  isPlayerInGame,
+  getGameFromGameId,
+} from './helper';
 
 /**
  * Starts a new game for a quiz.
@@ -140,8 +148,11 @@ const adminQuizGameStateUpdate = (
 
   switch (actionEnum) {
     case Actions.NEXT_QUESTION: {
-      if (game.state !== Game.LOBBY && game.state !== Game.ANSWER_SHOW &&
-        game.state !== Game.QUESTION_CLOSE) {
+      if (
+        game.state !== Game.LOBBY &&
+        game.state !== Game.ANSWER_SHOW &&
+        game.state !== Game.QUESTION_CLOSE
+      ) {
         throw new Error('Cannot move to the next question from the current state!');
       }
       if (game.atQuestion >= game.metadata.questions.length) {
@@ -236,8 +247,10 @@ const adminQuizGameStateUpdate = (
  *
  * @returns {object} - object containing arrays of active and inactive game IDs.
  */
-const adminQuizGameView = (session: string, quizId: number): { activeGames: number[];
-  inactiveGames: number[] } => {
+const adminQuizGameView = (
+  session: string,
+  quizId: number
+): { activeGames: number[]; inactiveGames: number[] } => {
   const data = getData();
   const user = getUser(session);
 
@@ -255,12 +268,14 @@ const adminQuizGameView = (session: string, quizId: number): { activeGames: numb
   }
 
   const activeGames = data.games
-    .filter((game) => game.metadata.quizId === quizId && game.state !== Game.END).map((game) =>
-      game.gameId).sort((a, b) => a - b);
+    .filter((game) => game.metadata.quizId === quizId && game.state !== Game.END)
+    .map((game) => game.gameId)
+    .sort((a, b) => a - b);
 
   const inactiveGames = data.games
-    .filter((game) => game.metadata.quizId === quizId && game.state === Game.END).map((game) =>
-      game.gameId).sort((a, b) => a - b);
+    .filter((game) => game.metadata.quizId === quizId && game.state === Game.END)
+    .map((game) => game.gameId)
+    .sort((a, b) => a - b);
 
   return { activeGames, inactiveGames };
 };
@@ -268,16 +283,49 @@ const adminQuizGameView = (session: string, quizId: number): { activeGames: numb
 /**
  * Adds a player to the current game in LOBBY state
  *
- * @param {object} 
- * {numnber} gameId - Id of the game
- * {string} playerName - Name of player
+ * @param {number} gameId - Id of the game
+ * @param {string} playerName - Name of player
  *
  * @returns {object} - Returns player Id
  */
-const adminQuizGameJoin = ():
+const adminQuizGameJoin = (playerName: string, gameId: number): PlayerIdObj => {
+  const game = getGameFromGameId(gameId);
+
+  if (!game) {
+    throw new Error('Game does not exist');
+  }
+
+  if (game.state !== Game.LOBBY) {
+    throw new Error('Game not joinable');
+  }
+
+  if (!isAlphaNumSpace(playerName)) {
+    throw new Error('Player name not Alphanumeric');
+  }
+
+  if (isPlayerInGame(playerName, gameId)) {
+    throw new Error('Player name not unique');
+  }
+
+  // Using similar logic to quizzes to assign player Id's assuming (like Kahoot) players
+  // can leave and join prior to the game starting
+  const playerId = game.players.length
+    ? Math.max(...game.players.map((player) => player.playerId)) + 1
+    : 1;
+  const newPlayer: PlayerObj = {
+    playerId: playerId,
+    playerName: playerName,
+    score: 0,
+    gameId: gameId,
+    atQuestion: 0,
+  };
+
+  return { playerId: playerId };
+};
 export {
   adminQuizGameStart,
   adminQuizGameStatus,
   adminQuizGameStateUpdate,
   adminQuizGameView,
+  adminQuizGameJoin,
 };
