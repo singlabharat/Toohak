@@ -510,8 +510,10 @@ app.get('/v1/admin/quiz/:quizId/games', (req: Request, res: Response) => {
 
 // Server function for adminQuizGameJoin
 app.post('/v1/player/join', (req: Request, res: Response) => {
+  const playerName = req.body.playerName;
+  const gameId = parseInt(req.body.gameId);
   try {
-    const result = adminQuizGameJoin(req.body);
+    const result = adminQuizGameJoin(playerName, gameId);
     res.status(200).json(result);
     saveData();
   } catch (e) {
