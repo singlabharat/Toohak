@@ -46,7 +46,6 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
     throw new Error('Cannot have more than 10 active games for this quiz!');
   }
 
-  // copying a quiz for the game
   const quizCopy = JSON.parse(JSON.stringify(quiz));
   const newGameId = generateGameId();
   const newGame: GameObj = {
@@ -55,8 +54,9 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
     players: [],
     atQuestion: 0,
     metadata: quizCopy,
+    countdownTimer: null,
+    questionOpenTimer: null,
   };
-  // should return gameId if successful
   data.games.push(newGame);
   return { gameId: newGameId };
 };
@@ -147,7 +147,7 @@ const adminQuizGameStateUpdate = (
       if (game.atQuestion >= game.metadata.questions.length) {
         throw new Error('No more questions are available!');
       }
-
+      
       if (game.countdownTimer) {
         clearTimeout(game.countdownTimer);
         game.countdownTimer = null;
