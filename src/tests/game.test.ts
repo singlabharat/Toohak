@@ -672,6 +672,9 @@ describe('adminQuizGameView', () => {
 // --------------------------------------
 
 describe('adminQuizGameJoin', () => {
+  let session: string;
+  let quizId: number;
+  let questionId: number;
   let gameId: number;
   beforeEach(() => {
     const userRes = post(
@@ -684,7 +687,7 @@ describe('adminQuizGameJoin', () => {
         nameLast: 'Goseco',
       }
     );
-    const session = userRes.body.session;
+    session = userRes.body.session;
     const quizCreateRes = post(
       '/v1/admin/quiz',
       { session },
@@ -693,7 +696,7 @@ describe('adminQuizGameJoin', () => {
         description: 'Description',
       }
     );
-    const quizId = quizCreateRes.body.quizId;
+    quizId = quizCreateRes.body.quizId;
     const questionRes = post(
       `/v2/admin/quiz/${quizId}/question`,
       { session },
@@ -720,7 +723,7 @@ describe('adminQuizGameJoin', () => {
         },
       }
     );
-    const questionId = questionRes.body.questionId;
+    questionId = questionRes.body.questionId;
     put(
       `/v1/admin/quiz/${quizId}/thumbnail`,
       { session },
@@ -730,5 +733,69 @@ describe('adminQuizGameJoin', () => {
     );
     const gameRes = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
     gameId = gameRes.body.gameId;
+  });
+
+  describe('Success Case', () => {
+    test('One player successfully joins', () => {
+      const playerRes = post(
+        '/v1/player/join',
+        {},
+        {
+          gameId: gameId,
+          playerName: 'Franz',
+        }
+      );
+
+      expect(playerRes.statusCode).toStrictEqual(200);
+      expect(playerRes.body).toStrictEqual({
+        playerId: expect.any(Number),
+      });
+      // When viewing the game, expect to see players
+      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      expect(statusRes.body).toStrictEqual({
+        state: 'LOBBY',
+        atQuestion: 0,
+        players: ['Franz'],
+        metadata: {
+          quizId: quizId,
+          name: 'Quiz',
+          description: 'Description',
+          timeCreated: expect.any(Number),
+          timeLastEdited: expect.any(Number),
+          numQuestions: 1,
+          questions: [
+            {
+              questionId: questionId,
+              question: 'Who is the Monarch of England?',
+              timeLimit: 4,
+              points: 5,
+              thumbnailUrl: 'http://google.com/some/image/path.jpg',
+              answerOptions: [
+                {
+                  answer: 'Prince Charles',
+                  correct: true,
+                  answerId: expect.any(Number),
+                  colour: expect.any(String),
+                },
+                {
+                  answer: 'Queen Elizabeth',
+                  correct: false,
+                  answerId: expect.any(Number),
+                  colour: expect.any(String),
+                },
+                {
+                  answer: 'Prince William',
+                  correct: false,
+                  answerId: expect.any(Number),
+                  colour: expect.any(String),
+                },
+              ],
+            },
+          ],
+          timeLimit: 4,
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
+        },
+      });
+    });
   });
 });
