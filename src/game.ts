@@ -84,15 +84,17 @@ const adminQuizGameStatus = (session: string, quizId: number, gameId: number): G
   }
 
   const data = getData();
-  const game = data.games.find((game) => game.gameId === gameId);
+  const game = data.games.find((game) => game.gameId === gameId );
   if (!game) {
     throw new Error('Game does not exist');
   }
 
-  const gameWithNoId = { ...game };
-  delete gameWithNoId.gameId;
-
-  return gameWithNoId;
+  return {
+    state: game.state,
+    atQuestion: game.atQuestion,
+    players: game.players,
+    metadata: game.metadata,
+  };
 };
 
 /**
