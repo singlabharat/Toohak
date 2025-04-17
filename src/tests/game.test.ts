@@ -797,5 +797,93 @@ describe('adminQuizGameJoin', () => {
         },
       });
     });
+
+    test('Multiple players successfully join', () => {
+      const player1Res = post(
+        '/v1/player/join',
+        {},
+        {
+          gameId: gameId,
+          playerName: 'Franz',
+        }
+      );
+      expect(player1Res.statusCode).toStrictEqual(200);
+      expect(player1Res.body).toStrictEqual({
+        playerId: expect.any(Number),
+      });
+
+      const player2Res = post(
+        '/v1/player/join',
+        {},
+        {
+          gameId: gameId,
+          playerName: 'Stephen',
+        }
+      );
+      expect(player2Res.statusCode).toStrictEqual(200);
+      expect(player2Res.body).toStrictEqual({
+        playerId: expect.any(Number),
+      });
+
+      const player3Res = post(
+        '/v1/player/join',
+        {},
+        {
+          gameId: gameId,
+          playerName: 'Lebron',
+        }
+      );
+      expect(player3Res.statusCode).toStrictEqual(200);
+      expect(player3Res.body).toStrictEqual({
+        playerId: expect.any(Number),
+      });
+
+      // When viewing the game, expect to see players
+      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      expect(statusRes.body).toStrictEqual({
+        state: 'LOBBY',
+        atQuestion: 0,
+        players: ['Franz', 'Stephen', 'Lebron'],
+        metadata: {
+          quizId: quizId,
+          name: 'Quiz',
+          description: 'Description',
+          timeCreated: expect.any(Number),
+          timeLastEdited: expect.any(Number),
+          numQuestions: 1,
+          questions: [
+            {
+              questionId: questionId,
+              question: 'Who is the Monarch of England?',
+              timeLimit: 4,
+              points: 5,
+              thumbnailUrl: 'http://google.com/some/image/path.jpg',
+              answerOptions: [
+                {
+                  answer: 'Prince Charles',
+                  correct: true,
+                  answerId: expect.any(Number),
+                  colour: expect.any(String),
+                },
+                {
+                  answer: 'Queen Elizabeth',
+                  correct: false,
+                  answerId: expect.any(Number),
+                  colour: expect.any(String),
+                },
+                {
+                  answer: 'Prince William',
+                  correct: false,
+                  answerId: expect.any(Number),
+                  colour: expect.any(String),
+                },
+              ],
+            },
+          ],
+          timeLimit: 4,
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
+        },
+      });
+    });
   });
 });
