@@ -36,6 +36,7 @@ interface DataStore {
   quizzes: QuizObj[];
   sessionMap: Record<string, number>;
   games: GameObj[];
+  players: PlayerObj[];
 }
 
 interface UserDetailsObj {
@@ -120,7 +121,7 @@ interface GameObj {
 
 interface GameStatusObj {
   state: Game;
-  players: PlayerObj[];
+  players: string[];
   atQuestion: number;
   metadata: QuizObj;
   countdownTimer?: ReturnType<typeof setTimeout> | null;
