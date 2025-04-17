@@ -84,7 +84,7 @@ const adminQuizGameStatus = (session: string, quizId: number, gameId: number): G
   }
 
   const data = getData();
-  const game = data.games.find((game) => game.gameId === gameId );
+  const game = data.games.find((game) => game.gameId === gameId);
   if (!game) {
     throw new Error('Game does not exist');
   }
@@ -147,7 +147,7 @@ const adminQuizGameStateUpdate = (
       if (game.atQuestion >= game.metadata.questions.length) {
         throw new Error('No more questions are available!');
       }
-      
+
       if (game.countdownTimer) {
         clearTimeout(game.countdownTimer);
         game.countdownTimer = null;
