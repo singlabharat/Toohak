@@ -309,8 +309,9 @@ const adminQuizGameJoin = (playerName: string, gameId: number): PlayerIdObj => {
 
   // Using similar logic to quizzes to assign player Id's assuming (like Kahoot) players
   // can leave and join prior to the game starting
+  const data = getData();
   const playerId = game.players.length
-    ? Math.max(...game.players.map((player) => player.playerId)) + 1
+    ? Math.max(...data.players.map((player) => player.playerId)) + 1
     : 1;
   const newPlayer: PlayerObj = {
     playerId: playerId,
@@ -319,7 +320,8 @@ const adminQuizGameJoin = (playerName: string, gameId: number): PlayerIdObj => {
     gameId: gameId,
     atQuestion: 0,
   };
-
+  data.players.push(newPlayer);
+  game.players.push(playerName);
   return { playerId: playerId };
 };
 export {
