@@ -920,5 +920,21 @@ describe('adminQuizGameJoin', () => {
         error: expect.any(String),
       });
     });
+
+    test('Name contains invalid characters', () => {
+      const playerRes = post(
+        '/v1/player/join',
+        {},
+        {
+          gameId: gameId,
+          playerName: 'Fr$nz@#',
+        }
+      );
+
+      expect(playerRes.statusCode).toStrictEqual(400);
+      expect(playerRes.body).toStrictEqual({
+        error: expect.any(String),
+      });
+    });
   });
 });
