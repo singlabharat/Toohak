@@ -35,7 +35,7 @@ const adminQuizRemove = (session: string, quizId: number): EmptyObj => {
 
   if (index === -1) throw new Error('Quiz not owned');
 
-  if (!isGameInEndState(quizId)) throw new Error('Cannot remove Quiz!');
+  if (!isGameInEndState(quizId)) throw new Error('Game in end state! Cannot remove the quiz.');
   user.ownedQuizzes.splice(index, 1);
 
   data.quizzes = data.quizzes.filter((quiz) => quiz.quizId !== quizId);
