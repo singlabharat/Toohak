@@ -95,7 +95,6 @@ const adminQuizGameStatus = (session: string, quizId: number, gameId: number): G
   return gameWithNoId;
 };
 
-
 /**
  * Updates the state of a quiz game based on the provided action.
  *
@@ -227,7 +226,7 @@ const adminQuizGameStateUpdate = (
   return {};
 };
 
-export { 
+export {
   adminQuizGameStart,
   adminQuizGameStatus,
   adminQuizGameStateUpdate

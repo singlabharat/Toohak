@@ -294,7 +294,6 @@ describe('adminQuizGameStatus', () => {
   });
 });
 
-
 // --------------------------------------
 // Testing for adminQuizGameStateUpdate
 // --------------------------------------

@@ -35,7 +35,7 @@ import {
   adminQuizQuestionCreate,
 } from './question';
 
-import { adminQuizGameStatus, adminQuizGameStart, adminQuizGameStateUpdate,} from './game';
+import { adminQuizGameStatus, adminQuizGameStart, adminQuizGameStateUpdate } from './game';
 
 import { clear } from './other';
 import { loadData, saveData } from './dataStore';
