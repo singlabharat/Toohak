@@ -1,9 +1,5 @@
 import { adminAuthRegister } from '../auth';
 import {
-  get,
-  put,
-  post,
-  del,
   isEmailValid,
   isEmailExists,
   isAuthNameValid,
@@ -21,10 +17,11 @@ import {
   ifUserOwnsQuiz,
   isAlphaNumSpace,
   getGameFromGameId,
+  isPlayerInGame,
 } from '../helper';
 import { clear } from '../other';
 import { adminQuizCreate, adminQuizThumbnailUpdate } from '../quiz';
-import { adminQuizGameStart } from '../game';
+import { adminQuizGameStart, adminQuizGameJoin } from '../game';
 import { adminQuizQuestionCreate } from '../question';
 
 beforeEach(() => {
@@ -634,6 +631,45 @@ describe('Helper Functions', () => {
     describe('Failure case', () => {
       describe('Invalid gameId', () => {
         expect(getGameFromGameId(gameId + 1)).toStrictEqual(undefined);
+      });
+    });
+  });
+
+  describe('isPlayerInGame', () => {
+    let session: string;
+    let quizId: number;
+    let gameId: number;
+    beforeEach(() => {
+      const user = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+      session = user.session;
+      const quiz = adminQuizCreate(session, 'Quiz', 'Description');
+      quizId = quiz.quizId;
+      adminQuizQuestionCreate(session, quizId, {
+        question: 'Who is the Monarch of England?',
+        timeLimit: 4,
+        points: 5,
+        answerOptions: [
+          { answer: 'Prince Charles', correct: true },
+          { answer: 'Queen Elizabeth', correct: false },
+          { answer: 'Prince William', correct: false },
+        ],
+        thumbnailUrl: 'http://google.com/some/image/path.jpg',
+      });
+      adminQuizThumbnailUpdate(session, quizId, 'http://google.com/some/image/path.jpg');
+      const game = adminQuizGameStart(session, quizId, 5);
+      gameId = game.gameId;
+      adminQuizGameJoin('Franz', gameId);
+    });
+
+    describe('Success Case', () => {
+      test('Player in game', () => {
+        expect(isPlayerInGame('Franz', gameId)).toStrictEqual(true);
+      });
+    });
+
+    describe('Failure Case', () => {
+      test('Player not in game', () => {
+        expect(isPlayerInGame('LeBron', gameId)).toStrictEqual(false);
       });
     });
   });
