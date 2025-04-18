@@ -827,7 +827,7 @@ describe('adminQuizTransfer', () => {
 
     test('returns error if quiz does not exist', () => {
       const res = post(
-        '/v2/admin/quiz/-1/transfer',
+        `/v2/admin/quiz/${quizId + 1}/transfer`,
         { session },
         { userEmail: 'janedoe@gmail.com' }
       );
