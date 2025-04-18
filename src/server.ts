@@ -47,7 +47,6 @@ import { clear } from './other';
 import { loadData, saveData } from './dataStore';
 import {
   adminQuizQuestionCreateOld,
-  adminQuizQuestionDeleteOld,
   adminQuizQuestionUpdateOld,
 } from './oldFunctions';
 
@@ -433,7 +432,7 @@ app.delete('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Re
   const questionId = parseInt(req.params.questionId);
 
   try {
-    adminQuizQuestionDeleteOld(session, quizId, questionId);
+    adminQuizQuestionDelete(session, quizId, questionId);
     res.status(200).json({});
     saveData();
   } catch (e) {
