@@ -13,6 +13,7 @@ Testing for adminQuizRemove
 describe('adminQuizRemove', () => {
   let session: string;
   let quizId: number;
+  let gameId: number;
   beforeEach(() => {
     const userResponse = post(
       '/v1/admin/auth/register',
@@ -36,15 +37,34 @@ describe('adminQuizRemove', () => {
       }
     );
     quizId = quizResponse.body.quizId;
+    post(
+      `/v2/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'What is 2 + 2?',
+          timeLimit: 10,
+          points: 5,
+          answerOptions: [
+            { answer: '4', correct: true },
+            { answer: '3', correct: false },
+          ],
+          thumbnailUrl: 'http://example.com/image.jpg',
+        },
+      }
+    );
+    const gameResponse = post(`/v1/admin/quiz/${quizId}/game/start`, { session },
+      { autoStartNum: 5 });
+    gameId = gameResponse.body.gameId;
   });
   describe('error cases', () => {
     test('invalid session', () => {
-      const { body, statusCode } = del(`/v1/admin/quiz/${quizId}`, { session: '' });
+      const { body, statusCode } = del(`/v2/admin/quiz/${quizId}`, { session: '' });
       expect(body).toStrictEqual({ error: expect.any(String) });
       expect(statusCode).toBe(401);
     });
     test('invalid quiz id', () => {
-      const { body, statusCode } = del(`/v1/admin/quiz/${quizId + 1}`, { session });
+      const { body, statusCode } = del(`/v2/admin/quiz/${quizId + 1}`, { session });
       expect(body).toStrictEqual({ error: expect.any(String) });
       expect(statusCode).toBe(403);
     });
@@ -60,14 +80,20 @@ describe('adminQuizRemove', () => {
         }
       );
       const session2 = userResponse2.body.session;
-      const { body, statusCode } = del(`/v1/admin/quiz/${quizId}`, { session: session2 });
+      const { body, statusCode } = del(`/v2/admin/quiz/${quizId}`, { session: session2 });
       expect(body).toStrictEqual({ error: expect.any(String) });
       expect(statusCode).toBe(403);
+    });
+    test('game in end state', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'END' });
+      const { body, statusCode } = del(`/v2/admin/quiz/${quizId}`, { session });
+      expect(body).toStrictEqual({ error: expect.any(String) });
+      expect(statusCode).toBe(400);
     });
   });
   describe('success cases', () => {
     test('removes quiz', () => {
-      del(`/v1/admin/quiz/${quizId}`, { session });
+      del(`/v2/admin/quiz/${quizId}`, { session });
       const { body, statusCode } = get('/v1/admin/quiz/list', { session });
       expect(body).toStrictEqual({ quizzes: [] });
       expect(statusCode).toBe(200);

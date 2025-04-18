@@ -15,10 +15,13 @@ import {
   // generateQuestion,
   checkThumbnail,
   ifUserOwnsQuiz,
+  isGameInEndState,
 } from '../helper';
 import { clear } from '../other';
-import { adminQuizCreate } from '../quiz';
+import { adminQuizCreate, adminQuizThumbnailUpdate } from '../quiz';
 import { adminQuizQuestionCreate } from '../question';
+import { adminQuizGameStart, adminQuizGameStateUpdate } from '../game';
+import { Actions } from '../enum';
 
 beforeEach(() => {
   clear();
@@ -200,7 +203,7 @@ describe('Helper Functions', () => {
           numQuestions: 0,
           questions: [],
           timeLimit: 0,
-          thumbnailUrl: ''
+          thumbnailUrl: '',
         });
       });
     });
@@ -495,27 +498,64 @@ describe('Helper Functions', () => {
       });
     });
     describe('Failure cases', () => {
-      test('Returns false if user doesn\'t own quiz', () => {
+      test("Returns false if user doesn't own quiz", () => {
         const user2 = getUser(session2);
         expect(ifUserOwnsQuiz(user2, quizId)).toBe(false);
       });
     });
   });
-//   describe('generateQuestion', () => {
-//     describe('Success cases', () => {
-//       test('Check correct return type', () => {
-//         expect(generateQuestion('Roman Mythology', 'A quiz on Roman gods')).toStrictEqual(
-//           expect.any(String)
-//         );
-//       });
-//       test('Check if question is within length limits', () => {
-//         const question = generateQuestion(
-//           'Space Exploration',
-//           'A quiz on space missions and astronauts'
-//         );
-//         expect(question.length).toBeGreaterThanOrEqual(5);
-//         expect(question.length).toBeLessThanOrEqual(50);
-//       });
-//     });
-//   });
+
+  describe('isGameInEndState', () => {
+    let session: string;
+    let quizId: number;
+    let gameId: number;
+    beforeEach(() => {
+      const user = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+      session = user.session;
+      const quiz = adminQuizCreate(session, 'Quiz1', 'Test');
+      quizId = quiz.quizId;
+      adminQuizQuestionCreate(session, quizId, {
+        question: 'What is 2+2?',
+        timeLimit: 4,
+        points: 3,
+        answerOptions: [
+          { answer: '4', correct: true },
+          { answer: '3', correct: false },
+        ],
+        thumbnailUrl: 'http://google.com/some/image/path.jpg',
+      });
+      adminQuizThumbnailUpdate(session, quizId, 'http://google.com/some/image/path.jpg');
+      const game = adminQuizGameStart(session, quizId, 2);
+      gameId = game.gameId;
+      adminQuizGameStart(session, quizId, 3);
+    });
+    describe('Successful cases', () => {
+      test('Returns true for no game in end state', () => {
+        expect(isGameInEndState(quizId)).toBe(true);
+      });
+    });
+    describe('Failure cases', () => {
+      test('Returns false when one of the game is in END state', () => {
+        adminQuizGameStateUpdate(session, quizId, gameId, Actions.END);
+        expect(isGameInEndState(quizId)).toBe(false);
+      });
+    });
+  });
+  //   describe('generateQuestion', () => {
+  //     describe('Success cases', () => {
+  //       test('Check correct return type', () => {
+  //         expect(generateQuestion('Roman Mythology', 'A quiz on Roman gods')).toStrictEqual(
+  //           expect.any(String)
+  //         );
+  //       });
+  //       test('Check if question is within length limits', () => {
+  //         const question = generateQuestion(
+  //           'Space Exploration',
+  //           'A quiz on space missions and astronauts'
+  //         );
+  //         expect(question.length).toBeGreaterThanOrEqual(5);
+  //         expect(question.length).toBeLessThanOrEqual(50);
+  //       });
+  //     });
+  //   });
 });
