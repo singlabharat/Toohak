@@ -351,6 +351,7 @@ describe('adminQuizGameStateUpdate', () => {
     test('NEXT_QUESTION transitions from LOBBY to QUESTION_COUNTDOWN', () => {
       const res = put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session },
         { action: 'NEXT_QUESTION' });
+      expect(res.statusCode).toBe(200);
       expect(res.body).toStrictEqual({});
 
       const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
