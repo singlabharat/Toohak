@@ -114,7 +114,6 @@ const adminQuizQuestionUpdateOld = (
   ques.question = questionBody.question;
   ques.timeLimit = questionBody.timeLimit;
   ques.points = questionBody.points;
-  ques.thumbnailUrl = questionBody.thumbnailUrl;
   const randomColors = randomColor(answerOptions.length);
   for (const i in answerOptions) {
     answerOptions[i].answerId = Number(i);
@@ -125,5 +124,4 @@ const adminQuizQuestionUpdateOld = (
   quiz.timeLimit += questionBody.timeLimit;
   return {};
 };
-
 export { adminQuizQuestionCreateOld, adminQuizQuestionUpdateOld };
