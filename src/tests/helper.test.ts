@@ -1,5 +1,9 @@
 import { adminAuthRegister } from '../auth';
 import {
+  get,
+  put,
+  post,
+  del,
   isEmailValid,
   isEmailExists,
   isAuthNameValid,
@@ -16,9 +20,11 @@ import {
   checkThumbnail,
   ifUserOwnsQuiz,
   isAlphaNumSpace,
+  getGameFromGameId,
 } from '../helper';
 import { clear } from '../other';
-import { adminQuizCreate } from '../quiz';
+import { adminQuizCreate, adminQuizThumbnailUpdate } from '../quiz';
+import { adminQuizGameStart } from '../game';
 import { adminQuizQuestionCreate } from '../question';
 
 beforeEach(() => {
@@ -542,6 +548,92 @@ describe('Helper Functions', () => {
 
       test('Contains special characters', () => {
         expect(isAlphaNumSpace('Fr$nz #1')).toStrictEqual(false);
+      });
+    });
+  });
+
+  describe('getGameFromGameId', () => {
+    let session: string;
+    let quizId: number;
+    let questionId: number;
+    let gameId: number;
+    beforeEach(() => {
+      const user = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+      session = user.session;
+      const quiz = adminQuizCreate(session, 'Quiz', 'Description');
+      quizId = quiz.quizId;
+      const question = adminQuizQuestionCreate(session, quizId, {
+        question: 'Who is the Monarch of England?',
+        timeLimit: 4,
+        points: 5,
+        answerOptions: [
+          { answer: 'Prince Charles', correct: true },
+          { answer: 'Queen Elizabeth', correct: false },
+          { answer: 'Prince William', correct: false },
+        ],
+        thumbnailUrl: 'http://google.com/some/image/path.jpg',
+      });
+      questionId = question.questionId;
+      adminQuizThumbnailUpdate(session, quizId, 'http://google.com/some/image/path.jpg');
+      const game = adminQuizGameStart(session, quizId, 5);
+      gameId = game.gameId;
+    });
+
+    describe('Successful Case', () => {
+      test('Successfully retrieves game from gameId', () => {
+        expect(getGameFromGameId(gameId)).toStrictEqual({
+          gameId: gameId,
+          state: 'LOBBY',
+          atQuestion: 0,
+          players: [],
+          metadata: {
+            quizId: quizId,
+            name: 'Quiz',
+            description: 'Description',
+            timeCreated: expect.any(Number),
+            timeLastEdited: expect.any(Number),
+            numQuestions: 1,
+            questions: [
+              {
+                questionId: questionId,
+                question: 'Who is the Monarch of England?',
+                timeLimit: 4,
+                points: 5,
+                thumbnailUrl: 'http://google.com/some/image/path.jpg',
+                answerOptions: [
+                  {
+                    answer: 'Prince Charles',
+                    correct: true,
+                    answerId: expect.any(Number),
+                    colour: expect.any(String),
+                  },
+                  {
+                    answer: 'Queen Elizabeth',
+                    correct: false,
+                    answerId: expect.any(Number),
+                    colour: expect.any(String),
+                  },
+                  {
+                    answer: 'Prince William',
+                    correct: false,
+                    answerId: expect.any(Number),
+                    colour: expect.any(String),
+                  },
+                ],
+              },
+            ],
+            timeLimit: 4,
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
+          },
+          countdownTimer: null,
+          questionOpenTimer: null,
+        });
+      });
+    });
+
+    describe('Failure case', () => {
+      describe('Invalid gameId', () => {
+        expect(getGameFromGameId(gameId + 1)).toStrictEqual(undefined);
       });
     });
   });
