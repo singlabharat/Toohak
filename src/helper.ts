@@ -4,7 +4,7 @@
 import { getData } from './dataStore';
 import { ResponseObj, UserObj, QuestionObj, QuizObj, OptionObj, GameObj } from './interface';
 import isEmail from 'validator/lib/isEmail';
-
+import { Game } from './enum';
 import request from 'sync-request-curl';
 import { port, url } from './config.json';
 import { generateHTML } from 'swagger-ui-express';
@@ -463,6 +463,18 @@ const generatePlayerName = (): string => {
 
   return randomLetters + randomDigits;
 };
+/** Checks if any game for a given quiz is in END state or not.
+ * @param {number} quizId
+ * @returns {boolean} - returns true if there is no game in end state and false if it is.
+ */
+const isGameInEndState = (quizId: number): boolean => {
+  const games = getData().games;
+  for (const game of games) {
+    if (game.metadata.quizId === quizId && game.state === Game.END) return false;
+  }
+  return true;
+};
+
 export {
   post,
   get,
@@ -491,4 +503,5 @@ export {
   isPlayerInGame,
   getGameFromGameId,
   generatePlayerName,
+  isGameInEndState,
 };

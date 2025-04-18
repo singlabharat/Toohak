@@ -9,6 +9,7 @@ import {
   getUserFromEmail,
   checkThumbnail,
   ifUserOwnsQuiz,
+  isGameInEndState,
 } from './helper';
 // import { string } from 'yaml/dist/schema/common/string';
 
@@ -34,10 +35,9 @@ const adminQuizRemove = (session: string, quizId: number): EmptyObj => {
 
   if (index === -1) throw new Error('Quiz not owned');
 
-  // Remove from user's owned quizzes
+  if (!isGameInEndState(quizId)) throw new Error('Game in end state! Cannot remove the quiz.');
   user.ownedQuizzes.splice(index, 1);
 
-  // Remove from list of quizzes
   data.quizzes = data.quizzes.filter((quiz) => quiz.quizId !== quizId);
 
   return {};

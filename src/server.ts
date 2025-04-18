@@ -186,7 +186,7 @@ app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
 });
 
 // Server function for adminQuizRemove
-app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
+app.delete('/v2/admin/quiz/:quizId', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
 
@@ -197,7 +197,8 @@ app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
   } catch (e) {
     const error = e.message;
     if (error.includes('Session')) return res.status(401).json({ error });
-    return res.status(403).json({ error });
+    if (error.includes('Quiz')) return res.status(403).json({ error });
+    return res.status(400).json({ error });
   }
 });
 
@@ -478,8 +479,8 @@ app.put('/v1/admin/quiz/:quizId/game/:gameId', (req: Request, res: Response) => 
 
   try {
     const result = adminQuizGameStateUpdate(session, quizId, gameId, action);
-    res.status(200).json(result);
     saveData();
+    res.status(200).json(result);
   } catch (e) {
     const error = e.message;
     if (error.includes('Session')) {

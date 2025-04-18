@@ -18,11 +18,14 @@ import {
   isAlphaNumSpace,
   getGameFromGameId,
   isPlayerInGame,
+  isGameInEndState,
 } from '../helper';
+
 import { clear } from '../other';
 import { adminQuizCreate, adminQuizThumbnailUpdate } from '../quiz';
-import { adminQuizGameStart, adminQuizGameJoin } from '../game';
 import { adminQuizQuestionCreate } from '../question';
+import { adminQuizGameStart, adminQuizGameStateUpdate, adminQuizGameJoin } from '../game';
+import { Actions } from '../enum';
 
 beforeEach(() => {
   clear();
@@ -502,6 +505,43 @@ describe('Helper Functions', () => {
       test("Returns false if user doesn't own quiz", () => {
         const user2 = getUser(session2);
         expect(ifUserOwnsQuiz(user2, quizId)).toBe(false);
+      });
+    });
+  });
+
+  describe('isGameInEndState', () => {
+    let session: string;
+    let quizId: number;
+    let gameId: number;
+    beforeEach(() => {
+      const user = adminAuthRegister('maanit@gmail.com', 'Apple@123', 'Maanit', 'Goyal');
+      session = user.session;
+      const quiz = adminQuizCreate(session, 'Quiz1', 'Test');
+      quizId = quiz.quizId;
+      adminQuizQuestionCreate(session, quizId, {
+        question: 'What is 2+2?',
+        timeLimit: 4,
+        points: 3,
+        answerOptions: [
+          { answer: '4', correct: true },
+          { answer: '3', correct: false },
+        ],
+        thumbnailUrl: 'http://google.com/some/image/path.jpg',
+      });
+      adminQuizThumbnailUpdate(session, quizId, 'http://google.com/some/image/path.jpg');
+      const game = adminQuizGameStart(session, quizId, 2);
+      gameId = game.gameId;
+      adminQuizGameStart(session, quizId, 3);
+    });
+    describe('Successful cases', () => {
+      test('Returns true for no game in end state', () => {
+        expect(isGameInEndState(quizId)).toBe(true);
+      });
+    });
+    describe('Failure cases', () => {
+      test('Returns false when one of the game is in END state', () => {
+        adminQuizGameStateUpdate(session, quizId, gameId, Actions.END);
+        expect(isGameInEndState(quizId)).toBe(false);
       });
     });
   });

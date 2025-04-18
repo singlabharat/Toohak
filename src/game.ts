@@ -11,6 +11,7 @@ import {
   getGameFromGameId,
   generatePlayerName,
 } from './helper';
+import { getGameTimer, clearGameTimer } from './gameTimers';
 
 /**
  * Starts a new game for a quiz.
@@ -63,8 +64,6 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
     players: [],
     atQuestion: 0,
     metadata: quizCopy,
-    countdownTimer: null,
-    questionOpenTimer: null,
   };
   data.games.push(newGame);
   return { gameId: newGameId };
@@ -160,18 +159,19 @@ const adminQuizGameStateUpdate = (
         throw new Error('No more questions are available!');
       }
 
-      if (game.countdownTimer) {
-        clearTimeout(game.countdownTimer);
-        game.countdownTimer = null;
+      const timer = getGameTimer(gameId);
+      if (timer.countdownTimer) {
+        clearTimeout(timer.countdownTimer);
+        timer.countdownTimer = null;
       }
 
       game.atQuestion += 1;
       game.state = Game.QUESTION_COUNTDOWN;
 
-      game.countdownTimer = setTimeout(() => {
+      timer.countdownTimer = setTimeout(() => {
         if (game.state === Game.QUESTION_COUNTDOWN) {
           game.state = Game.QUESTION_OPEN;
-          game.questionOpenTimer = setTimeout(() => {
+          timer.questionOpenTimer = setTimeout(() => {
             if (game.state === Game.QUESTION_OPEN) {
               game.state = Game.QUESTION_CLOSE;
             }
@@ -185,17 +185,19 @@ const adminQuizGameStateUpdate = (
       if (game.state !== Game.QUESTION_COUNTDOWN) {
         throw new Error('Cannot skip countdown from the current state!');
       }
-      if (game.countdownTimer) {
-        clearTimeout(game.countdownTimer);
-        game.countdownTimer = null;
+      const timer = getGameTimer(gameId);
+      if (timer.countdownTimer) {
+        clearTimeout(timer.countdownTimer);
+        timer.countdownTimer = null;
       }
       game.state = Game.QUESTION_OPEN;
 
-      game.questionOpenTimer = setTimeout(() => {
+      timer.questionOpenTimer = setTimeout(() => {
         if (game.state === Game.QUESTION_OPEN) {
           game.state = Game.QUESTION_CLOSE;
         }
       }, game.metadata.questions[game.atQuestion - 1].timeLimit * 1000);
+
       break;
     }
 
@@ -225,14 +227,7 @@ const adminQuizGameStateUpdate = (
     }
 
     case Actions.END: {
-      if (game.countdownTimer) {
-        clearTimeout(game.countdownTimer);
-        game.countdownTimer = null;
-      }
-      if (game.questionOpenTimer) {
-        clearTimeout(game.questionOpenTimer);
-        game.questionOpenTimer = null;
-      }
+      clearGameTimer(gameId);
       game.state = Game.END;
       break;
     }

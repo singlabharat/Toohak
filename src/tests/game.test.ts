@@ -357,7 +357,7 @@ describe('adminQuizGameStateUpdate', () => {
         { session },
         { action: 'NEXT_QUESTION' }
       );
-      expect(res.statusCode).toStrictEqual(200);
+      expect(res.statusCode).toBe(200);
       expect(res.body).toStrictEqual({});
 
       const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
