@@ -375,7 +375,7 @@ app.delete('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Re
 });
 
 // server function for adminQuizTransfer
-app.post('/v1/admin/quiz/:quizId/transfer', (req: Request, res: Response) => {
+app.post('/v2/admin/quiz/:quizId/transfer', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
   const { userEmail } = req.body;
