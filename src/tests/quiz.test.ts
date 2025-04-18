@@ -84,8 +84,7 @@ describe('adminQuizRemove', () => {
       expect(body).toStrictEqual({ error: expect.any(String) });
       expect(statusCode).toBe(403);
     });
-    test('game in end state', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'END' });
+    test('game is not in end state', () => {
       const { body, statusCode } = del(`/v2/admin/quiz/${quizId}`, { session });
       expect(body).toStrictEqual({ error: expect.any(String) });
       expect(statusCode).toBe(400);
@@ -93,6 +92,7 @@ describe('adminQuizRemove', () => {
   });
   describe('success cases', () => {
     test('removes quiz', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'END' });
       del(`/v2/admin/quiz/${quizId}`, { session });
       const { body, statusCode } = get('/v1/admin/quiz/list', { session });
       expect(body).toStrictEqual({ quizzes: [] });
@@ -695,7 +695,7 @@ describe('adminQuizDescriptionUpdate', () => {
 describe('adminQuizTransfer', () => {
   let session: string;
   let quizId: number;
-
+  let gameId: number;
   beforeEach(() => {
     del('/v1/clear', {});
 
@@ -734,12 +734,32 @@ describe('adminQuizTransfer', () => {
         nameLast: 'Doe',
       }
     );
+    post(
+      `/v2/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'What is 2 + 2?',
+          timeLimit: 10,
+          points: 5,
+          answerOptions: [
+            { answer: '4', correct: true },
+            { answer: '3', correct: false },
+          ],
+          thumbnailUrl: 'http://example.com/image.jpg',
+        },
+      }
+    );
+    const gameResponse = post(`/v1/admin/quiz/${quizId}/game/start`, { session },
+      { autoStartNum: 5 });
+    gameId = gameResponse.body.gameId;
   });
 
   describe('success cases', () => {
     test('successfully transfers ownership of a quiz', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'END' });
       const res = post(
-        `/v1/admin/quiz/${quizId}/transfer`,
+        `/v2/admin/quiz/${quizId}/transfer`,
         { session },
         { userEmail: 'janedoe@gmail.com' }
       );
@@ -765,9 +785,21 @@ describe('adminQuizTransfer', () => {
         timeCreated: expect.any(Number),
         timeLastEdited: expect.any(Number),
         description: 'this is a quiz used for testing adminQuizTransfer',
-        numQuestions: 0,
-        questions: [],
-        timeLimit: 0,
+        numQuestions: 1,
+        questions: [
+          {
+            questionId: 1,
+            question: 'What is 2 + 2?',
+            timeLimit: 10,
+            points: 5,
+            answerOptions: [
+              { answer: '4', correct: true, colour: expect.any(String), answerId: 0 },
+              { answer: '3', correct: false, colour: expect.any(String), answerId: 1 },
+            ],
+            thumbnailUrl: 'http://example.com/image.jpg',
+          }
+        ],
+        timeLimit: 10,
         thumbnailUrl: '',
       });
     });
@@ -776,7 +808,7 @@ describe('adminQuizTransfer', () => {
   describe('failure cases', () => {
     test('returns error if the userEmail is not valid', () => {
       const res = post(
-        `/v1/admin/quiz/${quizId}/transfer`,
+        `/v2/admin/quiz/${quizId}/transfer`,
         { session },
         { userEmail: 'nonexistentemail@gmail.com' }
       );
@@ -786,7 +818,7 @@ describe('adminQuizTransfer', () => {
 
     test('returns error if userEmail is the currently logged-in user', () => {
       const res = post(
-        `/v1/admin/quiz/${quizId}/transfer`,
+        `/v2/admin/quiz/${quizId}/transfer`,
         { session },
         { userEmail: 'yumnazaheed@gmail.com' }
       );
@@ -796,7 +828,7 @@ describe('adminQuizTransfer', () => {
 
     test('returns error if quiz does not exist', () => {
       const res = post(
-        '/v1/admin/quiz/-1/transfer',
+        `/v2/admin/quiz/${quizId + 1}/transfer`,
         { session },
         { userEmail: 'janedoe@gmail.com' }
       );
@@ -828,7 +860,7 @@ describe('adminQuizTransfer', () => {
 
       // Attempt to transfer the quiz using the current user's session
       const res = post(
-        `/v1/admin/quiz/${otherQuiz}/transfer`,
+        `/v2/admin/quiz/${otherQuiz}/transfer`,
         { session },
         { userEmail: 'janedoe@gmail.com' }
       );
@@ -858,7 +890,17 @@ describe('adminQuizTransfer', () => {
       );
 
       const res = post(
-        `/v1/admin/quiz/${quizId}/transfer`,
+        `/v2/admin/quiz/${quizId}/transfer`,
+        { session },
+        { userEmail: 'janedoe@gmail.com' }
+      );
+
+      expect(res.statusCode).toStrictEqual(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('returns error if game is in not in end state', () => {
+      const res = post(
+        `/v2/admin/quiz/${quizId}/transfer`,
         { session },
         { userEmail: 'janedoe@gmail.com' }
       );

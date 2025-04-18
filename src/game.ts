@@ -4,7 +4,7 @@ import { Game, Actions } from './enum';
 import {
   getUser,
   getQuizFromQuizId,
-  ifUserOwnsQuiz,
+  userOwnsQuiz,
   generateGameId,
   isAlphaNumSpace,
   isPlayerInGame,
@@ -36,7 +36,7 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
     throw new Error('Quiz does not exist!');
   }
 
-  if (!ifUserOwnsQuiz(user, quizId)) {
+  if (!userOwnsQuiz(user, quizId)) {
     throw new Error('You are not an owner of this Quiz!');
   }
 
@@ -87,12 +87,12 @@ const adminQuizGameStatus = (session: string, quizId: number, gameId: number): G
   if (!quiz) {
     throw new Error('Quiz does not exist');
   }
-  if (!ifUserOwnsQuiz(user, quizId)) {
+  if (!userOwnsQuiz(user, quizId)) {
     throw new Error('Quiz not owned');
   }
 
   const data = getData();
-  const game = data.games.find((game) => game.gameId === gameId);
+  const game = data.games.find((game) => game.gameId === gameId && game.metadata.quizId === quizId);
   if (!game) {
     throw new Error('Game does not exist');
   }
@@ -132,7 +132,7 @@ const adminQuizGameStateUpdate = (
     throw new Error('Quiz does not exist!');
   }
 
-  if (!ifUserOwnsQuiz(user, quizId)) {
+  if (!userOwnsQuiz(user, quizId)) {
     throw new Error('You are not an owner of this Quiz!');
   }
 
@@ -259,7 +259,7 @@ const adminQuizGameView = (
     throw new Error('Quiz does not exist');
   }
 
-  if (!ifUserOwnsQuiz(user, quizId)) {
+  if (!userOwnsQuiz(user, quizId)) {
     throw new Error('You are not an owner of this Quiz');
   }
 
