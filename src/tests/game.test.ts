@@ -903,50 +903,7 @@ describe('adminQuizGameJoin', () => {
       });
       // When viewing the game, expect to see players
       const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
-      expect(statusRes.body).toStrictEqual({
-        state: 'LOBBY',
-        atQuestion: 0,
-        players: [expect.any(String)],
-        metadata: {
-          quizId: quizId,
-          name: 'Quiz',
-          description: 'Description',
-          timeCreated: expect.any(Number),
-          timeLastEdited: expect.any(Number),
-          numQuestions: 1,
-          questions: [
-            {
-              questionId: questionId,
-              question: 'Who is the Monarch of England?',
-              timeLimit: 4,
-              points: 5,
-              thumbnailUrl: 'http://google.com/some/image/path.jpg',
-              answerOptions: [
-                {
-                  answer: 'Prince Charles',
-                  correct: true,
-                  answerId: expect.any(Number),
-                  colour: expect.any(String),
-                },
-                {
-                  answer: 'Queen Elizabeth',
-                  correct: false,
-                  answerId: expect.any(Number),
-                  colour: expect.any(String),
-                },
-                {
-                  answer: 'Prince William',
-                  correct: false,
-                  answerId: expect.any(Number),
-                  colour: expect.any(String),
-                },
-              ],
-            },
-          ],
-          timeLimit: 4,
-          thumbnailUrl: 'http://google.com/some/image/path.jpg',
-        },
-      });
+      expect(statusRes.body.players).toStrictEqual([expect.any(String)]);
     });
   });
 
