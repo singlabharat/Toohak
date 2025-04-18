@@ -15,6 +15,7 @@ import {
   // generateQuestion,
   checkThumbnail,
   ifUserOwnsQuiz,
+  isAlphaNumSpace,
 } from '../helper';
 import { clear } from '../other';
 import { adminQuizCreate } from '../quiz';
@@ -200,7 +201,7 @@ describe('Helper Functions', () => {
           numQuestions: 0,
           questions: [],
           timeLimit: 0,
-          thumbnailUrl: ''
+          thumbnailUrl: '',
         });
       });
     });
@@ -495,27 +496,53 @@ describe('Helper Functions', () => {
       });
     });
     describe('Failure cases', () => {
-      test('Returns false if user doesn\'t own quiz', () => {
+      test("Returns false if user doesn't own quiz", () => {
         const user2 = getUser(session2);
         expect(ifUserOwnsQuiz(user2, quizId)).toBe(false);
       });
     });
   });
-//   describe('generateQuestion', () => {
-//     describe('Success cases', () => {
-//       test('Check correct return type', () => {
-//         expect(generateQuestion('Roman Mythology', 'A quiz on Roman gods')).toStrictEqual(
-//           expect.any(String)
-//         );
-//       });
-//       test('Check if question is within length limits', () => {
-//         const question = generateQuestion(
-//           'Space Exploration',
-//           'A quiz on space missions and astronauts'
-//         );
-//         expect(question.length).toBeGreaterThanOrEqual(5);
-//         expect(question.length).toBeLessThanOrEqual(50);
-//       });
-//     });
-//   });
+  //   describe('generateQuestion', () => {
+  //     describe('Success cases', () => {
+  //       test('Check correct return type', () => {
+  //         expect(generateQuestion('Roman Mythology', 'A quiz on Roman gods')).toStrictEqual(
+  //           expect.any(String)
+  //         );
+  //       });
+  //       test('Check if question is within length limits', () => {
+  //         const question = generateQuestion(
+  //           'Space Exploration',
+  //           'A quiz on space missions and astronauts'
+  //         );
+  //         expect(question.length).toBeGreaterThanOrEqual(5);
+  //         expect(question.length).toBeLessThanOrEqual(50);
+  //       });
+  //     });
+  //   });
+
+  describe('isAlphaNumSpace', () => {
+    describe('Success Cases', () => {
+      test('Only Letters', () => {
+        expect(isAlphaNumSpace('Franz')).toStrictEqual(true);
+      });
+
+      test('Only Numbers', () => {
+        expect(isAlphaNumSpace('01234')).toStrictEqual(true);
+      });
+
+      test('Letters, Numbers, and Spaces', () => {
+        expect(isAlphaNumSpace('Fr4nz G0seco')).toStrictEqual(true);
+      });
+    });
+
+    describe('Failure Cases', () => {
+      test('Empty string', () => {
+        expect(isAlphaNumSpace('')).toStrictEqual(false);
+      });
+
+      test('Contains special characters', () => {
+        expect(isAlphaNumSpace('Fr$nz #1')).toStrictEqual(false);
+      });
+    });
+  });
 });
