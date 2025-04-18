@@ -662,8 +662,6 @@ describe('Helper Functions', () => {
             timeLimit: 4,
             thumbnailUrl: 'http://google.com/some/image/path.jpg',
           },
-          countdownTimer: null,
-          questionOpenTimer: null,
         });
       });
     });
