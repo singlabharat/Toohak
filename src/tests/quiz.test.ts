@@ -84,8 +84,7 @@ describe('adminQuizRemove', () => {
       expect(body).toStrictEqual({ error: expect.any(String) });
       expect(statusCode).toBe(403);
     });
-    test('game in end state', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'END' });
+    test('game is not in end state', () => {
       const { body, statusCode } = del(`/v2/admin/quiz/${quizId}`, { session });
       expect(body).toStrictEqual({ error: expect.any(String) });
       expect(statusCode).toBe(400);
@@ -93,6 +92,7 @@ describe('adminQuizRemove', () => {
   });
   describe('success cases', () => {
     test('removes quiz', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'END' });
       del(`/v2/admin/quiz/${quizId}`, { session });
       const { body, statusCode } = get('/v1/admin/quiz/list', { session });
       expect(body).toStrictEqual({ quizzes: [] });
@@ -757,6 +757,7 @@ describe('adminQuizTransfer', () => {
 
   describe('success cases', () => {
     test('successfully transfers ownership of a quiz', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'END' });
       const res = post(
         `/v2/admin/quiz/${quizId}/transfer`,
         { session },
@@ -897,8 +898,7 @@ describe('adminQuizTransfer', () => {
       expect(res.statusCode).toStrictEqual(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
-    test('returns error if game is in end state', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'END' });
+    test('returns error if game is in not in end state', () => {
       const res = post(
         `/v2/admin/quiz/${quizId}/transfer`,
         { session },

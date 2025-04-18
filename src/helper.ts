@@ -241,7 +241,7 @@ const getQuizFromQuizId = (quizId: number): QuizObj | undefined => {
  * @param {number} quizId
  * @returns {boolean}
  */
-const ifUserOwnsQuiz = (user: UserObj, quizId: number): boolean => {
+const userOwnsQuiz = (user: UserObj, quizId: number): boolean => {
   if (!user.ownedQuizzes.includes(quizId)) return false;
   return true;
 };
@@ -464,12 +464,13 @@ const generatePlayerName = (): string => {
 };
 /** Checks if any game for a given quiz is in END state or not.
  * @param {number} quizId
- * @returns {boolean} - returns true if there is no game in end state and false if it is.
+ * @returns {boolean} - returns true if there is all games in the quiz are in end state 
+ * and false if it is not.
  */
-const isGameInEndState = (quizId: number): boolean => {
+const areQuizGamesEnded = (quizId: number): boolean => {
   const games = getData().games;
   for (const game of games) {
-    if (game.metadata.quizId === quizId && game.state === Game.END) return false;
+    if (game.metadata.quizId === quizId && game.state !== Game.END) return false;
   }
   return true;
 };
@@ -497,10 +498,10 @@ export {
   generateQuestion,
   checkThumbnail,
   generateGameId,
-  ifUserOwnsQuiz,
+  userOwnsQuiz,
   isAlphaNumSpace,
   isPlayerInGame,
   getGameFromGameId,
   generatePlayerName,
-  isGameInEndState,
+  areQuizGamesEnded,
 };

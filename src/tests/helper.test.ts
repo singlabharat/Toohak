@@ -14,17 +14,22 @@ import {
   isNewPositionValid,
   // generateQuestion,
   checkThumbnail,
-  ifUserOwnsQuiz,
+  userOwnsQuiz,
   isAlphaNumSpace,
   getGameFromGameId,
   isPlayerInGame,
-  isGameInEndState,
+  areQuizGamesEnded,
 } from '../helper';
 
 import { clear } from '../other';
 import { adminQuizCreate, adminQuizThumbnailUpdate } from '../quiz';
 import { adminQuizQuestionCreate } from '../question';
-import { adminQuizGameStart, adminQuizGameStateUpdate, adminQuizGameJoin } from '../game';
+import {
+  adminQuizGameStart,
+  adminQuizGameStateUpdate,
+  adminQuizGameJoin,
+  adminQuizGameStatus,
+} from '../game';
 import { Actions } from '../enum';
 
 beforeEach(() => {
@@ -483,7 +488,7 @@ describe('Helper Functions', () => {
     });
   });
 
-  describe('ifUserOwnsQuiz', () => {
+  describe('userOwnsQuiz', () => {
     let session1: string;
     let session2: string;
     let quizId: number;
@@ -498,18 +503,18 @@ describe('Helper Functions', () => {
     describe('Successful cases', () => {
       test('Returns true if user owns quiz', () => {
         const user1 = getUser(session1);
-        expect(ifUserOwnsQuiz(user1, quizId)).toBe(true);
+        expect(userOwnsQuiz(user1, quizId)).toBe(true);
       });
     });
     describe('Failure cases', () => {
       test("Returns false if user doesn't own quiz", () => {
         const user2 = getUser(session2);
-        expect(ifUserOwnsQuiz(user2, quizId)).toBe(false);
+        expect(userOwnsQuiz(user2, quizId)).toBe(false);
       });
     });
   });
 
-  describe('isGameInEndState', () => {
+  describe('areQuizGamesEnded', () => {
     let session: string;
     let quizId: number;
     let gameId: number;
@@ -531,17 +536,16 @@ describe('Helper Functions', () => {
       adminQuizThumbnailUpdate(session, quizId, 'http://google.com/some/image/path.jpg');
       const game = adminQuizGameStart(session, quizId, 2);
       gameId = game.gameId;
-      adminQuizGameStart(session, quizId, 3);
     });
     describe('Successful cases', () => {
-      test('Returns true for no game in end state', () => {
-        expect(isGameInEndState(quizId)).toBe(true);
+      test('Returns true for all game in end state', () => {
+        adminQuizGameStateUpdate(session, quizId, gameId, Actions.END);
+        expect(areQuizGamesEnded(quizId)).toBe(true);
       });
     });
     describe('Failure cases', () => {
-      test('Returns false when one of the game is in END state', () => {
-        adminQuizGameStateUpdate(session, quizId, gameId, Actions.END);
-        expect(isGameInEndState(quizId)).toBe(false);
+      test('Returns false when one of the game is not in END state', () => {
+        expect(areQuizGamesEnded(quizId)).toBe(false);
       });
     });
   });
