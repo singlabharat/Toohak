@@ -2,7 +2,7 @@
  */
 
 import { getData } from './dataStore';
-import { ResponseObj, UserObj, QuestionObj, QuizObj, OptionObj } from './interface';
+import { ResponseObj, UserObj, QuestionObj, QuizObj, OptionObj, GameObj } from './interface';
 import isEmail from 'validator/lib/isEmail';
 import { Game } from './enum';
 import request from 'sync-request-curl';
@@ -400,6 +400,68 @@ const generateQuestion = (title: string, description: string): string => {
   return 'Question Not Found';
 };
 
+/** Returns true or false if a string is alphanumeric
+ *
+ * @param {string} - string to be checked
+ *
+ * @returns {boolean} - True if alphanumeric, false if not
+ */
+const isAlphaNumSpace = (string: string): boolean => {
+  // Using regex
+  const alphaNum = /^[a-zA-Z0-9 ]+$/;
+  return alphaNum.test(string);
+};
+
+/** Finds game from gameId
+ *
+ * @param {number} gameId - identifier for game
+ *
+ * @returns {GameObj | undefined } GameObj - returns GameObj of specified game, undefiend if not
+ */
+const getGameFromGameId = (gameId: number): GameObj | undefined => {
+  const data = getData();
+  return data.games.find((game) => game.gameId === gameId);
+};
+
+/** Returns true if a player is in specified game
+ *
+ * @param {string} playerName - Name of player
+ * @param {number} gameId - Unique identifier for game
+ *
+ * @returns {boolean} True if player in game, false if not
+ */
+const isPlayerInGame = (playerName: string, gameId: number): boolean => {
+  const game = getGameFromGameId(gameId);
+  if (game.players.includes(playerName)) {
+    return true;
+  }
+
+  return false;
+};
+
+/** Generates a Player Name if (when joining) player name is empty
+ *
+ * @returns {string} Generated player name
+ *
+ */
+const generatePlayerName = (): string => {
+  const letters = 'abcdefghijklmnopqrstuvwxyz';
+  const digits = '0123456789';
+
+  // Takes Reduces letters into 5 random letters, and digits into 3 random digits
+  const randomLetters = letters
+    .split('')
+    .sort(() => 0.5 - Math.random())
+    .slice(0, 5)
+    .join('');
+  const randomDigits = digits
+    .split('')
+    .sort(() => 0.5 - Math.random())
+    .slice(0, 3)
+    .join('');
+
+  return randomLetters + randomDigits;
+};
 /** Checks if any game for a given quiz is in END state or not.
  * @param {number} quizId
  * @returns {boolean} - returns true if there is no game in end state and false if it is.
@@ -436,5 +498,9 @@ export {
   checkThumbnail,
   generateGameId,
   ifUserOwnsQuiz,
+  isAlphaNumSpace,
+  isPlayerInGame,
+  getGameFromGameId,
+  generatePlayerName,
   isGameInEndState,
 };

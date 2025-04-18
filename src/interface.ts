@@ -36,6 +36,7 @@ interface DataStore {
   quizzes: QuizObj[];
   sessionMap: Record<string, number>;
   games: GameObj[];
+  players: PlayerObj[];
 }
 
 interface UserDetailsObj {
@@ -104,6 +105,9 @@ interface PlayerObj {
   gameId: number;
   atQuestion: number;
 }
+interface PlayerIdObj {
+  playerId: number;
+}
 
 interface GameObj {
   gameId: number;
@@ -141,6 +145,7 @@ export {
   QuestionIdObj,
   OptionObj,
   PlayerObj,
+  PlayerIdObj,
   GameObj,
   GameIdObj,
   GameStatusObj,

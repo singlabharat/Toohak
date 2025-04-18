@@ -5,6 +5,7 @@ const data: DataStore = {
   quizzes: [],
   sessionMap: {},
   games: [],
+  players: [],
 };
 
 import fs from 'fs';
@@ -47,6 +48,7 @@ const loadData = (): EmptyObj => {
       quizzes: [],
       sessionMap: {},
       games: [],
+      players: [],
     };
     fs.writeFileSync(database, JSON.stringify(newData));
   }
