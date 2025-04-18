@@ -263,7 +263,6 @@ const adminQuizTransfer = (session: string, quizId: number, userEmail: string): 
   if (!ifUserOwnsQuiz(currentUser, quizId)) {
     throw new Error('You are not an owner of this quiz!');
   }
-
   // Check if the target user already has a quiz with the same name
   const duplicateQuiz = data.quizzes.find(
     (q) => ifUserOwnsQuiz(newOwner, q.quizId) && q.name === quiz.name
@@ -272,7 +271,9 @@ const adminQuizTransfer = (session: string, quizId: number, userEmail: string): 
   if (duplicateQuiz) {
     throw new Error('The target user already has a quiz with the same name');
   }
-
+  if (!isGameInEndState(quizId)) {
+    throw new Error('One of the games is in end state.');
+  }
   // transfer ownership
   quiz.timeLastEdited = getCurrentTime();
   currentUser.ownedQuizzes = currentUser.ownedQuizzes.filter((id) => id !== quizId);
