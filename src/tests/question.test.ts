@@ -1632,7 +1632,7 @@ describe('adminQuizQuestionDelete', () => {
 
   describe('successful cases', () => {
     test('deletes a question from a quiz successfully', () => {
-      const res = del(`/v1/admin/quiz/${quizId}/question/${questionId}`, { session });
+      const res = del(`/v2/admin/quiz/${quizId}/question/${questionId}`, { session });
       expect(res.statusCode).toBe(200);
       expect(res.body).toStrictEqual({});
 
@@ -1645,19 +1645,19 @@ describe('adminQuizQuestionDelete', () => {
 
   describe('Failure cases', () => {
     test('returns error if session is invalid', () => {
-      const res = del(`/v1/admin/quiz/${quizId}/question/${questionId}`, { session: '' });
+      const res = del(`/v2/admin/quiz/${quizId}/question/${questionId}`, { session: '' });
       expect(res.statusCode).toBe(401);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('returns error if quiz does not exist', () => {
-      const res = del(`/v1/admin/quiz/${quizId + 1}/question/${questionId}`, { session });
+      const res = del(`/v2/admin/quiz/${quizId + 1}/question/${questionId}`, { session });
       expect(res.statusCode).toBe(403);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('returns error if question does not exist', () => {
-      const res = del(`/v1/admin/quiz/${quizId}/question/${questionId + 1}`, { session });
+      const res = del(`/v2/admin/quiz/${quizId}/question/${questionId + 1}`, { session });
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
@@ -1676,7 +1676,7 @@ describe('adminQuizQuestionDelete', () => {
       );
       const secondSession = secondUserRes.body.session;
 
-      const res = del(`/v1/admin/quiz/${quizId}/question/${questionId}`, {
+      const res = del(`/v2/admin/quiz/${quizId}/question/${questionId}`, {
         session: secondSession,
       });
       expect(res.statusCode).toBe(403);

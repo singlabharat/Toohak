@@ -114,7 +114,6 @@ const adminQuizQuestionUpdateOld = (
   ques.question = questionBody.question;
   ques.timeLimit = questionBody.timeLimit;
   ques.points = questionBody.points;
-  ques.thumbnailUrl = questionBody.thumbnailUrl;
   const randomColors = randomColor(answerOptions.length);
   for (const i in answerOptions) {
     answerOptions[i].answerId = Number(i);
@@ -126,4 +125,52 @@ const adminQuizQuestionUpdateOld = (
   return {};
 };
 
-export { adminQuizQuestionCreateOld, adminQuizQuestionUpdateOld };
+/**
+ * Delete a particular question from a quiz
+ *
+ * @param {string} session - Identifies the logged-in user
+ * @param {number} quizId - Identifies the quiz the user wants to delete a question from
+ * @param {number} questionId - Identifies the question to be deleted
+ *
+ * @returns {EmptyObj}
+ */
+
+const adminQuizQuestionDeleteOld = (
+  session: string,
+  quizId: number,
+  questionId: number
+): EmptyObj => {
+  // Validate session
+  const currentUser = getUser(session);
+  if (!currentUser) {
+    throw new Error('Session is empty or invalid');
+  }
+
+  // Validate quiz
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
+    throw new Error('Quiz does not exist');
+  }
+
+  // Check if the current user owns the quiz
+  if (!userOwnsQuiz(currentUser, quizId)) {
+    throw new Error('You are not an owner of this quiz!');
+  }
+
+  // Validate question
+  const question = getQuestionFromQuestionId(quizId, questionId);
+  if (!question) {
+    throw new Error('Question Id does not refer to a valid question within this quiz');
+  }
+
+  // Remove the question
+  quiz.questions = quiz.questions.filter((q) => q.questionId !== questionId);
+
+  // Update quiz metadata
+  quiz.numQuestions--;
+  quiz.timeLimit = quiz.questions.reduce((total, q) => total + q.timeLimit, 0);
+  quiz.timeLastEdited = getCurrentTime();
+
+  return {};
+};
+export { adminQuizQuestionCreateOld, adminQuizQuestionUpdateOld, adminQuizQuestionDeleteOld };

@@ -11,6 +11,7 @@ import {
   generateQuestion,
   checkThumbnail,
   userOwnsQuiz,
+  areQuizGamesEnded,
 } from './helper';
 
 /** Given details about a question, creates and pushes a question into a specified quiz
@@ -208,7 +209,7 @@ const adminQuizQuestionDelete = (session: string, quizId: number, questionId: nu
   if (!question) {
     throw new Error('Question Id does not refer to a valid question within this quiz');
   }
-
+  if (!areQuizGamesEnded(quizId)) throw new Error('One of the games has not Ended!');
   // Remove the question
   quiz.questions = quiz.questions.filter((q) => q.questionId !== questionId);
 
