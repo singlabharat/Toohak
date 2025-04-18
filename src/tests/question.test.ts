@@ -1583,7 +1583,7 @@ describe('adminQuizQuestionDelete', () => {
   let session: string;
   let quizId: number;
   let questionId: number;
-
+  let gameId: number;
   beforeEach(() => {
     del('/v1/clear', {});
 
@@ -1628,10 +1628,17 @@ describe('adminQuizQuestionDelete', () => {
       }
     );
     questionId = questionRes.body.questionId;
+    const gameResponse = post(
+      `/v1/admin/quiz/${quizId}/game/start`,
+      { session },
+      { autoStartNum: 5 }
+    );
+    gameId = gameResponse.body.gameId;
   });
 
   describe('successful cases', () => {
     test('deletes a question from a quiz successfully', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'END' });
       const res = del(`/v2/admin/quiz/${quizId}/question/${questionId}`, { session });
       expect(res.statusCode).toBe(200);
       expect(res.body).toStrictEqual({});
@@ -1680,6 +1687,11 @@ describe('adminQuizQuestionDelete', () => {
         session: secondSession,
       });
       expect(res.statusCode).toBe(403);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('returns error if game is not in end state', () => {
+      const res = del(`/v2/admin/quiz/${quizId}/question/${questionId}`, { session });
+      expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
   });
