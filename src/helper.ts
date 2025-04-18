@@ -7,6 +7,7 @@ import isEmail from 'validator/lib/isEmail';
 
 import request from 'sync-request-curl';
 import { port, url } from './config.json';
+import { generateHTML } from 'swagger-ui-express';
 
 const SERVER_URL = `${url}:${port}`;
 const TIMEOUT_MS = 5 * 1000;
@@ -438,6 +439,30 @@ const isPlayerInGame = (playerName: string, gameId: number): boolean => {
 
   return false;
 };
+
+/** Generates a Player Name if (when joining) player name is empty
+ *
+ * @returns {string} Generated player name
+ *
+ */
+const generatePlayerName = (): string => {
+  const letters = 'abcdefghijklmnopqrstuvwxyz';
+  const digits = '0123456789';
+
+  // Takes Reduces letters into 5 random letters, and digits into 3 random digits
+  const randomLetters = letters
+    .split('')
+    .sort(() => 0.5 - Math.random())
+    .slice(0, 5)
+    .join('');
+  const randomDigits = digits
+    .split('')
+    .sort(() => 0.5 - Math.random())
+    .slice(0, 3)
+    .join('');
+
+  return randomLetters + randomDigits;
+};
 export {
   post,
   get,
@@ -465,4 +490,5 @@ export {
   isAlphaNumSpace,
   isPlayerInGame,
   getGameFromGameId,
+  generatePlayerName,
 };

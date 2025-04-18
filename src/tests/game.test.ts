@@ -742,7 +742,7 @@ describe('adminQuizGameJoin', () => {
         '/v1/player/join',
         {},
         {
-          gameId: gameId,
+          gameId,
           playerName: 'Franz',
         }
       );
@@ -804,7 +804,7 @@ describe('adminQuizGameJoin', () => {
         '/v1/player/join',
         {},
         {
-          gameId: gameId,
+          gameId,
           playerName: 'Franz',
         }
       );
@@ -817,7 +817,7 @@ describe('adminQuizGameJoin', () => {
         '/v1/player/join',
         {},
         {
-          gameId: gameId,
+          gameId,
           playerName: 'Stephen',
         }
       );
@@ -830,7 +830,7 @@ describe('adminQuizGameJoin', () => {
         '/v1/player/join',
         {},
         {
-          gameId: gameId,
+          gameId,
           playerName: 'Lebron',
         }
       );
@@ -845,6 +845,68 @@ describe('adminQuizGameJoin', () => {
         state: 'LOBBY',
         atQuestion: 0,
         players: ['Franz', 'Stephen', 'Lebron'],
+        metadata: {
+          quizId: quizId,
+          name: 'Quiz',
+          description: 'Description',
+          timeCreated: expect.any(Number),
+          timeLastEdited: expect.any(Number),
+          numQuestions: 1,
+          questions: [
+            {
+              questionId: questionId,
+              question: 'Who is the Monarch of England?',
+              timeLimit: 4,
+              points: 5,
+              thumbnailUrl: 'http://google.com/some/image/path.jpg',
+              answerOptions: [
+                {
+                  answer: 'Prince Charles',
+                  correct: true,
+                  answerId: expect.any(Number),
+                  colour: expect.any(String),
+                },
+                {
+                  answer: 'Queen Elizabeth',
+                  correct: false,
+                  answerId: expect.any(Number),
+                  colour: expect.any(String),
+                },
+                {
+                  answer: 'Prince William',
+                  correct: false,
+                  answerId: expect.any(Number),
+                  colour: expect.any(String),
+                },
+              ],
+            },
+          ],
+          timeLimit: 4,
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
+        },
+      });
+    });
+
+    test('Empty playerName gets successfully generated', () => {
+      const playerRes = post(
+        '/v1/player/join',
+        {},
+        {
+          gameId,
+          playerName: '',
+        }
+      );
+
+      expect(playerRes.statusCode).toStrictEqual(200);
+      expect(playerRes.body).toStrictEqual({
+        playerId: expect.any(Number),
+      });
+      // When viewing the game, expect to see players
+      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      expect(statusRes.body).toStrictEqual({
+        state: 'LOBBY',
+        atQuestion: 0,
+        players: [expect.any(String)],
         metadata: {
           quizId: quizId,
           name: 'Quiz',

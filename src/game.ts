@@ -9,6 +9,7 @@ import {
   isAlphaNumSpace,
   isPlayerInGame,
   getGameFromGameId,
+  generatePlayerName,
 } from './helper';
 
 /**
@@ -297,6 +298,10 @@ const adminQuizGameJoin = (playerName: string, gameId: number): PlayerIdObj => {
 
   if (game.state !== Game.LOBBY) {
     throw new Error('Game not joinable');
+  }
+
+  if (!playerName) {
+    playerName = generatePlayerName();
   }
 
   if (!isAlphaNumSpace(playerName)) {
