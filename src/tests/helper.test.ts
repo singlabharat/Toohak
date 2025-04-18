@@ -28,7 +28,6 @@ import {
   adminQuizGameStart,
   adminQuizGameStateUpdate,
   adminQuizGameJoin,
-  adminQuizGameStatus,
 } from '../game';
 import { Actions } from '../enum';
 

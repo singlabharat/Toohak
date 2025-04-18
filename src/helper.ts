@@ -464,7 +464,7 @@ const generatePlayerName = (): string => {
 };
 /** Checks if any game for a given quiz is in END state or not.
  * @param {number} quizId
- * @returns {boolean} - returns true if there is all games in the quiz are in end state 
+ * @returns {boolean} - returns true if there is all games in the quiz are in end state
  * and false if it is not.
  */
 const areQuizGamesEnded = (quizId: number): boolean => {
