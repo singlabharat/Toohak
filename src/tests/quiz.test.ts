@@ -53,8 +53,11 @@ describe('adminQuizRemove', () => {
         },
       }
     );
-    const gameResponse = post(`/v1/admin/quiz/${quizId}/game/start`, { session },
-      { autoStartNum: 5 });
+    const gameResponse = post(
+      `/v1/admin/quiz/${quizId}/game/start`,
+      { session },
+      { autoStartNum: 5 }
+    );
     gameId = gameResponse.body.gameId;
   });
   describe('error cases', () => {
@@ -366,6 +369,22 @@ describe('adminQuizInfo', () => {
     });
     test('invalid quiz id', () => {
       const { body, statusCode } = get(`/v2/admin/quiz/${quizId + 1}`, { session });
+      expect(statusCode).toBe(403);
+      expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('User does not own quiz', () => {
+      const user = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'Franz@gmail.com',
+          password: 'Apple@123',
+          nameFirst: 'Franz',
+          nameLast: 'Goseco',
+        }
+      );
+      const newSession = user.body.session;
+      const { body, statusCode } = get(`/v2/admin/quiz/${quizId}`, { session: newSession });
       expect(statusCode).toBe(403);
       expect(body).toStrictEqual({ error: expect.any(String) });
     });
@@ -750,8 +769,11 @@ describe('adminQuizTransfer', () => {
         },
       }
     );
-    const gameResponse = post(`/v1/admin/quiz/${quizId}/game/start`, { session },
-      { autoStartNum: 5 });
+    const gameResponse = post(
+      `/v1/admin/quiz/${quizId}/game/start`,
+      { session },
+      { autoStartNum: 5 }
+    );
     gameId = gameResponse.body.gameId;
   });
 
@@ -797,7 +819,7 @@ describe('adminQuizTransfer', () => {
               { answer: '3', correct: false, colour: expect.any(String), answerId: 1 },
             ],
             thumbnailUrl: 'http://example.com/image.jpg',
-          }
+          },
         ],
         timeLimit: 10,
         thumbnailUrl: '',
@@ -806,6 +828,16 @@ describe('adminQuizTransfer', () => {
   });
 
   describe('failure cases', () => {
+    test('Session is empty', () => {
+      const res = post(
+        `/v2/admin/quiz/${quizId}/transfer`,
+        { session: '' },
+        { userEmail: 'nonexistentemail@gmail.com' }
+      );
+      expect(res.statusCode).toStrictEqual(401);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
     test('returns error if the userEmail is not valid', () => {
       const res = post(
         `/v2/admin/quiz/${quizId}/transfer`,
@@ -996,6 +1028,28 @@ describe('adminQuizThumbnailUpdate', () => {
       const res = put(
         `/v1/admin/quiz/${quizId + 1}/thumbnail`,
         { session },
+        {
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
+        }
+      );
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+      expect(res.statusCode).toStrictEqual(403);
+    });
+    test('User does not own quiz', () => {
+      const user = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'Franz@gmail.com',
+          password: 'Apple@123',
+          nameFirst: 'Franz',
+          nameLast: 'Goseco',
+        }
+      );
+      const newSession = user.body.session;
+      const res = put(
+        `/v1/admin/quiz/${quizId}/thumbnail`,
+        { session: newSession },
         {
           thumbnailUrl: 'http://google.com/some/image/path.jpg',
         }
