@@ -327,7 +327,7 @@ const checkThumbnail = (thumbnail: string): boolean => {
 /** Gets the user from email
  * The functions assume that email exists.
  * @param {string} email - email to find the user
- * @returns {UserObj}
+ * @returns {UserObj} UserObj if user exsts - undefined if not
  */
 const getUserFromEmail = (email: string): UserObj => {
   return data.users.find((user) => user.email === email);
