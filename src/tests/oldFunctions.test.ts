@@ -108,6 +108,132 @@ describe('adminQuizQuestionCreate', () => {
       expect(infoRes.body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
       expect(infoRes.body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
     });
+
+    test('Successfully Multiple  Questions', () => {
+      const timeNow = getCurrentTime();
+      post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who Leading NBA Scorer of All-time?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Steph Curry',
+                correct: false,
+              },
+              {
+                answer: 'LeBron James',
+                correct: true,
+              },
+              {
+                answer: 'Kareem Abdul Jabbar',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+
+      const questionRes = post(
+        `/v1/admin/quiz/${quizId}/question`,
+        { session },
+        {
+          questionBody: {
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(questionRes.statusCode).toStrictEqual(200);
+      expect(questionRes.body).toStrictEqual({ questionId: expect.any(Number) });
+
+      // Sample output when viewing the quiz with new question added
+      const infoRes = get(`/v1/admin/quiz/${quizId}`, { session });
+      expect(infoRes.statusCode).toStrictEqual(200);
+      expect(infoRes.body).toStrictEqual({
+        quizId: quizId,
+        name: 'Quiz',
+        timeCreated: expect.any(Number),
+        timeLastEdited: expect.any(Number),
+        description: 'Description',
+        numQuestions: 2,
+        questions: [
+          {
+            questionId: expect.any(Number),
+            question: 'Who Leading NBA Scorer of All-time?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Steph Curry',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: false,
+              },
+              {
+                answer: 'LeBron James',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: true,
+              },
+              {
+                answer: 'Kareem Abdul Jabbar',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: false,
+              },
+            ],
+          },
+          {
+            questionId: expect.any(Number),
+            question: 'Who is the Monarch of England?',
+            timeLimit: 4,
+            points: 5,
+            answerOptions: [
+              {
+                answer: 'Prince Charles',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: true,
+              },
+              {
+                answer: 'Queen Elizabeth',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: false,
+              },
+              {
+                answer: 'Prince William',
+                answerId: expect.any(Number),
+                colour: expect.any(String),
+                correct: false,
+              },
+            ],
+          },
+        ],
+        timeLimit: 8,
+      });
+      expect(infoRes.body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
+      expect(infoRes.body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
+    });
   });
 
   describe('Failure Cases', () => {
@@ -741,6 +867,48 @@ describe('adminQuizQuestionUpdate', () => {
         }
       );
       expect(update.statusCode).toBe(400);
+      expect(update.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('User does not own quiz', () => {
+      const userRes = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'franz@gmail.com',
+          password: 'Apple@12345',
+          nameFirst: 'Franz',
+          nameLast: 'Goseco',
+        }
+      );
+
+      const newSession = userRes.body.session;
+      const update = put(
+        `/v1/admin/quiz/${quizId}/question/${questionId}`,
+        { session: newSession },
+        {
+          questionBody: {
+            question: 'Who is the greatest basketball player of all time?',
+            timeLimit: 10,
+            points: 3,
+            answerOptions: [
+              {
+                answer: 'Stephen Curry',
+                correct: true,
+              },
+              {
+                answer: 'Lebron James',
+                correct: false,
+              },
+              {
+                answer: 'Michael Jordan',
+                correct: false,
+              },
+            ],
+          },
+        }
+      );
+      expect(update.statusCode).toBe(403);
       expect(update.body).toStrictEqual({ error: expect.any(String) });
     });
 
