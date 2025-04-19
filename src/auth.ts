@@ -76,10 +76,6 @@ const adminAuthLogin = (email: string, password: string): UserSessionObj => {
   }
   const user = getUserFromEmail(email);
 
-  if (!user) {
-    throw new Error('User not found');
-  }
-
   if (!isPasswordCorrect(email, password)) {
     user.numFailedPasswordsSinceLastLogin++;
     throw new Error('Password is not correct for the given email');
