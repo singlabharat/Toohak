@@ -109,6 +109,12 @@ interface PlayerIdObj {
   playerId: number;
 }
 
+interface PlayerStatusObj {
+  state: Game;
+  numQuestions: number;
+  atQuestion: number;
+}
+
 interface GameObj {
   gameId: number;
   state: Game;
@@ -146,6 +152,7 @@ export {
   OptionObj,
   PlayerObj,
   PlayerIdObj,
+  PlayerStatusObj,
   GameObj,
   GameIdObj,
   GameStatusObj,

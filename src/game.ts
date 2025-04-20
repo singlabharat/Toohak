@@ -1,5 +1,13 @@
 import { getData } from './dataStore';
-import { GameStatusObj, GameIdObj, GameObj, EmptyObj, PlayerIdObj, PlayerObj } from './interface';
+import {
+  GameStatusObj,
+  GameIdObj,
+  GameObj,
+  EmptyObj,
+  PlayerIdObj,
+  PlayerObj,
+  PlayerStatusObj,
+} from './interface';
 import { Game, Actions } from './enum';
 import {
   getUser,
@@ -10,6 +18,7 @@ import {
   isPlayerInGame,
   getGameFromGameId,
   generatePlayerName,
+  getPlayer,
 } from './helper';
 import { getGameTimer, clearGameTimer } from './gameTimers';
 
@@ -23,7 +32,11 @@ import { getGameTimer, clearGameTimer } from './gameTimers';
  * @returns {object} - an object containing the gameId
  */
 
-const adminQuizGameStart = (session: string, quizId: number, autoStartNum: number): GameIdObj => {
+const adminQuizGameStart = (
+  session: string,
+  quizId: number,
+  autoStartNum: number
+): GameIdObj => {
   const data = getData();
   const user = getUser(session);
 
@@ -78,7 +91,11 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
  *
  * @returns {object} GameStatusObj - Info about the current game
  */
-const adminQuizGameStatus = (session: string, quizId: number, gameId: number): GameStatusObj => {
+const adminQuizGameStatus = (
+  session: string,
+  quizId: number,
+  gameId: number
+): GameStatusObj => {
   const user = getUser(session);
   if (!user) {
     throw new Error('Session invalid');
@@ -92,7 +109,9 @@ const adminQuizGameStatus = (session: string, quizId: number, gameId: number): G
   }
 
   const data = getData();
-  const game = data.games.find((game) => game.gameId === gameId && game.metadata.quizId === quizId);
+  const game = data.games.find(
+    (game) => game.gameId === gameId && game.metadata.quizId === quizId
+  );
   if (!game) {
     throw new Error('Game does not exist');
   }
@@ -153,7 +172,9 @@ const adminQuizGameStateUpdate = (
         game.state !== Game.ANSWER_SHOW &&
         game.state !== Game.QUESTION_CLOSE
       ) {
-        throw new Error('Cannot move to the next question from the current state!');
+        throw new Error(
+          'Cannot move to the next question from the current state!'
+        );
       }
       if (game.atQuestion >= game.metadata.questions.length) {
         throw new Error('No more questions are available!');
@@ -205,7 +226,10 @@ const adminQuizGameStateUpdate = (
       if (game.state === Game.ANSWER_SHOW) {
         throw new Error('Already in ANSWER_SHOW state!');
       }
-      if (game.state !== Game.QUESTION_OPEN && game.state !== Game.QUESTION_CLOSE) {
+      if (
+        game.state !== Game.QUESTION_OPEN &&
+        game.state !== Game.QUESTION_CLOSE
+      ) {
         throw new Error('Cannot go to answer from the current state!');
       }
       game.state = Game.ANSWER_SHOW;
@@ -216,7 +240,10 @@ const adminQuizGameStateUpdate = (
       if (game.state === Game.FINAL_RESULTS) {
         throw new Error('Already in FINAL_RESULTS state!');
       }
-      if (game.state !== Game.ANSWER_SHOW && game.state !== Game.QUESTION_CLOSE) {
+      if (
+        game.state !== Game.ANSWER_SHOW &&
+        game.state !== Game.QUESTION_CLOSE
+      ) {
         throw new Error('Cannot go to final results from the current state!');
       }
       if (game.atQuestion < game.metadata.questions.length) {
@@ -264,12 +291,16 @@ const adminQuizGameView = (
   }
 
   const activeGames = data.games
-    .filter((game) => game.metadata.quizId === quizId && game.state !== Game.END)
+    .filter(
+      (game) => game.metadata.quizId === quizId && game.state !== Game.END
+    )
     .map((game) => game.gameId)
     .sort((a, b) => a - b);
 
   const inactiveGames = data.games
-    .filter((game) => game.metadata.quizId === quizId && game.state === Game.END)
+    .filter(
+      (game) => game.metadata.quizId === quizId && game.state === Game.END
+    )
     .map((game) => game.gameId)
     .sort((a, b) => a - b);
 
@@ -324,10 +355,35 @@ const adminQuizGameJoin = (playerName: string, gameId: number): PlayerIdObj => {
   game.players.push(playerName);
   return { playerId: playerId };
 };
+
+/**
+ * Get the status of a player that has already joined a game
+ *
+ * @param {number} playerId - Id of the player
+ *
+ * @returns {object} PlayerStatusObj - Info about player in game
+ */
+
+const playerStatus = (playerId: number): PlayerStatusObj => {
+  const player = getPlayer(playerId);
+  if (!player) {
+    throw new Error('Player does not exist');
+  }
+
+  const game = getGameFromGameId(player.gameId);
+  const playerStatus: PlayerStatusObj = {
+    state: game.state,
+    numQuestions: game.metadata.numQuestions,
+    atQuestion: player.atQuestion,
+  };
+  return playerStatus;
+};
+
 export {
   adminQuizGameStart,
   adminQuizGameStatus,
   adminQuizGameStateUpdate,
   adminQuizGameView,
   adminQuizGameJoin,
+  playerStatus,
 };

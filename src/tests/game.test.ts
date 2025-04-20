@@ -59,7 +59,11 @@ describe('adminQuizGameStart', () => {
 
   describe('success cases', () => {
     test('successfully begins a new game', () => {
-      const res = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
+      const res = post(
+        `/v1/admin/quiz/${quizId}/game/start`,
+        { session },
+        { autoStartNum: 5 }
+      );
       expect(res.statusCode).toBe(200);
       expect(res.body).toStrictEqual({ gameId: expect.any(Number) });
     });
@@ -67,13 +71,21 @@ describe('adminQuizGameStart', () => {
 
   describe('failure cases', () => {
     test('returns an error for an invalid session', () => {
-      const res = post(`/v1/admin/quiz/${quizId}/game/start`, { session: '' }, { autoStartNum: 5 });
+      const res = post(
+        `/v1/admin/quiz/${quizId}/game/start`,
+        { session: '' },
+        { autoStartNum: 5 }
+      );
       expect(res.statusCode).toBe(401);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('returns an error if the quiz does not exist', () => {
-      const res = post(`/v1/admin/quiz/${quizId + 1}/game/start`, { session }, { autoStartNum: 5 });
+      const res = post(
+        `/v1/admin/quiz/${quizId + 1}/game/start`,
+        { session },
+        { autoStartNum: 5 }
+      );
       expect(res.statusCode).toBe(403);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
@@ -121,17 +133,29 @@ describe('adminQuizGameStart', () => {
     });
 
     test('returns error if autoStartNum is greater than 50', () => {
-      const res = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 51 });
+      const res = post(
+        `/v1/admin/quiz/${quizId}/game/start`,
+        { session },
+        { autoStartNum: 51 }
+      );
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('returns an error if there are already 10 active games', () => {
       for (let i = 0; i < 10; i++) {
-        post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
+        post(
+          `/v1/admin/quiz/${quizId}/game/start`,
+          { session },
+          { autoStartNum: 5 }
+        );
       }
 
-      const res = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
+      const res = post(
+        `/v1/admin/quiz/${quizId}/game/start`,
+        { session },
+        { autoStartNum: 5 }
+      );
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
@@ -202,12 +226,18 @@ describe('adminQuizGameStatus', () => {
         thumbnailUrl: 'http://google.com/some/image/path.jpg',
       }
     );
-    const gameRes = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
+    const gameRes = post(
+      `/v1/admin/quiz/${quizId}/game/start`,
+      { session },
+      { autoStartNum: 5 }
+    );
     gameId = gameRes.body.gameId;
   });
   describe('Success Case', () => {
     test('Successfully Retrieves Status of a newly made game', () => {
-      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
+        session,
+      });
       expect(statusRes.body).toStrictEqual({
         state: 'LOBBY',
         atQuestion: 0,
@@ -257,20 +287,26 @@ describe('adminQuizGameStatus', () => {
 
   describe('Failure Case', () => {
     test('Invalid gameId', () => {
-      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId + 1}`, { session });
+      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId + 1}`, {
+        session,
+      });
       expect(statusRes.statusCode).toStrictEqual(400);
       expect(statusRes.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('Invalid session', () => {
       const invalidSess = '';
-      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session: invalidSess });
+      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
+        session: invalidSess,
+      });
       expect(statusRes.statusCode).toStrictEqual(401);
       expect(statusRes.body).toStrictEqual({ error: expect.any(String) });
     });
 
     test('Quiz does not Exist', () => {
-      const statusRes = get(`/v1/admin/quiz/${quizId + 1}/game/${gameId}`, { session });
+      const statusRes = get(`/v1/admin/quiz/${quizId + 1}/game/${gameId}`, {
+        session,
+      });
       expect(statusRes.statusCode).toStrictEqual(403);
       expect(statusRes.body).toStrictEqual({ error: expect.any(String) });
     });
@@ -287,7 +323,9 @@ describe('adminQuizGameStatus', () => {
         }
       );
       const newSession = newUser.body.session;
-      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session: newSession });
+      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
+        session: newSession,
+      });
       expect(statusRes.statusCode).toStrictEqual(403);
       expect(statusRes.body).toStrictEqual({ error: expect.any(String) });
     });
@@ -360,12 +398,18 @@ describe('adminQuizGameStateUpdate', () => {
       expect(res.statusCode).toBe(200);
       expect(res.body).toStrictEqual({});
 
-      const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
+        session,
+      });
       expect(gameInfo.body.state).toBe('QUESTION_COUNTDOWN');
     });
 
     test('SKIP_COUNTDOWN transitions from QUESTION_COUNTDOWN to QUESTION_OPEN', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'NEXT_QUESTION' }
+      );
 
       const res = put(
         `/v1/admin/quiz/${quizId}/game/${gameId}`,
@@ -375,13 +419,23 @@ describe('adminQuizGameStateUpdate', () => {
       expect(res.statusCode).toStrictEqual(200);
       expect(res.body).toStrictEqual({});
 
-      const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
+        session,
+      });
       expect(gameInfo.body.state).toBe('QUESTION_OPEN');
     });
 
     test('GO_TO_ANSWER transitions from QUESTION_OPEN to ANSWER_SHOW', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'NEXT_QUESTION' }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'SKIP_COUNTDOWN' }
+      );
 
       const res = put(
         `/v1/admin/quiz/${quizId}/game/${gameId}`,
@@ -391,14 +445,28 @@ describe('adminQuizGameStateUpdate', () => {
       expect(res.statusCode).toStrictEqual(200);
       expect(res.body).toStrictEqual({});
 
-      const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
+        session,
+      });
       expect(gameInfo.body.state).toBe('ANSWER_SHOW');
     });
 
     test('GO_TO_FINAL_RESULTS transitions from ANSWER_SHOW to FINAL_RESULTS', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'NEXT_QUESTION' }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'SKIP_COUNTDOWN' }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'GO_TO_ANSWER' }
+      );
 
       const res = put(
         `/v1/admin/quiz/${quizId}/game/${gameId}`,
@@ -408,26 +476,44 @@ describe('adminQuizGameStateUpdate', () => {
       expect(res.statusCode).toStrictEqual(200);
       expect(res.body).toStrictEqual({});
 
-      const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
+        session,
+      });
       expect(gameInfo.body.state).toBe('FINAL_RESULTS');
     });
 
     test('END transitions from any state to END', () => {
-      const res = put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'END' });
+      const res = put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'END' }
+      );
       expect(res.statusCode).toStrictEqual(200);
       expect(res.body).toStrictEqual({});
 
-      const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
+        session,
+      });
       expect(gameInfo.body.state).toBe('END');
     });
 
     test('END clears all timers and transitions to END state', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'NEXT_QUESTION' }
+      );
 
-      const res = put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'END' });
+      const res = put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'END' }
+      );
       expect(res.statusCode).toStrictEqual(200);
 
-      const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
+        session,
+      });
       expect(gameInfo.body.state).toBe('END');
 
       expect(gameInfo.body.countdownTimer === null);
@@ -443,7 +529,9 @@ describe('adminQuizGameStateUpdate', () => {
       );
       expect(res.statusCode).toStrictEqual(200);
 
-      let gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      let gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
+        session,
+      });
       expect(gameInfo.body.state).toBe('QUESTION_COUNTDOWN');
       await new Promise((resolve) => setTimeout(resolve, 3000));
 
@@ -452,13 +540,25 @@ describe('adminQuizGameStateUpdate', () => {
     });
 
     test('QUESTION_OPEN transitions to QUESTION_CLOSE after timeLimit', async () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'NEXT_QUESTION' }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'SKIP_COUNTDOWN' }
+      );
 
-      let gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      let gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
+        session,
+      });
       expect(gameInfo.body.state).toBe('QUESTION_OPEN');
 
-      const timeLimit = gameInfo.body.metadata.questions[gameInfo.body.atQuestion - 1].timeLimit;
+      const timeLimit =
+        gameInfo.body.metadata.questions[gameInfo.body.atQuestion - 1]
+          .timeLimit;
       await new Promise((resolve) => setTimeout(resolve, timeLimit * 1000));
 
       gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
@@ -466,7 +566,11 @@ describe('adminQuizGameStateUpdate', () => {
     }, 15000);
 
     test('SKIP_COUNTDOWN transitions to QUESTION_OPEN immediately', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'NEXT_QUESTION' }
+      );
 
       const res = put(
         `/v1/admin/quiz/${quizId}/game/${gameId}`,
@@ -475,7 +579,9 @@ describe('adminQuizGameStateUpdate', () => {
       );
       expect(res.statusCode).toStrictEqual(200);
 
-      const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      const gameInfo = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
+        session,
+      });
       expect(gameInfo.body.state).toBe('QUESTION_OPEN');
     });
   });
@@ -553,8 +659,16 @@ describe('adminQuizGameStateUpdate', () => {
     });
 
     test('returns error for NEXT_QUESTION when no more questions are available', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'NEXT_QUESTION' }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'NEXT_QUESTION' }
+      );
       const res = put(
         `/v1/admin/quiz/${quizId}/game/${gameId}`,
         { session },
@@ -616,8 +730,16 @@ describe('adminQuizGameView', () => {
 
   describe('success case', () => {
     test(' successfully returns active and inactive games for a quiz', () => {
-      const game1 = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
-      const game2 = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
+      const game1 = post(
+        `/v1/admin/quiz/${quizId}/game/start`,
+        { session },
+        { autoStartNum: 5 }
+      );
+      const game2 = post(
+        `/v1/admin/quiz/${quizId}/game/start`,
+        { session },
+        { autoStartNum: 5 }
+      );
       const gameId1 = game1.body.gameId;
       const endGameRes = put(
         `/v1/admin/quiz/${quizId}/game/${gameId1}`,
@@ -661,7 +783,9 @@ describe('adminQuizGameView', () => {
       );
       const secondSession = secondUserResponse.body.session;
 
-      const res = get(`/v1/admin/quiz/${quizId}/games`, { session: secondSession });
+      const res = get(`/v1/admin/quiz/${quizId}/games`, {
+        session: secondSession,
+      });
       expect(res.statusCode).toBe(403);
       expect(res.body).toStrictEqual({ error: expect.any(String) });
     });
@@ -732,7 +856,11 @@ describe('adminQuizGameJoin', () => {
         thumbnailUrl: 'http://google.com/some/image/path.jpg',
       }
     );
-    const gameRes = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
+    const gameRes = post(
+      `/v1/admin/quiz/${quizId}/game/start`,
+      { session },
+      { autoStartNum: 5 }
+    );
     gameId = gameRes.body.gameId;
   });
 
@@ -752,7 +880,9 @@ describe('adminQuizGameJoin', () => {
         playerId: expect.any(Number),
       });
       // When viewing the game, expect to see players
-      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
+        session,
+      });
       expect(statusRes.body).toStrictEqual({
         state: 'LOBBY',
         atQuestion: 0,
@@ -840,7 +970,9 @@ describe('adminQuizGameJoin', () => {
       });
 
       // When viewing the game, expect to see players
-      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
+        session,
+      });
       expect(statusRes.body).toStrictEqual({
         state: 'LOBBY',
         atQuestion: 0,
@@ -902,7 +1034,9 @@ describe('adminQuizGameJoin', () => {
         playerId: expect.any(Number),
       });
       // When viewing the game, expect to see players
-      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session });
+      const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
+        session,
+      });
       expect(statusRes.body.players).toStrictEqual([expect.any(String)]);
     });
   });
@@ -925,7 +1059,11 @@ describe('adminQuizGameJoin', () => {
     });
 
     test('Game NOT in LOBBY state', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'NEXT_QUESTION' }
+      );
       const playerRes = post(
         '/v1/player/join',
         {},
@@ -978,6 +1116,127 @@ describe('adminQuizGameJoin', () => {
       expect(player2Res.body).toStrictEqual({
         error: expect.any(String),
       });
+    });
+  });
+});
+
+/*
+----------------------------
+Testing for playerStatus
+----------------------------
+**/
+
+describe('playerStatus', () => {
+  let playerId: number;
+  let session: string;
+  let quizId: number;
+  let gameId: number;
+  beforeEach(() => {
+    del('/v1/clear', {});
+    const userResponse = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'vidumini@gmail.com',
+        password: 'Password@1234',
+        nameFirst: 'Vidumini',
+        nameLast: 'Malalagama',
+      }
+    );
+    session = userResponse.body.session;
+    const quizResponse = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'Quiz',
+        description: 'Description for quiz',
+      }
+    );
+    quizId = quizResponse.body.quizId;
+
+    post(
+      `/v2/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'What is 2 + 2?',
+          timeLimit: 10,
+          points: 5,
+          answerOptions: [
+            { answer: '4', correct: true },
+            { answer: '3', correct: false },
+          ],
+          thumbnailUrl: 'http://example.com/image.jpg',
+        },
+      }
+    );
+
+    post(
+      `/v2/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'What is 3 + 3?',
+          timeLimit: 10,
+          points: 5,
+          answerOptions: [
+            { answer: '6', correct: true },
+            { answer: '9', correct: false },
+          ],
+          thumbnailUrl: 'http://example.com/image2.jpg',
+        },
+      }
+    );
+
+    const gameResponse = post(
+      `/v1/admin/quiz/${quizId}/game/start`,
+      { session },
+      { autoStartNum: 5 }
+    );
+    gameId = gameResponse.body.gameId;
+
+    const player = post(
+      '/v1/player/join',
+      {},
+      {
+        gameId,
+        playerName: 'Player 1',
+      }
+    );
+
+    playerId = player.body.playerId;
+  });
+  describe('Success Cases', () => {
+    test('Get status of player in lobby', () => {
+      const statusRes = get(`/v1/player/${playerId}`, {});
+      expect(statusRes.statusCode).toStrictEqual(200);
+      expect(statusRes.body).toStrictEqual({
+        state: 'LOBBY',
+        numQuestions: expect.any(Number),
+        atQuestion: expect.any(Number),
+      });
+    });
+
+    test('Get status of player in countdown', () => {
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'NEXT_QUESTION' }
+      );
+      const statusRes = get(`/v1/player/${playerId}`, {});
+      expect(statusRes.statusCode).toStrictEqual(200);
+      expect(statusRes.body).toStrictEqual({
+        state: 'QUESTION_COUNTDOWN',
+        numQuestions: expect.any(Number),
+        atQuestion: expect.any(Number),
+      });
+    });
+  });
+  describe('Failure Cases', () => {
+    test('Player does not exist', () => {
+      const statusRes = get(`/v1/player/${playerId + 1}`, {});
+      expect(statusRes.statusCode).toStrictEqual(400);
+      expect(statusRes.body).toStrictEqual({ error: expect.any(String) });
     });
   });
 });
