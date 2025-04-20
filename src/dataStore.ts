@@ -45,7 +45,7 @@ const getData = () => {
  */
 const loadData = (file: string): EmptyObj => {
   if (!fs.existsSync(file)) {
-    console.log('flage');
+    console.log('flag');
     const newData: DataStore = {
       users: [],
       quizzes: [],
