@@ -1,4 +1,4 @@
-import { Game } from "./enum";
+import { Game } from './enum';
 
 interface EmptyObj {}
 
