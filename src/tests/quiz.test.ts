@@ -53,8 +53,11 @@ describe('adminQuizRemove', () => {
         },
       }
     );
-    const gameResponse = post(`/v1/admin/quiz/${quizId}/game/start`, { session },
-      { autoStartNum: 5 });
+    const gameResponse = post(
+      `/v1/admin/quiz/${quizId}/game/start`,
+      { session },
+      { autoStartNum: 5 }
+    );
     gameId = gameResponse.body.gameId;
   });
   describe('error cases', () => {
@@ -750,8 +753,11 @@ describe('adminQuizTransfer', () => {
         },
       }
     );
-    const gameResponse = post(`/v1/admin/quiz/${quizId}/game/start`, { session },
-      { autoStartNum: 5 });
+    const gameResponse = post(
+      `/v1/admin/quiz/${quizId}/game/start`,
+      { session },
+      { autoStartNum: 5 }
+    );
     gameId = gameResponse.body.gameId;
   });
 
@@ -796,8 +802,11 @@ describe('adminQuizTransfer', () => {
               { answer: '4', correct: true, colour: expect.any(String), answerId: 0 },
               { answer: '3', correct: false, colour: expect.any(String), answerId: 1 },
             ],
+            playersCorrect: [],
+            playersWrong: [],
+            answerTimes: [],
             thumbnailUrl: 'http://example.com/image.jpg',
-          }
+          },
         ],
         timeLimit: 10,
         thumbnailUrl: '',

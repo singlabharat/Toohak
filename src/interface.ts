@@ -63,6 +63,10 @@ interface QuestionObj {
   points: number;
   answerOptions: OptionObj[];
   thumbnailUrl?: string;
+  playersCorrect?: string[];
+  playersWrong?: string[];
+  startTime?: number;
+  answerTimes?: number[];
 }
 
 interface QuestionStringObj {

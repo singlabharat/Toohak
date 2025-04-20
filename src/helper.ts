@@ -337,11 +337,7 @@ const isQuestionValid = (
  */
 const checkThumbnail = (thumbnail: string): boolean => {
   thumbnail = thumbnail.trim().toLowerCase();
-  if (
-    !thumbnail.endsWith('jpg') &&
-    !thumbnail.endsWith('jpeg') &&
-    !thumbnail.endsWith('png')
-  ) {
+  if (!thumbnail.endsWith('jpg') && !thumbnail.endsWith('jpeg') && !thumbnail.endsWith('png')) {
     return false;
   }
   if (!thumbnail.startsWith('http://') && !thumbnail.startsWith('https://')) {
@@ -364,10 +360,7 @@ const getUserFromEmail = (email: string): UserObj => {
  * @param {number} quesId
  * @returns {QuestionObj | undefined}
  */
-const getQuestionFromQuestionId = (
-  quizId: number,
-  quesId: number
-): QuestionObj | undefined => {
+const getQuestionFromQuestionId = (quizId: number, quesId: number): QuestionObj | undefined => {
   const quiz = getQuizFromQuizId(quizId);
   return quiz.questions.find((ques) => ques.questionId === quesId);
 };
@@ -378,20 +371,10 @@ const getQuestionFromQuestionId = (
  * @param {number} newPosition
  * @returns {boolean}
  */
-const isNewPositionValid = (
-  quizId: number,
-  quesId: number,
-  newPosition: number
-): boolean => {
+const isNewPositionValid = (quizId: number, quesId: number, newPosition: number): boolean => {
   const quiz = getQuizFromQuizId(quizId);
-  const quesPosition = quiz.questions.findIndex(
-    (ques) => ques.questionId === quesId
-  );
-  if (
-    quesPosition === -1 ||
-    newPosition < 0 ||
-    newPosition > quiz.questions.length - 1
-  ) {
+  const quesPosition = quiz.questions.findIndex((ques) => ques.questionId === quesId);
+  if (quesPosition === -1 || newPosition < 0 || newPosition > quiz.questions.length - 1) {
     return false;
   }
   if (quesPosition === newPosition) return false;
@@ -404,21 +387,17 @@ const isNewPositionValid = (
  * @returns {string} question
  */
 const generateQuestion = (title: string, description: string): string => {
-  const res = request(
-    'POST',
-    'https://api-inference.huggingface.co/models/google/gemma-2-2b-it',
-    {
-      headers: {
-        Authorization: `Bearer ${HUGGINGFACE_API_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      json: {
-        inputs: `Generate one relevant question on the topic "${title}"
+  const res = request('POST', 'https://api-inference.huggingface.co/models/google/gemma-2-2b-it', {
+    headers: {
+      Authorization: `Bearer ${HUGGINGFACE_API_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    json: {
+      inputs: `Generate one relevant question on the topic "${title}"
       based on the description "${description}".
       The question must strictly be shorter than 50 letters.`,
-      },
-    }
-  );
+    },
+  });
 
   const text = JSON.parse(res.body as string)[0].generated_text;
 
