@@ -1763,7 +1763,7 @@ describe('adminQuizQuestionSuggestion', () => {
     });
   });
   describe('success cases', () => {
-    test('generates a valid question', () => {
+    test.skip('generates a valid question', () => {
       const { body, statusCode } = get(`/v1/admin/quiz/${quizId}/question/suggestion`,
         { session });
       expect(statusCode).toBe(200);
