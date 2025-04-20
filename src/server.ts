@@ -473,8 +473,7 @@ app.post('/v1/admin/quiz/:quizId/transfer', (req: Request, res: Response) => {
   } catch (e) {
     if (e.message.includes('Session')) {
       res.status(401).json({ error: e.message });
-    } else if (e.message.includes('own') ||
-    e.message.includes('exist')) {
+    } else if (e.message.includes('own') || e.message.includes('exist')) {
       res.status(403).json({ error: e.message });
     } else {
       res.status(400).json({ error: e.message });
