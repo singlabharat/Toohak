@@ -103,7 +103,6 @@ interface PlayerObj {
   playerName: string;
   score: number;
   gameId: number;
-  atQuestion: number;
 }
 interface PlayerIdObj {
   playerId: number;
