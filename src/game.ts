@@ -169,7 +169,6 @@ const adminQuizGameStateUpdate = (
       }
 
       const timer = getGameTimer(gameId);
-      // Clears previous question's timer
       if (timer.countdownTimer) {
         clearTimeout(timer.countdownTimer);
         timer.countdownTimer = null;
@@ -330,6 +329,7 @@ const adminQuizGameJoin = (playerName: string, gameId: number): PlayerIdObj => {
   };
   data.players.push(newPlayer);
   game.players.push(playerName);
+
   return { playerId: playerId };
 };
 
