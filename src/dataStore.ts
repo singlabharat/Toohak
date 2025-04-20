@@ -1,5 +1,5 @@
 // YOU MAY MODIFY THIS OBJECT BELOW
-import { DataStore, EmptyObj } from "./interface";
+import { DataStore, EmptyObj } from './interface';
 const data: DataStore = {
   users: [],
   quizzes: [],
@@ -8,8 +8,8 @@ const data: DataStore = {
   players: [],
 };
 
-import fs from "fs";
-const database = __dirname + "/database.json";
+import fs from 'fs';
+const database = __dirname + '/database.json';
 
 // YOU MAY MODIFY THIS OBJECT ABOVE
 
