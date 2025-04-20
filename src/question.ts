@@ -12,6 +12,7 @@ import {
   checkThumbnail,
   userOwnsQuiz,
   areQuizGamesEnded,
+  translateString,
 } from './helper';
 
 /** Given details about a question, creates and pushes a question into a specified quiz
@@ -247,13 +248,53 @@ const adminQuizQuestionSuggestion = (session: string, quizId: number): QuestionS
  * Given a quiz, translates all the questions in that quiz.
  *
  * @param {string} session - Login identifier for user
- * @param {integer} quizId - Unique identifier for quiz
- * @param {string} language - Login identifier for user
- * @returns {object} - array of all the questions translated
+ * @param {number} quizId - Unique identifier for quiz
+ * @param {string} language - Target language to translate to (e.g. "french")
+ * @returns {QuestionObj[]} - Array of translated question objects
  */
-const adminQuizQuestionTranslate = (session: string, quizId: number, language: string): QuestionObj[] => {
-  return [];
-}
+const adminQuizQuestionTranslate = (
+  session: string,
+  quizId: number,
+  language: string
+): QuestionObj[] => {
+  const user = getUser(session);
+  if (!user) throw new Error('Session invalid');
+
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) throw new Error('Quiz does not exist');
+
+  if (!userOwnsQuiz(user, quizId)) throw new Error('Quiz not owned');
+  if (quiz.questions.length === 0) throw new Error('No questions!');
+
+  const languages: Record<string, string> = {
+    french: 'fr',
+    spanish: 'es',
+    german: 'de',
+    hindi: 'hi',
+    arabic: 'ar',
+    chinese: 'zh',
+  };
+
+  language = language.toLowerCase();
+  const code = languages[language];
+  if (!code) throw new Error('The questions cannot be translated!');
+
+  const res: QuestionObj[] = [];
+
+  for (const ques of quiz.questions) {
+    const temp = structuredClone(ques);
+
+    temp.question = translateString(code, ques.question);
+    temp.answerOptions = ques.answerOptions.map((opt) => ({
+      ...opt,
+      answer: translateString(code, opt.answer),
+    }));
+
+    res.push(temp);
+  }
+
+  return res;
+};
 
 export {
   adminQuizQuestionCreate,

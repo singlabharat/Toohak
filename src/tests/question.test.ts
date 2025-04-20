@@ -1779,7 +1779,6 @@ describe('adminQuizQuestionSuggestion', () => {
 Testing for adminQuizQuestionTranslate
 ---------------------------------------
 */
-
 describe('adminQuizQuestionTranslate', () => {
   let session: string;
   let quizId: number;
