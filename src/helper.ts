@@ -428,10 +428,10 @@ const generateQuestion = (title: string, description: string): string => {
 /** Returns a question based on the quiz title and description using the LLM API
  * @param {string} code
  * @param {string} toTranslate
- * @returns {string} 
+ * @returns {string}
  */
 const translateString = (code: string, toTranslate: string): string => {
-  const toLine = `opus-mt-en-${code}`
+  const toLine = `opus-mt-en-${code}`;
   const res = request(
     'POST',
     `https://api-inference.huggingface.co/models/Helsinki-NLP/${toLine}`,
@@ -447,10 +447,10 @@ const translateString = (code: string, toTranslate: string): string => {
   );
   const response = JSON.parse(res.body as string);
   if (!Array.isArray(response) || !response[0]?.translation_text) {
-    return "Translation failed";
+    return 'Translation failed';
   }
   return response[0].translation_text.trim();
-}
+};
 
 /** Returns true or false if a string is alphanumeric
  *

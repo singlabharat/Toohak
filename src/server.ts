@@ -700,11 +700,11 @@ app.post('/v1/admin/quiz/:quizId/question/translate', (req: Request, res: Respon
     res.status(200).json(result);
   } catch (e) {
     const error = e.message;
-    if (error.includes('Session'))  return res.status(401).json({ error });
+    if (error.includes('Session')) return res.status(401).json({ error });
     if (error.includes('Quiz')) return res.status(403).json({ error });
     return res.status(400).json({ error });
   }
-})
+});
 
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
