@@ -19,7 +19,7 @@ import { port, url } from './config.json';
 const SERVER_URL = `${url}:${port}`;
 const TIMEOUT_MS = 5 * 1000;
 
-const HUGGINGFACE_API_TOKEN = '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';
+const HUGGINGFACE_API_TOKEN = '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';
 
 const data = getData();
 
@@ -406,7 +406,7 @@ const isNewPositionValid = (
 const generateQuestion = (title: string, description: string): string => {
   const res = request(
     'POST',
-    'https://api-inference.huggingface.co/models/google/gemma-2-2b-it',
+    'https://api-inference.huggingface.co/models/google/flan-t5-large',
     {
       headers: {
         Authorization: `Bearer ${HUGGINGFACE_API_TOKEN}`,
@@ -420,33 +420,14 @@ const generateQuestion = (title: string, description: string): string => {
     }
   );
 
-  const text = JSON.parse(res.body as string)[0].generated_text;
-
-  const sentences = text.split(/[.\n!]/);
-
-  for (const sentence of sentences) {
-    // Check if sentence contains a question mark
-    if (sentence.includes('?')) {
-      // Extract up to the first question mark
-      const match = sentence.trim().match(/^.*?\?/)[0];
-      if (match) {
-        // Clean quotes and extra spaces
-        const question = match
-          .trim()
-          .replace(/^["']|["']$/g, '')
-          .replace(/\*/g, '');
-        if (question.length >= 5 && question.length <= 50) return question;
-      }
-    }
-  }
-
+  const question = JSON.parse(res.body as string)[0].generated_text.trim();
+  if (question.length >= 5 && question.length <= 50) return question;
   return 'Question Not Found';
 };
 
 /** Returns true or false if a string is alphanumeric
  *
- * @param {string} - string to be checked
- *
+ * @param {string} string - string to be checked
  * @returns {boolean} - True if alphanumeric, false if not
  */
 const isAlphaNumSpace = (string: string): boolean => {
