@@ -1,8 +1,8 @@
 // -----------------------------------
 // Testing for adminQuizQuestionCreate
 // -----------------------------------
-
-import { get, post, getCurrentTime, put, del } from '../helper';
+import { del, post, get, put } from './wrapper';
+import { getCurrentTime } from '../helper';
 
 beforeEach(() => {
   del('/v1/clear', {});

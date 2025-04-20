@@ -1,5 +1,5 @@
-import { del, post, get, put, getCurrentTime } from '../helper';
-
+import { del, post, get, put } from './wrapper';
+import { getCurrentTime } from '../helper';
 beforeEach(() => {
   del('/v1/clear', {});
 });
