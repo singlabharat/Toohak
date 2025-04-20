@@ -14,6 +14,7 @@ const clear = (): EmptyObj => {
   data.quizzes = [];
   data.games = [];
   data.sessionMap = {};
+  data.players = [];
   return {};
 };
 

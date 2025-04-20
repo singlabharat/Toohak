@@ -61,6 +61,7 @@ const loadData = (file: string): EmptyObj => {
   data.quizzes = dataStore.quizzes;
   data.sessionMap = {};
   data.games = dataStore.games;
+  data.players = dataStore.players;
   return {};
 };
 
