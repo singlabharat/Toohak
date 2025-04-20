@@ -829,10 +829,11 @@ describe('adminQuizTransfer', () => {
 
   describe('failure cases', () => {
     test('Session is empty', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'END' });
       const res = post(
         `/v2/admin/quiz/${quizId}/transfer`,
         { session: '' },
-        { userEmail: 'nonexistentemail@gmail.com' }
+        { userEmail: 'janedoe@gmail.com' }
       );
       expect(res.statusCode).toStrictEqual(401);
       expect(res.body).toStrictEqual({ error: expect.any(String) });

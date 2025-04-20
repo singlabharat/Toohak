@@ -160,6 +160,7 @@ const adminQuizGameStateUpdate = (
       }
 
       const timer = getGameTimer(gameId);
+      // Clears previous question's timer
       if (timer.countdownTimer) {
         clearTimeout(timer.countdownTimer);
         timer.countdownTimer = null;
@@ -265,13 +266,11 @@ const adminQuizGameView = (
 
   const activeGames = data.games
     .filter((game) => game.metadata.quizId === quizId && game.state !== Game.END)
-    .map((game) => game.gameId)
-    .sort((a, b) => a - b);
+    .map((game) => game.gameId);
 
   const inactiveGames = data.games
     .filter((game) => game.metadata.quizId === quizId && game.state === Game.END)
-    .map((game) => game.gameId)
-    .sort((a, b) => a - b);
+    .map((game) => game.gameId);
 
   return { activeGames, inactiveGames };
 };

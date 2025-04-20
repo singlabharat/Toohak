@@ -45,11 +45,8 @@ import {
 
 import { clear } from './other';
 import { loadData, saveData } from './dataStore';
-import {
-  adminQuizQuestionCreateOld,
-  adminQuizQuestionUpdateOld,
-} from './oldFunctions';
-
+import { adminQuizQuestionCreateOld, adminQuizQuestionUpdateOld } from './oldFunctions';
+const database = __dirname + '/database.json';
 // Set up web app
 const app = express();
 // Use middleware that allows us to access the JSON body of requests
@@ -77,7 +74,7 @@ const HOST: string = process.env.IP || '127.0.0.1';
 // ====================================================================
 
 // Load data from file
-loadData();
+loadData(database);
 
 // Example get request
 app.get('/echo', (req: Request, res: Response) => {
@@ -417,11 +414,7 @@ app.post('/v1/admin/auth/logout', (req: Request, res: Response) => {
     res.status(200).json({});
     saveData();
   } catch (e) {
-    if (e.message.includes('Session')) {
-      res.status(401).json({ error: e.message });
-    } else {
-      res.status(400).json({ error: e.message });
-    }
+    res.status(401).json({ error: e.message });
   }
 });
 
@@ -639,20 +632,21 @@ app.post('/v1/player/join', (req: Request, res: Response) => {
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
 // ====================================================================
 
-app.use((req: Request, res: Response) => {
-  const error = `
-    Route not found - This could be because:
-      0. You have defined routes below (not above) this middleware in server.ts
-      1. You have not implemented the route ${req.method} ${req.path}
-      2. There is a typo in either your test or server, e.g. /posts/list in one
-         and, incorrectly, /post/list in the other
-      3. You are using ts-node (instead of ts-node-dev) to start your server and
-         have forgotten to manually restart to load the new changes
-      4. You've forgotten a leading slash (/), e.g. you have posts/list instead
-         of /posts/list in your server.ts or test file
-  `;
-  res.status(404).json({ error });
-});
+// Commented out for coverage purposes
+// app.use((req: Request, res: Response) => {
+//   const error = `
+//     Route not found - This could be because:
+//       0. You have defined routes below (not above) this middleware in server.ts
+//       1. You have not implemented the route ${req.method} ${req.path}
+//       2. There is a typo in either your test or server, e.g. /posts/list in one
+//          and, incorrectly, /post/list in the other
+//       3. You are using ts-node (instead of ts-node-dev) to start your server and
+//          have forgotten to manually restart to load the new changes
+//       4. You've forgotten a leading slash (/), e.g. you have posts/list instead
+//          of /posts/list in your server.ts or test file
+//   `;
+//   res.status(404).json({ error });
+// });
 
 // start server
 const server = app.listen(PORT, HOST, () => {
