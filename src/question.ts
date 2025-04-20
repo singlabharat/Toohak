@@ -226,9 +226,6 @@ const adminQuizQuestionDelete = (session: string, quizId: number, questionId: nu
  *
  * @param {string} session - Login identifier for user
  * @param {integer} quizId - Unique identifier for quiz
- *
- * @returns {object}
- *   {string} error - If userId/quizId is invalid or quiz is not owned by user
  * @returns {object}
  *   {string} question - generated question otherwise
  */
@@ -245,6 +242,18 @@ const adminQuizQuestionSuggestion = (session: string, quizId: number): QuestionS
 
   return { question };
 };
+
+/**
+ * Given a quiz, translates all the questions in that quiz.
+ *
+ * @param {string} session - Login identifier for user
+ * @param {integer} quizId - Unique identifier for quiz
+ * @param {string} language - Login identifier for user
+ * @returns {object} - array of all the questions translated
+ */
+const adminQuizQuestionTranslate = (session: string, quizId: number, language: string): QuestionObj[] => {
+  return [];
+}
 
 export {
   adminQuizQuestionCreate,
