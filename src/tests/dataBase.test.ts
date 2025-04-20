@@ -10,7 +10,7 @@ beforeEach(() => {
 });
 
 afterAll(() => {
-  // Deletes sample file prior to testing
+  // Deletes sample file after testing
   if (fs.existsSync(samplePath)) {
     fs.unlinkSync(samplePath);
   }
