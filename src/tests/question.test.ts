@@ -1762,14 +1762,14 @@ describe('adminQuizQuestionSuggestion', () => {
       expect(body).toStrictEqual({ error: expect.any(String) });
     });
   });
-  // describe('success cases', () => {
-  //   test('generates a valid question', () => {
-  //  const { body, statusCode } = get(`/v1/admin/quiz/${quizId}/question/suggestion`,
-  //   { session });
-  //     expect(statusCode).toBe(200);
-  //     expect(body).toStrictEqual({ question: expect.any(String) });
-  //     expect(body.question.length).toBeGreaterThanOrEqual(5);
-  //     expect(body.question.length).toBeLessThanOrEqual(50);
-  //   });
-  // });
+  describe('success cases', () => {
+    test('generates a valid question', () => {
+      const { body, statusCode } = get(`/v1/admin/quiz/${quizId}/question/suggestion`,
+        { session });
+      expect(statusCode).toBe(200);
+      expect(body).toStrictEqual({ question: expect.any(String) });
+      expect(body.question.length).toBeGreaterThanOrEqual(5);
+      expect(body.question.length).toBeLessThanOrEqual(50);
+    });
+  });
 });
