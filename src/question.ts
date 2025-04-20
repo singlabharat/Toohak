@@ -285,11 +285,10 @@ const adminQuizQuestionTranslate = (
     const temp = structuredClone(ques);
 
     temp.question = translateString(code, ques.question);
-    temp.answerOptions = ques.answerOptions.map((opt) => ({
-      ...opt,
-      answer: translateString(code, opt.answer),
+    temp.answerOptions = ques.answerOptions.map((ans) => ({
+      ...ans,
+      answer: translateString(code, ans.answer),
     }));
-
     res.push(temp);
   }
 
@@ -302,4 +301,5 @@ export {
   adminQuizQuestionMove,
   adminQuizQuestionDelete,
   adminQuizQuestionSuggestion,
+  adminQuizQuestionTranslate,
 };
