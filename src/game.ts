@@ -1,5 +1,13 @@
 import { getData } from './dataStore';
-import { GameStatusObj, GameIdObj, GameObj, EmptyObj, PlayerIdObj, PlayerObj } from './interface';
+import {
+  GameStatusObj,
+  GameIdObj,
+  GameObj,
+  EmptyObj,
+  PlayerIdObj,
+  PlayerObj,
+  PlayerStatusObj,
+} from './interface';
 import { Game, Actions } from './enum';
 import {
   getUser,
@@ -10,6 +18,7 @@ import {
   isPlayerInGame,
   getGameFromGameId,
   generatePlayerName,
+  getPlayer,
 } from './helper';
 import { getGameTimer, clearGameTimer } from './gameTimers';
 
@@ -323,10 +332,35 @@ const adminQuizGameJoin = (playerName: string, gameId: number): PlayerIdObj => {
   game.players.push(playerName);
   return { playerId: playerId };
 };
+
+/**
+ * Get the status of a player that has already joined a game
+ *
+ * @param {number} playerId - Id of the player
+ *
+ * @returns {object} PlayerStatusObj - Info about player in game
+ */
+
+const playerStatus = (playerId: number): PlayerStatusObj => {
+  const player = getPlayer(playerId);
+  if (!player) {
+    throw new Error('Player does not exist');
+  }
+
+  const game = getGameFromGameId(player.gameId);
+  const playerStatus: PlayerStatusObj = {
+    state: game.state,
+    numQuestions: game.metadata.numQuestions,
+    atQuestion: player.atQuestion,
+  };
+  return playerStatus;
+};
+
 export {
   adminQuizGameStart,
   adminQuizGameStatus,
   adminQuizGameStateUpdate,
   adminQuizGameView,
   adminQuizGameJoin,
+  playerStatus,
 };
