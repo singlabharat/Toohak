@@ -1234,7 +1234,7 @@ describe('playerStatus', () => {
   });
   describe('Failure Cases', () => {
     test('Player does not exist', () => {
-      const statusRes = get(`/v1/player/${playerId}`, {});
+      const statusRes = get(`/v1/player/${playerId + 1}`, {});
       expect(statusRes.statusCode).toStrictEqual(400);
       expect(statusRes.body).toStrictEqual({ error: expect.any(String) });
     });
