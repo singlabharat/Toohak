@@ -1647,6 +1647,59 @@ paths:
       security:
         - Iteration 3 Session Authentication: []
 
+  /v1/admin/quiz/{quizId}/question/translate:
+  post:
+    summary: Translate all quiz questions to the selected language
+    description: Translate the questions and their answer options in a quiz to a specified language using the Hugging Face translation API.
+    tags:
+      - "Iteration 3 (New)"
+    parameters:
+      - $ref: '#/components/path/QuizId'
+      - $ref: '#/components/header/Session'
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - language
+            properties:
+              language:
+                type: string
+                description: The target language to translate to (e.g. 'french', 'spanish', etc.)
+    responses:
+      200:
+        description: Successfully returned translated questions
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/return/QuestionObj'
+      401:
+        description: Session is empty or invalid (does not refer to valid logged in user session)
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/return/Error'
+      403:
+        description: Valid session is provided, but user is not an owner of this quiz or quiz doesn't exist
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/return/Error'
+      400:
+        description: |
+          If any of the following are true:
+          - No questions exist in the quiz
+          - Invalid language provided for translation
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/return/Error'
+    security:
+      - Iteration 3 Session Authentication: []
 
   /v1/player/join:
     post:
