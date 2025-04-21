@@ -169,10 +169,10 @@ const adminQuizGameStateUpdate = (
       }
 
       const timer = getGameTimer(gameId);
-      if (timer.countdownTimer) {
-        clearTimeout(timer.countdownTimer);
-        timer.countdownTimer = null;
-      }
+      // if (timer.countdownTimer) {
+      //   clearTimeout(timer.countdownTimer);
+      //   timer.countdownTimer = null;
+      // }
 
       game.atQuestion += 1;
       game.state = Game.QUESTION_COUNTDOWN;

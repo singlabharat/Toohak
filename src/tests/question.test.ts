@@ -1728,13 +1728,6 @@ describe('adminQuizQuestionSuggestion', () => {
     );
     quizId = quizResponse.body.quizId;
   });
-  // Commented out because out of tokens
-  // describe('success cases', () => {
-  //   test('generates a valid question', () => {
-  //     const { statusCode } = get(`/v1/admin/quiz/${quizId}/question/suggestion`, { session });
-  //     expect(statusCode).toBe(200);
-  //   });
-  // });
   describe('error cases', () => {
     test('invalid session', () => {
       const { body, statusCode } = get(`/v1/admin/quiz/${quizId}/question/suggestion`, {
