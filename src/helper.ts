@@ -2,15 +2,7 @@
  */
 
 import { getData } from './dataStore';
-import {
-  ResponseObj,
-  UserObj,
-  QuestionObj,
-  QuizObj,
-  OptionObj,
-  GameObj,
-  PlayerObj,
-} from './interface';
+import { UserObj, QuestionObj, QuizObj, OptionObj, GameObj, PlayerObj } from './interface';
 import isEmail from 'validator/lib/isEmail';
 import { Game } from './enum';
 import request from 'sync-request-curl';
