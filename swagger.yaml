@@ -1647,7 +1647,7 @@ paths:
       security:
         - Iteration 3 Session Authentication: []
 
-  /v1/admin/quiz/{quizId}/question/translate:
+  /v1/admin/quiz/{quizid}/question/translate:
   post:
     summary: Translate all quiz questions to the selected language
     description: Translate the questions and their answer options in a quiz to a specified language using the Hugging Face translation API.
