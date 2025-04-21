@@ -33,6 +33,7 @@ import {
   adminQuizQuestionDelete,
   adminQuizQuestionSuggestion,
   adminQuizQuestionCreate,
+  adminQuizQuestionTranslate,
 } from './question';
 
 import {
@@ -685,6 +686,22 @@ app.get('/v1/player/:playerid', (req: Request, res: Response) => {
     saveData();
   } catch (e) {
     const error = e.message;
+    return res.status(400).json({ error });
+  }
+});
+
+// Server function for adminQuizQuestionTranslate
+app.post('/v1/admin/quiz/:quizId/question/translate', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+  const language = req.body.language;
+  try {
+    const result = adminQuizQuestionTranslate(session, quizId, language);
+    res.status(200).json(result);
+  } catch (e) {
+    const error = e.message;
+    if (error.includes('Session')) return res.status(401).json({ error });
+    if (error.includes('Quiz')) return res.status(403).json({ error });
     return res.status(400).json({ error });
   }
 });

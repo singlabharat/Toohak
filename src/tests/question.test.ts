@@ -1764,12 +1764,171 @@ describe('adminQuizQuestionSuggestion', () => {
   });
   describe('success cases', () => {
     test.skip('generates a valid question', () => {
-      const { body, statusCode } = get(`/v1/admin/quiz/${quizId}/question/suggestion`,
-        { session });
+      const { body, statusCode } = get(`/v1/admin/quiz/${quizId}/question/suggestion`, { session });
       expect(statusCode).toBe(200);
       expect(body).toStrictEqual({ question: expect.any(String) });
       expect(body.question.length).toBeGreaterThanOrEqual(5);
       expect(body.question.length).toBeLessThanOrEqual(50);
+    });
+  });
+});
+
+/*
+---------------------------------------
+Testing for adminQuizQuestionTranslate
+---------------------------------------
+*/
+describe('adminQuizQuestionTranslate', () => {
+  let session: string;
+  let quizId: number;
+  let quesId: number;
+  beforeEach(() => {
+    const userResponse = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'maanit@gmail.com',
+        password: 'Password@123',
+        nameFirst: 'Maanit',
+        nameLast: 'Goyal',
+      }
+    );
+    session = userResponse.body.session;
+    const quizResponse = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'Tech Billionaires',
+        description: 'Trivia quiz event for first year uni students',
+      }
+    );
+    quizId = quizResponse.body.quizId;
+    const ques = post(
+      `/v2/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'Who is the Monarch of England?',
+          timeLimit: 4,
+          points: 5,
+          answerOptions: [
+            {
+              answer: 'Prince Charles',
+              correct: true,
+            },
+            {
+              answer: 'Queen Elizabeth',
+              correct: false,
+            },
+          ],
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
+        },
+      }
+    );
+    quesId = ques.body.questionId;
+  });
+  describe('error cases', () => {
+    test('invalid session', () => {
+      const { body, statusCode } = post(
+        `/v1/admin/quiz/${quizId}/question/translate`,
+        {
+          session: '',
+        },
+        { language: 'french' }
+      );
+      expect(statusCode).toBe(401);
+      expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('quiz does not exist', () => {
+      const { body, statusCode } = post(
+        `/v1/admin/quiz/${quizId + 1}/question/translate`,
+        {
+          session,
+        },
+        { language: 'french' }
+      );
+      expect(statusCode).toBe(403);
+      expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('quiz not owned by given user', () => {
+      const userResponse2 = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'email2@sample.com',
+          password: 'Hehe@12345',
+          nameFirst: 'Brad',
+          nameLast: 'Sinclair',
+        }
+      );
+      const session2 = userResponse2.body.session;
+      const { body, statusCode } = post(
+        `/v1/admin/quiz/${quizId}/question/translate`,
+        {
+          session: session2,
+        },
+        { language: 'french' }
+      );
+      expect(statusCode).toBe(403);
+      expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('quiz is empty', () => {
+      del(`/v2/admin/quiz/${quizId}/question/${quesId}`, { session });
+      const { body, statusCode } = post(
+        `/v1/admin/quiz/${quizId}/question/translate`,
+        {
+          session: session,
+        },
+        { language: 'french' }
+      );
+      expect(statusCode).toBe(400);
+      expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('language is not available to be translated', () => {
+      const { body, statusCode } = post(
+        `/v1/admin/quiz/${quizId}/question/translate`,
+        {
+          session: session,
+        },
+        { language: 'xyz' }
+      );
+      expect(statusCode).toBe(400);
+      expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
+  describe('success case', () => {
+    test.skip('succesfully translate the questions into french', () => {
+      const { body, statusCode } = post(
+        `/v1/admin/quiz/${quizId}/question/translate`,
+        {
+          session: session,
+        },
+        { language: 'french' }
+      );
+      expect(body).toStrictEqual([
+        {
+          questionId: quesId,
+          question: expect.any(String),
+          timeLimit: 4,
+          points: 5,
+          answerOptions: [
+            {
+              answerId: 0,
+              answer: expect.any(String),
+              colour: expect.any(String),
+              correct: true,
+            },
+            {
+              answerId: 1,
+              answer: expect.any(String),
+              colour: expect.any(String),
+              correct: false,
+            },
+          ],
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
+        },
+      ]);
+      expect(statusCode).toBe(200);
     });
   });
 });
