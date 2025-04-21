@@ -242,7 +242,7 @@ components:
           $ref: '#/components/prim/QuestionId'
         question:
           type: string
-          example: "Translate 'Bonjour' to English"
+          example: "Qui est le monarque de l'Angleterre ?"
         timeLimit:
           $ref: '#/components/prim/QuizQuestionDuration'
         thumbnailUrl:
@@ -258,7 +258,7 @@ components:
                 $ref: '#/components/prim/AnswerId'
               answer:
                 type: string
-                example: "Hello"
+                example: "Prince Charles"
               correct:
                 type: boolean
                 example: true
