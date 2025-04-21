@@ -96,6 +96,40 @@ components:
           correct:
             type: boolean
             example: true
+    TranslatedQuestion:
+      type: object
+      properties:
+        questionId:
+          $ref: '#/components/prim/QuestionId'
+        original:
+          $ref: '#/components/prim/QuizQuestion'
+        translated:
+          type: string
+          example: "Qui est le monarque de l'Angleterre ?"
+        timeLimit:
+          $ref: '#/components/prim/QuizQuestionDuration'
+        thumbnailUrl:
+          $ref: '#/components/prim/Url'
+        points:
+          $ref: '#/components/prim/QuizQuestionPoints'
+        answerOptions:
+          type: array
+          items:
+            type: object
+            properties:
+              answerId:
+                $ref: '#/components/prim/AnswerId'
+              original:
+                type: string
+                example: "Prince Charles"
+              translated:
+                type: string
+                example: "Prince Charles"
+              colour:
+                $ref: '#/components/prim/Colour'
+              correct:
+                type: boolean
+                example: true
     QuizQuestionAnswers:
       type: array
       items:
@@ -1674,7 +1708,7 @@ paths:
           schema:
             type: array
             items:
-              $ref: '#/components/group/QuizQuestion'
+              $ref: '#/components/return/TranslatedQuestion'
         401:
           description: Session is empty or invalid (does not refer to valid logged in user session)
           schema:
