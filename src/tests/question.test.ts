@@ -1,5 +1,5 @@
-import { del, post, get, put, getCurrentTime } from '../helper';
-
+import { del, post, get, put } from './wrapper';
+import { getCurrentTime } from '../helper';
 beforeEach(() => {
   del('/v1/clear', {});
 });
@@ -1531,7 +1531,7 @@ describe('adminQuizQuestionMove', () => {
       );
       const secondSession = userSecondSession.body.session;
       const moveRes = put(
-        `/v1/admin/quiz/${quizId + 1}/question/${questionId}/move`,
+        `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
         { session: secondSession },
         {
           newPosition: 0,
