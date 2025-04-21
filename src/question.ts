@@ -12,6 +12,7 @@ import {
   checkThumbnail,
   userOwnsQuiz,
   areQuizGamesEnded,
+  translateString,
 } from './helper';
 
 /** Given details about a question, creates and pushes a question into a specified quiz
@@ -226,9 +227,6 @@ const adminQuizQuestionDelete = (session: string, quizId: number, questionId: nu
  *
  * @param {string} session - Login identifier for user
  * @param {integer} quizId - Unique identifier for quiz
- *
- * @returns {object}
- *   {string} error - If userId/quizId is invalid or quiz is not owned by user
  * @returns {object}
  *   {string} question - generated question otherwise
  */
@@ -246,10 +244,62 @@ const adminQuizQuestionSuggestion = (session: string, quizId: number): QuestionS
   return { question };
 };
 
+/**
+ * Given a quiz, translates all the questions in that quiz.
+ *
+ * @param {string} session - Login identifier for user
+ * @param {number} quizId - Unique identifier for quiz
+ * @param {string} language - Target language to translate to (e.g. "french")
+ * @returns {QuestionObj[]} - Array of translated question objects
+ */
+const adminQuizQuestionTranslate = (
+  session: string,
+  quizId: number,
+  language: string
+): QuestionObj[] => {
+  const user = getUser(session);
+  if (!user) throw new Error('Session invalid');
+
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) throw new Error('Quiz does not exist');
+
+  if (!userOwnsQuiz(user, quizId)) throw new Error('Quiz not owned');
+  if (quiz.questions.length === 0) throw new Error('No questions!');
+
+  const languages: Record<string, string> = {
+    french: 'fr',
+    spanish: 'es',
+    german: 'de',
+    hindi: 'hi',
+    arabic: 'ar',
+    chinese: 'zh',
+  };
+
+  language = language.toLowerCase();
+  const code = languages[language];
+  if (!code) throw new Error('The questions cannot be translated!');
+
+  const res: QuestionObj[] = [];
+
+  for (const ques of quiz.questions) {
+    const temp = structuredClone(ques);
+
+    temp.question = translateString(code, ques.question);
+    temp.answerOptions = ques.answerOptions.map((ans) => ({
+      ...ans,
+      answer: translateString(code, ans.answer),
+    }));
+    res.push(temp);
+  }
+
+  return res;
+};
+
 export {
   adminQuizQuestionCreate,
   adminQuizQuestionUpdate,
   adminQuizQuestionMove,
   adminQuizQuestionDelete,
   adminQuizQuestionSuggestion,
+  adminQuizQuestionTranslate,
 };
