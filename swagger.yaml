@@ -1702,7 +1702,7 @@ paths:
           schema:
             type: array
             items:
-              $ref: '#/components/group/TranslatedQuestion'
+              $ref: '#/components/group/TranslateQuestion'
         401:
           description: Session is empty or invalid (does not refer to valid logged in user session)
           schema:
