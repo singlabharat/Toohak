@@ -1,6 +1,5 @@
 import { del, post, get, put } from './wrapper';
 import { OptionObj } from '../interface';
-import { stat } from 'fs';
 
 beforeEach(() => {
   del('/v1/clear', {});

@@ -529,12 +529,9 @@ const adminPlayerQuestionResults = (
   const question = game.metadata.questions[questionposition - 1];
 
   const totalPlayers = question.playersCorrect.length + question.playersWrong.length;
+  const answerTimesSum = question.answerTimes.reduce((sum, time) => sum + time, 0);
   const averageAnswerTime =
-    question.answerTimes.length > 0
-      ? Math.round(
-          question.answerTimes.reduce((sum, time) => sum + time, 0) / question.answerTimes.length
-        )
-      : 0;
+    question.answerTimes.length > 0 ? Math.round(answerTimesSum / question.answerTimes.length) : 0;
   const percentCorrect =
     totalPlayers > 0 ? Math.round((question.playersCorrect.length / totalPlayers) * 100) : 0;
 
