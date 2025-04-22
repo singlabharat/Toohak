@@ -1244,7 +1244,7 @@ describe('playerQuestionInfo', () => {
   let session: string;
   let quizId: number;
   let gameId: number;
-
+  let playerId: number;
   beforeEach(() => {
     del('/v1/clear', {});
     const userResponse = post(
@@ -1308,5 +1308,52 @@ describe('playerQuestionInfo', () => {
       { autoStartNum: 5 }
     );
     gameId = gameResponse.body.gameId;
+    const playerRes = post(
+      '/v1/player/join',
+      {},
+      {
+        gameId,
+        playerName: 'Franz',
+      }
+    );
+    playerId = playerRes.body.playerId;
+    put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+    put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+  });
+  describe('Success Cases', () => {
+    test('Shows info of first question', () => {
+      const infoRes = get(`/v1/player/${playerId}/question/1`, {});
+      expect(infoRes.statusCode).toStrictEqual(200);
+      expect(infoRes.body).toStrictEqual({
+        questionId: expect.any(Number),
+        question: 'What is 2 + 2?',
+        timeLimit: 10,
+        points: 5,
+        answerOptions: [
+          { answer: '4', answerId: expect.any(Number), colour: expect.any(String) },
+          { answer: '3', answerId: expect.any(Number), colour: expect.any(String) },
+        ],
+        thumbnailUrl: 'http://example.com/image.jpg',
+      });
+    });
+
+    test('Shows info of second question', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      const infoRes = get(`/v1/player/${playerId}/question/2`, {});
+      expect(infoRes.statusCode).toStrictEqual(200);
+      expect(infoRes.body).toStrictEqual({
+        questionId: expect.any(Number),
+        question: 'What is 3 + 3?',
+        timeLimit: 10,
+        points: 5,
+        answerOptions: [
+          { answer: '6', answerId: expect.any(Number), colour: expect.any(String) },
+          { answer: '9', answerId: expect.any(Number), colour: expect.any(String) },
+        ],
+        thumbnailUrl: 'http://example.com/image2.jpg',
+      });
+    });
   });
 });
