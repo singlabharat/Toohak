@@ -423,13 +423,22 @@ const adminPlayerSubmission = (
     correctAnswerIds.length === answerIds.length &&
     correctAnswerIds.every((id) => answerIds.includes(id));
 
-  // re-submission by same player is allowed, not accounted for that yet
+  // Handle resubmission by the same player
+  const wasCorrect = question.playersCorrect.includes(player.playerName);
+  const wasWrong = question.playersWrong.includes(player.playerName);
+
   if (isCorrect) {
-    question.playersCorrect.push(player.playerName);
-    const scalingFactor = 1 / question.playersCorrect.length;
-    player.score += Math.round(question.points * scalingFactor);
+    question.playersWrong = question.playersWrong.filter((name) => name !== player.playerName);
+    if (!wasCorrect) {
+      question.playersCorrect.push(player.playerName);
+      const scalingFactor = 1 / question.playersCorrect.length;
+      player.score += Math.round(question.points * scalingFactor);
+    }
   } else {
-    question.playersWrong.push(player.playerName);
+    question.playersCorrect = question.playersCorrect.filter((name) => name !== player.playerName);
+    if (!wasWrong) {
+      question.playersWrong.push(player.playerName);
+    }
   }
 
   question.answerTimes.push(getCurrentTime() - question.startTime);
