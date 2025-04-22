@@ -19,6 +19,7 @@ import {
   getGameFromGameId,
   generatePlayerName,
   getPlayer,
+  getCurrentTime,
 } from './helper';
 import { getGameTimer, clearGameTimer } from './gameTimers';
 
@@ -180,6 +181,10 @@ const adminQuizGameStateUpdate = (
       timer.countdownTimer = setTimeout(() => {
         if (game.state === Game.QUESTION_COUNTDOWN) {
           game.state = Game.QUESTION_OPEN;
+
+          const question = game.metadata.questions[game.atQuestion - 1];
+          question.startTime = getCurrentTime();
+
           timer.questionOpenTimer = setTimeout(() => {
             if (game.state === Game.QUESTION_OPEN) {
               game.state = Game.QUESTION_CLOSE;
@@ -201,11 +206,14 @@ const adminQuizGameStateUpdate = (
       }
       game.state = Game.QUESTION_OPEN;
 
+      const question = game.metadata.questions[game.atQuestion - 1];
+      question.startTime = getCurrentTime();
+
       timer.questionOpenTimer = setTimeout(() => {
         if (game.state === Game.QUESTION_OPEN) {
           game.state = Game.QUESTION_CLOSE;
         }
-      }, game.metadata.questions[game.atQuestion - 1].timeLimit * 1000);
+      }, question.timeLimit * 1000);
 
       break;
     }
@@ -325,7 +333,6 @@ const adminQuizGameJoin = (playerName: string, gameId: number): PlayerIdObj => {
     playerName: playerName,
     score: 0,
     gameId: gameId,
-    atQuestion: 0,
   };
   data.players.push(newPlayer);
   game.players.push(playerName);
@@ -341,19 +348,91 @@ const adminQuizGameJoin = (playerName: string, gameId: number): PlayerIdObj => {
  * @returns {object} PlayerStatusObj - Info about player in game
  */
 
-const playerStatus = (playerId: number): PlayerStatusObj => {
+const adminPlayerStatus = (playerId: number): PlayerStatusObj => {
   const player = getPlayer(playerId);
   if (!player) {
     throw new Error('Player does not exist');
   }
 
   const game = getGameFromGameId(player.gameId);
-  const playerStatus: PlayerStatusObj = {
+  const status: PlayerStatusObj = {
     state: game.state,
     numQuestions: game.metadata.numQuestions,
-    atQuestion: player.atQuestion,
+    atQuestion: game.atQuestion,
   };
-  return playerStatus;
+  return status;
+};
+
+/**
+ * Allow the current player to submit answer(s) to the currently active question
+ *
+ * @param {number} playerId - Id of the player
+ * @param {number[]} answerIds -
+ * @param {number} questionposition
+ *
+ * @returns {object} empty object
+ */
+const adminPlayerSubmission = (
+  playerId: number,
+  questionposition: number,
+  answerIds: number[]
+): EmptyObj => {
+  const player = getPlayer(playerId);
+  if (!player) {
+    throw new Error('Player does not exist');
+  }
+
+  const game = getGameFromGameId(player.gameId);
+  if (questionposition < 1 || questionposition > game.metadata.numQuestions) {
+    throw new Error('Invalid question position');
+  }
+
+  if (game.state !== Game.QUESTION_OPEN) {
+    throw new Error('Game not in QUESTION_OPEN state');
+  }
+
+  if (game.atQuestion !== questionposition) {
+    throw new Error('Game not at this question');
+  }
+
+  if (answerIds.length === 0) {
+    throw new Error('No answers given');
+  }
+
+  const hasDuplicates = new Set(answerIds).size !== answerIds.length;
+  if (hasDuplicates) {
+    throw new Error('Duplicate answers are not allowed');
+  }
+
+  const question = game.metadata.questions[questionposition - 1];
+
+  const allAnswerIds = question.answerOptions.map((answer) => answer.answerId);
+
+  const correctAnswerIds = question.answerOptions
+    .filter((answer) => answer.correct)
+    .map((answer) => answer.answerId);
+
+  if (answerIds.some((id) => !allAnswerIds.includes(id))) {
+    throw new Error('Invalid answerIds');
+  }
+
+  // check if all answers are correct
+  const isCorrect =
+    correctAnswerIds.length === answerIds.length &&
+    correctAnswerIds.every((id) => answerIds.includes(id));
+
+  // re-submission by same player is allowed, not accounted for that yet
+  if (isCorrect) {
+    question.playersCorrect.push(player.playerName);
+    const scalingFactor = 1 / question.playersCorrect.length;
+    player.score += Math.round(question.points * scalingFactor);
+  } else {
+    question.playersWrong.push(player.playerName);
+  }
+
+  question.answerTimes.push(getCurrentTime() - question.startTime);
+
+  return {};
 };
 
 export {
@@ -362,5 +441,6 @@ export {
   adminQuizGameStateUpdate,
   adminQuizGameView,
   adminQuizGameJoin,
-  playerStatus,
+  adminPlayerStatus,
+  adminPlayerSubmission,
 };

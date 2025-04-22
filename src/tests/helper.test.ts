@@ -24,11 +24,7 @@ import {
 import { clear } from '../other';
 import { adminQuizCreate, adminQuizThumbnailUpdate } from '../quiz';
 import { adminQuizQuestionCreate } from '../question';
-import {
-  adminQuizGameStart,
-  adminQuizGameStateUpdate,
-  adminQuizGameJoin,
-} from '../game';
+import { adminQuizGameStart, adminQuizGameStateUpdate, adminQuizGameJoin } from '../game';
 import { Actions } from '../enum';
 
 beforeEach(() => {
@@ -475,6 +471,9 @@ describe('Helper Functions', () => {
               colour: expect.any(String),
             },
           ],
+          playersCorrect: [],
+          playersWrong: [],
+          answerTimes: [],
           thumbnailUrl: 'http://google.com/some/image/path.jpg',
         });
       });
@@ -660,6 +659,9 @@ describe('Helper Functions', () => {
                     colour: expect.any(String),
                   },
                 ],
+                playersCorrect: [],
+                playersWrong: [],
+                answerTimes: [],
               },
             ],
             timeLimit: 4,

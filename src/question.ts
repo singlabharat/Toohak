@@ -72,6 +72,9 @@ const adminQuizQuestionCreate = (
     points: questionBody.points,
     answerOptions: answerOptions,
     thumbnailUrl: questionBody.thumbnailUrl,
+    playersCorrect: [],
+    playersWrong: [],
+    answerTimes: [],
   };
 
   quiz.questions.push(question);
