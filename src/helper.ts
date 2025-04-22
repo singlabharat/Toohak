@@ -2,102 +2,14 @@
  */
 
 import { getData } from './dataStore';
-import {
-  ResponseObj,
-  UserObj,
-  QuestionObj,
-  QuizObj,
-  OptionObj,
-  GameObj,
-  PlayerObj,
-} from './interface';
+import { UserObj, QuestionObj, QuizObj, OptionObj, GameObj, PlayerObj } from './interface';
 import isEmail from 'validator/lib/isEmail';
 import { Game } from './enum';
 import request from 'sync-request-curl';
-import { port, url } from './config.json';
 
-const SERVER_URL = `${url}:${port}`;
-const TIMEOUT_MS = 5 * 1000;
-
-const HUGGINGFACE_API_TOKEN = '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';
+const HUGGINGFACE_API_TOKEN = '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';
 
 const data = getData();
-
-/**
- * Wrapper function to make POST requests
- *
- * @param {string} route
- * @param {object} headers
- * @param {object} json
- *
- * @returns {object}
- *   {object} body
- *   {integer} statusCode
- */
-const post = (route: string, headers: any, json: any): ResponseObj => {
-  const res = request('POST', SERVER_URL + route, {
-    headers,
-    json,
-    timeout: TIMEOUT_MS,
-  });
-  return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
-};
-
-/**
- * Wrapper function to make GET requests
- *
- * @param {string} route
- * @param {object} headers
- *
- * @returns {object}
- *   {object} body
- *   {integer} statusCode
- */
-const get = (route: string, headers: any): ResponseObj => {
-  const res = request('GET', SERVER_URL + route, {
-    headers,
-    timeout: TIMEOUT_MS,
-  });
-  return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
-};
-
-/**
- * Wrapper function to make PUT requests
- *
- * @param {string} route
- * @param {object} headers
- * @param {object} json
- *
- * @returns {object}
- *   {object} body
- *   {integer} statusCode
- */
-const put = (route: string, headers: any, json: any): ResponseObj => {
-  const res = request('PUT', SERVER_URL + route, {
-    headers,
-    json,
-    timeout: TIMEOUT_MS,
-  });
-  return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
-};
-
-/**
- * Wrapper function to make DELETE requests
- *
- * @param {string} route
- * @param {object} headers
- *
- * @returns {object}
- *   {object} body
- *   {integer} statusCode
- */
-const del = (route: string, headers: any): ResponseObj => {
-  const res = request('DELETE', SERVER_URL + route, {
-    headers,
-    timeout: TIMEOUT_MS,
-  });
-  return { body: JSON.parse(String(res.body)), statusCode: res.statusCode };
-};
 
 /** Returns current time (in s)
  *
@@ -349,7 +261,7 @@ const checkThumbnail = (thumbnail: string): boolean => {
 /** Gets the user from email
  * The functions assume that email exists.
  * @param {string} email - email to find the user
- * @returns {UserObj}
+ * @returns {UserObj} UserObj if user exsts - undefined if not
  */
 const getUserFromEmail = (email: string): UserObj => {
   return data.users.find((user) => user.email === email);
@@ -387,7 +299,7 @@ const isNewPositionValid = (quizId: number, quesId: number, newPosition: number)
  * @returns {string} question
  */
 const generateQuestion = (title: string, description: string): string => {
-  const res = request('POST', 'https://api-inference.huggingface.co/models/google/gemma-2-2b-it', {
+  const res = request('POST', 'https://api-inference.huggingface.co/models/google/flan-t5-large', {
     headers: {
       Authorization: `Bearer ${HUGGINGFACE_API_TOKEN}`,
       'Content-Type': 'application/json',
@@ -399,33 +311,41 @@ const generateQuestion = (title: string, description: string): string => {
     },
   });
 
-  const text = JSON.parse(res.body as string)[0].generated_text;
-
-  const sentences = text.split(/[.\n!]/);
-
-  for (const sentence of sentences) {
-    // Check if sentence contains a question mark
-    if (sentence.includes('?')) {
-      // Extract up to the first question mark
-      const match = sentence.trim().match(/^.*?\?/)[0];
-      if (match) {
-        // Clean quotes and extra spaces
-        const question = match
-          .trim()
-          .replace(/^["']|["']$/g, '')
-          .replace(/\*/g, '');
-        if (question.length >= 5 && question.length <= 50) return question;
-      }
-    }
-  }
-
+  const question = JSON.parse(res.body as string)[0].generated_text.trim();
+  if (question.length >= 5 && question.length <= 50) return question;
   return 'Question Not Found';
+};
+
+/** Returns a question based on the quiz title and description using the LLM API
+ * @param {string} code
+ * @param {string} toTranslate
+ * @returns {string}
+ */
+const translateString = (code: string, toTranslate: string): string => {
+  const toLine = `opus-mt-en-${code}`;
+  const res = request(
+    'POST',
+    `https://api-inference.huggingface.co/models/Helsinki-NLP/${toLine}`,
+    {
+      headers: {
+        Authorization: `Bearer ${HUGGINGFACE_API_TOKEN}`,
+        'Content-Type': 'application/json',
+      },
+      json: {
+        inputs: toTranslate,
+      },
+    }
+  );
+  const response = JSON.parse(res.body as string);
+  if (!Array.isArray(response) || !response[0]?.translation_text) {
+    return 'Translation failed';
+  }
+  return response[0].translation_text.trim();
 };
 
 /** Returns true or false if a string is alphanumeric
  *
- * @param {string} - string to be checked
- *
+ * @param {string} string - string to be checked
  * @returns {boolean} - True if alphanumeric, false if not
  */
 const isAlphaNumSpace = (string: string): boolean => {
@@ -512,10 +432,6 @@ const getPlayer = (playerId: number): PlayerObj | undefined => {
 };
 
 export {
-  post,
-  get,
-  put,
-  del,
   getCurrentTime,
   generateSession,
   isEmailValid,
@@ -541,4 +457,5 @@ export {
   generatePlayerName,
   areQuizGamesEnded,
   getPlayer,
+  translateString
 };

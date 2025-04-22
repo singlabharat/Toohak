@@ -30,11 +30,18 @@ const adminAuthRegister = (
   nameFirst: string,
   nameLast: string
 ): UserSessionObj => {
-  if (!isEmailValid(email)) throw new Error('Email not valid!');
-  if (isEmailExists(email)) throw new Error('Email already used by another user!');
-  if (!isAuthNameValid(nameFirst) || !isAuthNameValid(nameLast)) throw new Error('Name not valid!');
-  if (!isPasswordValid(password)) throw new Error('Password not valid!');
-
+  if (!isEmailValid(email)) {
+    throw new Error('Email not valid!');
+  }
+  if (isEmailExists(email)) {
+    throw new Error('Email already used by another user!');
+  }
+  if (!isAuthNameValid(nameFirst) || !isAuthNameValid(nameLast)) {
+    throw new Error('Name not valid!');
+  }
+  if (!isPasswordValid(password)) {
+    throw new Error('Password not valid!');
+  }
   const data = getData();
   const userId = data.users.length + 1;
   const session = generateSession();
@@ -75,10 +82,6 @@ const adminAuthLogin = (email: string, password: string): UserSessionObj => {
     throw new Error('Email address does not exist');
   }
   const user = getUserFromEmail(email);
-
-  if (!user) {
-    throw new Error('User not found');
-  }
 
   if (!isPasswordCorrect(email, password)) {
     user.numFailedPasswordsSinceLastLogin++;
@@ -140,11 +143,21 @@ const adminUserDetailsUpdate = (
 ): EmptyObj => {
   const user = getUser(session);
 
-  if (!user) throw new Error('Session invalid');
-  if (isEmailExists(email) && user.email !== email) throw new Error('Email already in use');
-  if (!isEmailValid(email)) throw new Error('Not an email');
-  if (!isAuthNameValid(nameFirst)) throw new Error('Invalid first name');
-  if (!isAuthNameValid(nameLast)) throw new Error('Invalid last name');
+  if (!user) {
+    throw new Error('Session invalid');
+  }
+  if (isEmailExists(email) && user.email !== email) {
+    throw new Error('Email already in use');
+  }
+  if (!isEmailValid(email)) {
+    throw new Error('Not an email');
+  }
+  if (!isAuthNameValid(nameFirst)) {
+    throw new Error('Invalid first name');
+  }
+  if (!isAuthNameValid(nameLast)) {
+    throw new Error('Invalid last name');
+  }
 
   user.email = email;
   user.nameFirst = nameFirst;

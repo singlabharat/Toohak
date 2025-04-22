@@ -1,4 +1,4 @@
-import { del, post, get } from '../helper';
+import { del, post, get } from './wrapper';
 
 describe('clear', () => {
   test('Clear resets user data, allowing re-registration with same email', () => {

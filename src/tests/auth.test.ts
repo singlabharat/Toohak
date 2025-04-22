@@ -1,4 +1,4 @@
-import { post, del, get, put } from '../helper';
+import { post, del, get, put } from './wrapper';
 /*
 ----------------------------
 Testing for adminAuthRegister

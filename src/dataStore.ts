@@ -39,10 +39,13 @@ const getData = () => {
  * Loads data from the database file into memory. If the file does not exist,
  * it creates a new one with default structure.
  *
+ * @param {string} file - filepath of data (Will mosttly be dataBase)
+ *
  * @returns {object} EmptyObj - after loading data
  */
-const loadData = (): EmptyObj => {
-  if (!fs.existsSync(database)) {
+const loadData = (file: string): EmptyObj => {
+  if (!fs.existsSync(file)) {
+    console.log('flag');
     const newData: DataStore = {
       users: [],
       quizzes: [],
@@ -50,9 +53,9 @@ const loadData = (): EmptyObj => {
       games: [],
       players: [],
     };
-    fs.writeFileSync(database, JSON.stringify(newData));
+    fs.writeFileSync(file, JSON.stringify(newData));
   }
-  const json = fs.readFileSync(database);
+  const json = fs.readFileSync(file);
   const dataStore = JSON.parse(String(json));
   data.users = dataStore.users;
   data.quizzes = dataStore.quizzes;

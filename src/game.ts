@@ -170,10 +170,10 @@ const adminQuizGameStateUpdate = (
       }
 
       const timer = getGameTimer(gameId);
-      if (timer.countdownTimer) {
-        clearTimeout(timer.countdownTimer);
-        timer.countdownTimer = null;
-      }
+      // if (timer.countdownTimer) {
+      //   clearTimeout(timer.countdownTimer);
+      //   timer.countdownTimer = null;
+      // }
 
       game.atQuestion += 1;
       game.state = Game.QUESTION_COUNTDOWN;
@@ -282,13 +282,11 @@ const adminQuizGameView = (
 
   const activeGames = data.games
     .filter((game) => game.metadata.quizId === quizId && game.state !== Game.END)
-    .map((game) => game.gameId)
-    .sort((a, b) => a - b);
+    .map((game) => game.gameId);
 
   const inactiveGames = data.games
     .filter((game) => game.metadata.quizId === quizId && game.state === Game.END)
-    .map((game) => game.gameId)
-    .sort((a, b) => a - b);
+    .map((game) => game.gameId);
 
   return { activeGames, inactiveGames };
 };
@@ -338,6 +336,7 @@ const adminQuizGameJoin = (playerName: string, gameId: number): PlayerIdObj => {
   };
   data.players.push(newPlayer);
   game.players.push(playerName);
+
   return { playerId: playerId };
 };
 

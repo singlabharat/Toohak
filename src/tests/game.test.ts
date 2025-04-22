@@ -1,5 +1,4 @@
-import { del, post, get, put } from '../helper';
-import { OptionObj } from '../interface';
+import { del, post, get, put } from './wrapper';
 
 beforeEach(() => {
   del('/v1/clear', {});
@@ -356,6 +355,23 @@ describe('adminQuizGameStateUpdate', () => {
       }
     );
 
+    post(
+      `/v2/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'What is the square root of 4?',
+          timeLimit: 10,
+          points: 5,
+          answerOptions: [
+            { answer: '4', correct: false },
+            { answer: '2', correct: true },
+          ],
+          thumbnailUrl: 'http://example.com/image.jpg',
+        },
+      }
+    );
+
     const gameResponse = post(
       `/v1/admin/quiz/${quizId}/game/start`,
       { session },
@@ -416,6 +432,9 @@ describe('adminQuizGameStateUpdate', () => {
     });
 
     test('GO_TO_FINAL_RESULTS transitions from ANSWER_SHOW to FINAL_RESULTS', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
       put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
       put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
       put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
@@ -586,11 +605,96 @@ describe('adminQuizGameStateUpdate', () => {
 
     test('returns error for NEXT_QUESTION when no more questions are available', () => {
       put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
+      const res = put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'NEXT_QUESTION' }
+      );
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('returns error for NEXT_QUESTION when in a state unable to go to next question', () => {
       put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
       const res = put(
         `/v1/admin/quiz/${quizId}/game/${gameId}`,
         { session },
         { action: 'NEXT_QUESTION' }
+      );
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('GO_TO_ANSWER returns error when already in ANSWER_SHOW', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
+      const res = put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'GO_TO_ANSWER' }
+      );
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('GO_TO_ANSWER when in invalid state', () => {
+      const res = put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'GO_TO_ANSWER' }
+      );
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('GO_TO_FINAL_RESULTS returns error when already at FINAL_RESULTS', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'GO_TO_FINAL_RESULTS' }
+      );
+      const res = put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'GO_TO_FINAL_RESULTS' }
+      );
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('GO_TO_FINAL_RESULTS when in invalid state', () => {
+      const res = put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'GO_TO_FINAL_RESULTS' }
+      );
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
+    test('GO_TO_FINAL_RESULTS when not at final question', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
+      const res = put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'GO_TO_FINAL_RESULTS' }
       );
       expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({ error: expect.any(String) });

@@ -1,5 +1,5 @@
-import { del, post, get, put, getCurrentTime } from '../helper';
-
+import { del, post, get, put } from './wrapper';
+import { getCurrentTime } from '../helper';
 beforeEach(() => {
   del('/v1/clear', {});
 });
@@ -369,6 +369,22 @@ describe('adminQuizInfo', () => {
     });
     test('invalid quiz id', () => {
       const { body, statusCode } = get(`/v2/admin/quiz/${quizId + 1}`, { session });
+      expect(statusCode).toBe(403);
+      expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('User does not own quiz', () => {
+      const user = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'Franz@gmail.com',
+          password: 'Apple@123',
+          nameFirst: 'Franz',
+          nameLast: 'Goseco',
+        }
+      );
+      const newSession = user.body.session;
+      const { body, statusCode } = get(`/v2/admin/quiz/${quizId}`, { session: newSession });
       expect(statusCode).toBe(403);
       expect(body).toStrictEqual({ error: expect.any(String) });
     });
@@ -815,6 +831,17 @@ describe('adminQuizTransfer', () => {
   });
 
   describe('failure cases', () => {
+    test('Session is empty', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'END' });
+      const res = post(
+        `/v2/admin/quiz/${quizId}/transfer`,
+        { session: '' },
+        { userEmail: 'janedoe@gmail.com' }
+      );
+      expect(res.statusCode).toStrictEqual(401);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+
     test('returns error if the userEmail is not valid', () => {
       const res = post(
         `/v2/admin/quiz/${quizId}/transfer`,
@@ -1005,6 +1032,28 @@ describe('adminQuizThumbnailUpdate', () => {
       const res = put(
         `/v1/admin/quiz/${quizId + 1}/thumbnail`,
         { session },
+        {
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
+        }
+      );
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+      expect(res.statusCode).toStrictEqual(403);
+    });
+    test('User does not own quiz', () => {
+      const user = post(
+        '/v1/admin/auth/register',
+        {},
+        {
+          email: 'Franz@gmail.com',
+          password: 'Apple@123',
+          nameFirst: 'Franz',
+          nameLast: 'Goseco',
+        }
+      );
+      const newSession = user.body.session;
+      const res = put(
+        `/v1/admin/quiz/${quizId}/thumbnail`,
+        { session: newSession },
         {
           thumbnailUrl: 'http://google.com/some/image/path.jpg',
         }
