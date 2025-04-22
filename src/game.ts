@@ -388,15 +388,15 @@ const adminPlayerSubmission = (
     throw new Error('Invalid question position');
   }
 
-  if (game.state != Game.QUESTION_OPEN) {
+  if (game.state !== Game.QUESTION_OPEN) {
     throw new Error('Game not in QUESTION_OPEN state');
   }
 
-  if (game.atQuestion != questionposition) {
+  if (game.atQuestion !== questionposition) {
     throw new Error('Game not at this question');
   }
 
-  if (answerIds.length == 0) {
+  if (answerIds.length === 0) {
     throw new Error('No answers given');
   }
 

@@ -709,7 +709,6 @@ describe('adminQuizGameView', () => {
 describe('adminQuizGameJoin', () => {
   let session: string;
   let quizId: number;
-  let questionId: number;
   let gameId: number;
   beforeEach(() => {
     const userRes = post(
@@ -732,7 +731,7 @@ describe('adminQuizGameJoin', () => {
       }
     );
     quizId = quizCreateRes.body.quizId;
-    const questionRes = post(
+    post(
       `/v2/admin/quiz/${quizId}/question`,
       { session },
       {
@@ -758,7 +757,6 @@ describe('adminQuizGameJoin', () => {
         },
       }
     );
-    questionId = questionRes.body.questionId;
     put(
       `/v1/admin/quiz/${quizId}/thumbnail`,
       { session },
