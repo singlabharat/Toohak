@@ -10,6 +10,7 @@ import {
   getUser,
   generateSession,
   getUserFromEmail,
+  hashPassword
 } from './helper';
 
 /**
@@ -45,17 +46,18 @@ const adminAuthRegister = (
   const data = getData();
   const userId = data.users.length + 1;
   const session = generateSession();
+  const hashedPassword = hashPassword(password);
 
   const user: UserObj = {
     userId: userId,
     email: email,
-    password: password,
+    password: hashedPassword,
     nameFirst: nameFirst,
     nameLast: nameLast,
     numSuccessfulLogins: 1,
     numFailedPasswordsSinceLastLogin: 0,
     ownedQuizzes: [],
-    passwordsUsed: [password],
+    passwordsUsed: [hashedPassword],
   };
 
   data.users.push(user);
@@ -191,11 +193,13 @@ const adminUserPasswordUpdate = (
     throw new Error('the old password isnt the correct old password');
   }
 
-  if (oldPassword === newPassword) {
-    throw new Error('old and new password match');
+  const hashedNewPassword = hashPassword(newPassword);
+
+  if (user.password === hashedNewPassword) {
+    throw new Error('Old and new password match');
   }
 
-  if (user.passwordsUsed.includes(newPassword)) {
+  if (user.passwordsUsed.includes(hashedNewPassword)) {
     throw new Error('This new password has been used before');
   }
 
@@ -203,8 +207,8 @@ const adminUserPasswordUpdate = (
     throw new Error('new password is invalid');
   }
 
-  user.password = newPassword;
-  user.passwordsUsed.push(newPassword);
+  user.password = hashedNewPassword;
+  user.passwordsUsed.push(hashedNewPassword);
 
   return {};
 };
