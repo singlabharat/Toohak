@@ -7,6 +7,7 @@ import {
   PlayerIdObj,
   PlayerObj,
   PlayerStatusObj,
+  QuestionResultObj,
 } from './interface';
 import { Game, Actions } from './enum';
 import {
@@ -367,8 +368,8 @@ const adminPlayerStatus = (playerId: number): PlayerStatusObj => {
  * Allow the current player to submit answer(s) to the currently active question
  *
  * @param {number} playerId - Id of the player
- * @param {number[]} answerIds -
- * @param {number} questionposition
+ * @param {number[]} answerIds - answer options selected by player
+ * @param {number} questionposition - index of the question in the game (starts at 1)
  *
  * @returns {object} empty object
  */
@@ -435,6 +436,56 @@ const adminPlayerSubmission = (
   return {};
 };
 
+/**
+ * Get the results for a particular question of the game a player is playing in
+ *
+ * @param {number} playerId - Id of the player
+ * @param {number} questionposition - index of the question in the game (starts at 1)
+ *
+ * @returns {object} empty object
+ */
+const adminPlayerQuestionResults = (
+  playerId: number,
+  questionposition: number
+): QuestionResultObj => {
+  const player = getPlayer(playerId);
+  if (!player) {
+    throw new Error('Player does not exist');
+  }
+
+  const game = getGameFromGameId(player.gameId);
+  if (questionposition < 1 || questionposition > game.metadata.numQuestions) {
+    throw new Error('Invalid question position');
+  }
+
+  if (game.state !== Game.ANSWER_SHOW) {
+    throw new Error('Game not in ANSWER_SHOW state');
+  }
+
+  if (game.atQuestion !== questionposition) {
+    throw new Error('Game not at this question');
+  }
+
+  const question = game.metadata.questions[questionposition - 1];
+
+  const totalPlayers = question.playersCorrect.length + question.playersWrong.length;
+  const averageAnswerTime =
+    question.answerTimes.length > 0
+      ? Math.round(
+          question.answerTimes.reduce((sum, time) => sum + time, 0) / question.answerTimes.length
+        )
+      : 0;
+  const percentCorrect =
+    totalPlayers > 0 ? Math.round((question.playersCorrect.length / totalPlayers) * 100) : 0;
+
+  return {
+    questionId: question.questionId,
+    playersCorrect: question.playersCorrect,
+    averageAnswerTime,
+    percentCorrect,
+  };
+};
+
 export {
   adminQuizGameStart,
   adminQuizGameStatus,
@@ -443,4 +494,5 @@ export {
   adminQuizGameJoin,
   adminPlayerStatus,
   adminPlayerSubmission,
+  adminPlayerQuestionResults,
 };
