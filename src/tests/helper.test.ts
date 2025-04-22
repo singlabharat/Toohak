@@ -19,6 +19,7 @@ import {
   getGameFromGameId,
   isPlayerInGame,
   areQuizGamesEnded,
+  hashPassword
 } from '../helper';
 
 import { clear } from '../other';
@@ -139,16 +140,17 @@ describe('Helper Functions', () => {
     });
     describe('Successful Cases', () => {
       test('Returns the correct user for a valid session', () => {
+        const hashedPassword = expect.any(String);
         expect(getUser(session)).toStrictEqual({
           userId: 1,
           email: 'maanit@gmail.com',
-          password: 'Apple@123',
+          password: hashedPassword,
           nameFirst: 'Maanit',
           nameLast: 'Goyal',
           numSuccessfulLogins: 1,
           numFailedPasswordsSinceLastLogin: 0,
           ownedQuizzes: [],
-          passwordsUsed: ['Apple@123'],
+          passwordsUsed: [hashedPassword],
         });
       });
     });
@@ -714,6 +716,44 @@ describe('Helper Functions', () => {
       test('Player not in game', () => {
         expect(isPlayerInGame('LeBron', gameId)).toStrictEqual(false);
       });
+    });
+  });
+});
+
+describe('hashPassword', () => {
+  describe('successful Cases', () => {
+    test('returns the same hash for the same input', () => {
+      const password = 'Password@123';
+      const hash1 = hashPassword(password);
+      const hash2 = hashPassword(password);
+      expect(hash1).toBe(hash2);
+    });
+
+    test('returns different hashes for different inputs', () => {
+      const hash1 = hashPassword('Password@123');
+      const hash2 = hashPassword('AnotherPassword@1234');
+      expect(hash1).not.toBe(hash2);
+    });
+
+    test('handles empty string input', () => {
+      const hash = hashPassword('');
+      expect(typeof hash).toBe('string');
+      expect(hash.length).toBeGreaterThan(0);
+    });
+
+    test('hashes are not plain-text passwords', () => {
+      const password = 'Password@123';
+      const hash = hashPassword(password);
+      expect(hash).not.toBe(password);
+    });
+
+  });
+
+  describe('failure Cases', () => {
+    test('does not produce hash collisions', () => {
+      const hash1 = hashPassword('Password@123');
+      const hash2 = hashPassword('AnotherPassword@1234');
+      expect(hash1).not.toBe(hash2);
     });
   });
 });
