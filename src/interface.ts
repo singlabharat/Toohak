@@ -126,9 +126,9 @@ interface PlayerQuestionInfoObj {
 }
 
 interface PlayerOptionObj {
-  answerId: number;
+  answerId?: number;
   answer: string;
-  colour: string;
+  colour?: string;
 }
 interface GameObj {
   gameId: number;

@@ -1347,14 +1347,14 @@ describe('playerQuestionInfo', () => {
       expect(infoRes.statusCode).toStrictEqual(200);
       expect(infoRes.body).toStrictEqual({
         questionId: expect.any(Number),
-        question: 'What is 3 + 3?',
+        question: 'What is the square root of 4?',
         timeLimit: 10,
         points: 5,
         answerOptions: [
-          { answer: '6', answerId: expect.any(Number), colour: expect.any(String) },
-          { answer: '9', answerId: expect.any(Number), colour: expect.any(String) },
+          { answer: '4', answerId: expect.any(Number), colour: expect.any(String) },
+          { answer: '2', answerId: expect.any(Number), colour: expect.any(String) },
         ],
-        thumbnailUrl: 'http://example.com/image2.jpg',
+        thumbnailUrl: 'http://example.com/image.jpg',
       });
     });
   });

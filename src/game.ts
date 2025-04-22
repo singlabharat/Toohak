@@ -391,7 +391,16 @@ const playerQuestionInfo = (playerId: number, questionPosition: number): PlayerQ
     throw new Error('Game currently not at specified question');
   }
 
-  const quesInfo: PlayerQuestionInfoObj = {};
+  const question = game.metadata.questions[questionPosition - 1];
+  const answers = question.answerOptions.map(({ correct, ...answers }) => answers);
+  const quesInfo: PlayerQuestionInfoObj = {
+    questionId: question.questionId,
+    question: question.question,
+    timeLimit: question.timeLimit,
+    points: question.points,
+    thumbnailUrl: question.thumbnailUrl,
+    answerOptions: answers,
+  };
   return quesInfo;
 };
 
