@@ -7,6 +7,7 @@ import {
   PlayerIdObj,
   PlayerObj,
   PlayerStatusObj,
+  PlayerQuestionInfoObj,
 } from './interface';
 import { Game, Actions } from './enum';
 import {
@@ -356,6 +357,44 @@ const playerStatus = (playerId: number): PlayerStatusObj => {
   return playerStatus;
 };
 
+/**
+ * Get the status of a player that has already joined a game
+ *
+ * @param {number} playerId - Id of the player
+ * @param {number} questionPosition - question that the player wants info of
+ *
+ * @returns {object} PlayerQuestionInfoObj - Info about question
+ */
+const playerQuestionInfo = (playerId: number, questionPosition: number): PlayerQuestionInfoObj => {
+  const player = getPlayer(playerId);
+
+  if (!player) {
+    throw new Error('Player does not exist');
+  }
+
+  const game = getGameFromGameId(player.gameId);
+
+  if (
+    game.state === Game.LOBBY ||
+    game.state === Game.QUESTION_COUNTDOWN ||
+    game.state === Game.FINAL_RESULTS ||
+    game.state === Game.END
+  ) {
+    throw new Error('Invalid state');
+  }
+
+  if (questionPosition < 1 || questionPosition > game.metadata.questions.length) {
+    throw new Error('Invalid question position');
+  }
+
+  if (game.atQuestion !== questionPosition) {
+    throw new Error('Game currently not at specified question');
+  }
+
+  const quesInfo: PlayerQuestionInfoObj = {};
+  return quesInfo;
+};
+
 export {
   adminQuizGameStart,
   adminQuizGameStatus,
@@ -363,4 +402,5 @@ export {
   adminQuizGameView,
   adminQuizGameJoin,
   playerStatus,
+  playerQuestionInfo,
 };
