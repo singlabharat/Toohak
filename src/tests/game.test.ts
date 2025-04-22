@@ -1,6 +1,5 @@
-import { del, post, get, put, getQuestionFromQuestionId } from '../helper';
-
-// import { getData } from '../dataStore';
+import { del, post, get, put } from '../helper';
+import { OptionObj } from '../interface';
 
 beforeEach(() => {
   del('/v1/clear', {});
@@ -1070,12 +1069,13 @@ describe('adminPlayerSubmission', () => {
       '/v1/admin/auth/register',
       {},
       {
-        email: 'yoobharat@gmail.com',
+        email: 'singlabharat42@gmail.com',
         password: 'Password@1234',
-        nameFirst: 'Brad',
-        nameLast: 'Singlala',
+        nameFirst: 'Bharat',
+        nameLast: 'Singla',
       }
     );
+
     session = userResponse.body.session;
     const quizResponse = post(
       '/v1/admin/quiz',
@@ -1087,7 +1087,7 @@ describe('adminPlayerSubmission', () => {
     );
     quizId = quizResponse.body.quizId;
 
-    const quesResponse = post(
+    post(
       `/v2/admin/quiz/${quizId}/question`,
       { session },
       {
@@ -1104,10 +1104,9 @@ describe('adminPlayerSubmission', () => {
       }
     );
 
-    const quesId = quesResponse.body.questionId;
-
-    answerIds = getQuestionFromQuestionId(quizId, quesId).answerOptions.map(
-      (answer) => answer.answerId
+    const quizDetails = get(`/v2/admin/quiz/${quizId}`, { session });
+    answerIds = quizDetails.body.questions[0].answerOptions.map(
+      (answer: OptionObj) => answer.answerId
     );
 
     const gameResponse = post(
@@ -1136,7 +1135,7 @@ describe('adminPlayerSubmission', () => {
   describe('Success cases', () => {});
 
   describe('Failure Cases', () => {
-    test.only('Player does not exist', () => {
+    test('Player does not exist', () => {
       const { statusCode, body } = put(
         `/v1/player/${playerId + 1}/question/1/answer`,
         {},
@@ -1154,11 +1153,20 @@ describe('adminPlayerSubmission', () => {
       expect(statusCode).toStrictEqual(400);
       expect(body).toStrictEqual({ error: expect.any(String) });
     });
-    test('Invalid answerIds', () => {
+    test('Empty answerIds', () => {
       const { statusCode, body } = put(
         `/v1/player/${playerId}/question/1/answer`,
         {},
         { answerIds: [] }
+      );
+      expect(statusCode).toStrictEqual(400);
+      expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Invalid answerIds', () => {
+      const { statusCode, body } = put(
+        `/v1/player/${playerId}/question/1/answer`,
+        {},
+        { answerIds: [answerIds[0] + 1, answerIds[1] + 1] }
       );
       expect(statusCode).toStrictEqual(400);
       expect(body).toStrictEqual({ error: expect.any(String) });

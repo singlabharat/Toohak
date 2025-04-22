@@ -649,22 +649,19 @@ app.get('/v1/player/:playerid', (req: Request, res: Response) => {
 });
 
 // Server function for adminPlayerSubmission
-app.put(
-  '/v1/player/:playerid/question/:questionposition/results',
-  (req: Request, res: Response) => {
-    const playerId = parseInt(req.params.playerid);
-    const questionposition = parseInt(req.params.questionposition);
-    const answerIds = req.body.answerIds;
-    try {
-      const result = adminPlayerSubmission(playerId, questionposition, answerIds);
-      res.status(200).json(result);
-      saveData();
-    } catch (e) {
-      const error = e.message;
-      return res.status(400).json({ error });
-    }
+app.put('/v1/player/:playerid/question/:questionposition/answer', (req: Request, res: Response) => {
+  const playerId = parseInt(req.params.playerid);
+  const questionposition = parseInt(req.params.questionposition);
+  const answerIds = req.body.answerIds;
+  try {
+    const result = adminPlayerSubmission(playerId, questionposition, answerIds);
+    res.status(200).json(result);
+    saveData();
+  } catch (e) {
+    const error = e.message;
+    return res.status(400).json({ error });
   }
-);
+});
 
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
