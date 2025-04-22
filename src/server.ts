@@ -443,7 +443,7 @@ app.delete('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Re
   }
 });
 
-// server function for adminQuizQuestionDelete
+// server function for adminQuizQuestionDelete v1
 app.delete('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
@@ -464,7 +464,7 @@ app.delete('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Re
   }
 });
 
-// server function for adminQuizQuestionDelete
+// server function for adminQuizQuestionDelete v2
 app.delete('/v2/admin/quiz/:quizId/question/:questionId', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
