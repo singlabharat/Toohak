@@ -6,6 +6,7 @@ import { UserObj, QuestionObj, QuizObj, OptionObj, GameObj, PlayerObj } from './
 import isEmail from 'validator/lib/isEmail';
 import { Game } from './enum';
 import request from 'sync-request-curl';
+import jsSHA from "jssha";
 
 const HUGGINGFACE_API_TOKEN = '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';
 
@@ -120,7 +121,8 @@ const isPasswordValid = (password: string): boolean => {
  */
 const isPasswordCorrect = (email: string, password: string): boolean => {
   const user = data.users.find((user) => user.email === email);
-  return user.password === password;
+  const hashedPassword = hashPassword(password);
+  return user.password === hashedPassword;
 };
 
 /**
@@ -431,6 +433,18 @@ const getPlayer = (playerId: number): PlayerObj | undefined => {
   return player;
 };
 
+/**
+ * function to hash a password using SHA-256.
+ * @param {string} password - The plain text password to hash.
+ * @returns {string} hashed password
+ */
+
+const hashPassword = (password: string): string => {
+  const shaObj = new jsSHA("SHA-256", "TEXT", { encoding: "UTF8" });
+  shaObj.update(password);
+  return shaObj.getHash("HEX");
+};
+
 export {
   getCurrentTime,
   generateSession,
@@ -457,5 +471,6 @@ export {
   generatePlayerName,
   areQuizGamesEnded,
   getPlayer,
-  translateString
+  translateString,
+  hashPassword
 };
