@@ -7,6 +7,7 @@ import {
   PlayerIdObj,
   PlayerObj,
   PlayerStatusObj,
+  PlayerQuestionInfoObj,
   QuestionResultObj,
 } from './interface';
 import { Game, Actions } from './enum';
@@ -437,6 +438,56 @@ const adminPlayerSubmission = (
 };
 
 /**
+ * Get the status of a player that has already joined a game
+ *
+ * @param {number} playerId - Id of the player
+ * @param {number} questionPosition - question that the player wants info of
+ *
+ * @returns {object} PlayerQuestionInfoObj - Info about question
+ */
+const adminPlayerQuestionInfo = (
+  playerId: number,
+  questionPosition: number
+): PlayerQuestionInfoObj => {
+  const player = getPlayer(playerId);
+
+  if (!player) {
+    throw new Error('Player does not exist');
+  }
+
+  const game = getGameFromGameId(player.gameId);
+
+  if (
+    game.state === Game.LOBBY ||
+    game.state === Game.QUESTION_COUNTDOWN ||
+    game.state === Game.FINAL_RESULTS ||
+    game.state === Game.END
+  ) {
+    throw new Error('Invalid state');
+  }
+
+  if (questionPosition < 1 || questionPosition > game.metadata.questions.length) {
+    throw new Error('Invalid question position');
+  }
+
+  if (game.atQuestion !== questionPosition) {
+    throw new Error('Game currently not at specified question');
+  }
+
+  const question = game.metadata.questions[questionPosition - 1];
+  const answers = question.answerOptions.map(({ correct, ...answers }) => answers);
+  const quesInfo: PlayerQuestionInfoObj = {
+    questionId: question.questionId,
+    question: question.question,
+    timeLimit: question.timeLimit,
+    points: question.points,
+    thumbnailUrl: question.thumbnailUrl,
+    answerOptions: answers,
+  };
+  return quesInfo;
+};
+
+/**
  * Get the results for a particular question of the game a player is playing in
  *
  * @param {number} playerId - Id of the player
@@ -492,6 +543,7 @@ export {
   adminQuizGameStateUpdate,
   adminQuizGameView,
   adminQuizGameJoin,
+  adminPlayerQuestionInfo,
   adminPlayerStatus,
   adminPlayerSubmission,
   adminPlayerQuestionResults,

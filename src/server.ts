@@ -42,6 +42,7 @@ import {
   adminQuizGameStateUpdate,
   adminQuizGameView,
   adminQuizGameJoin,
+  adminPlayerQuestionInfo,
   adminPlayerStatus,
   adminPlayerSubmission,
 } from './game';
@@ -442,7 +443,7 @@ app.delete('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Re
   }
 });
 
-// server function for adminQuizQuestionDelete
+// server function for adminQuizQuestionDelete v1
 app.delete('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
@@ -463,7 +464,7 @@ app.delete('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Re
   }
 });
 
-// server function for adminQuizQuestionDelete
+// server function for adminQuizQuestionDelete v2
 app.delete('/v2/admin/quiz/:quizId/question/:questionId', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
@@ -693,6 +694,19 @@ app.post('/v1/admin/quiz/:quizId/question/translate', (req: Request, res: Respon
     const error = e.message;
     if (error.includes('Session')) return res.status(401).json({ error });
     if (error.includes('Quiz')) return res.status(403).json({ error });
+    return res.status(400).json({ error });
+  }
+});
+
+app.get('/v1/player/:playerId/question/:quesPos', (req: Request, res: Response) => {
+  const playerId = parseInt(req.params.playerId);
+  const quesPos = parseInt(req.params.quesPos);
+
+  try {
+    const result = adminPlayerQuestionInfo(playerId, quesPos);
+    res.status(200).json(result);
+  } catch (e) {
+    const error = e.message;
     return res.status(400).json({ error });
   }
 });

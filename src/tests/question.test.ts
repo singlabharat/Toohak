@@ -607,12 +607,12 @@ describe('adminQuizQuestionCreate', () => {
         {
           questionBody: {
             question: 'Who is the Monarch of England?',
-            timeLimit: 200,
+            timeLimit: 10,
             points: 5,
             answerOptions: [
               {
                 answer: 'Prince Charles',
-                correct: false,
+                correct: true,
               },
               {
                 answer: 'Queen Elizabeth',

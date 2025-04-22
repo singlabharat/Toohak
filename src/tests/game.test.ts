@@ -1297,6 +1297,202 @@ describe('adminPlayerSubmission', () => {
   });
 });
 
+describe('adminPlayerQuestionInfo', () => {
+  let session: string;
+  let quizId: number;
+  let gameId: number;
+  let playerId: number;
+  beforeEach(() => {
+    del('/v1/clear', {});
+    const userResponse = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'yumnazaheed@gmail.com',
+        password: 'Password@1234',
+        nameFirst: 'Yumna',
+        nameLast: 'Zaheed',
+      }
+    );
+    session = userResponse.body.session;
+    const quizResponse = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'Test Quiz',
+        description: 'This is a description for a test quiz',
+      }
+    );
+    quizId = quizResponse.body.quizId;
+
+    post(
+      `/v2/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'What is 2 + 2?',
+          timeLimit: 10,
+          points: 5,
+          answerOptions: [
+            { answer: '4', correct: true },
+            { answer: '3', correct: false },
+          ],
+          thumbnailUrl: 'http://example.com/image.jpg',
+        },
+      }
+    );
+    post(
+      `/v2/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'What is the square root of 4?',
+          timeLimit: 10,
+          points: 5,
+          answerOptions: [
+            { answer: '4', correct: false },
+            { answer: '2', correct: true },
+          ],
+          thumbnailUrl: 'http://example.com/image.jpg',
+        },
+      }
+    );
+
+    const gameResponse = post(
+      `/v1/admin/quiz/${quizId}/game/start`,
+      { session },
+      { autoStartNum: 5 }
+    );
+    gameId = gameResponse.body.gameId;
+    const playerRes = post(
+      '/v1/player/join',
+      {},
+      {
+        gameId,
+        playerName: 'Franz',
+      }
+    );
+    playerId = playerRes.body.playerId;
+  });
+  describe('Success Cases', () => {
+    test('Shows info of first question', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      const infoRes = get(`/v1/player/${playerId}/question/1`, {});
+      expect(infoRes.statusCode).toStrictEqual(200);
+      expect(infoRes.body).toStrictEqual({
+        questionId: expect.any(Number),
+        question: 'What is 2 + 2?',
+        timeLimit: 10,
+        points: 5,
+        answerOptions: [
+          { answer: '4', answerId: expect.any(Number), colour: expect.any(String) },
+          { answer: '3', answerId: expect.any(Number), colour: expect.any(String) },
+        ],
+        thumbnailUrl: 'http://example.com/image.jpg',
+      });
+    });
+
+    test('Shows info of second question', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      const infoRes = get(`/v1/player/${playerId}/question/2`, {});
+      expect(infoRes.statusCode).toStrictEqual(200);
+      expect(infoRes.body).toStrictEqual({
+        questionId: expect.any(Number),
+        question: 'What is the square root of 4?',
+        timeLimit: 10,
+        points: 5,
+        answerOptions: [
+          { answer: '4', answerId: expect.any(Number), colour: expect.any(String) },
+          { answer: '2', answerId: expect.any(Number), colour: expect.any(String) },
+        ],
+        thumbnailUrl: 'http://example.com/image.jpg',
+      });
+    });
+  });
+
+  describe('Failure Cases', () => {
+    test('Invalid playerId', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      const infoRes = get(`/v1/player/${playerId + 1}/question/1`, {});
+      expect(infoRes.statusCode).toStrictEqual(400);
+      expect(infoRes.body).toStrictEqual({
+        error: expect.any(String),
+      });
+    });
+
+    test('Invalid question position', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      const infoRes = get(`/v1/player/${playerId}/question/10`, {});
+      expect(infoRes.statusCode).toStrictEqual(400);
+      expect(infoRes.body).toStrictEqual({
+        error: expect.any(String),
+      });
+    });
+
+    test('Game not on specific question', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      const infoRes = get(`/v1/player/${playerId}/question/2`, {});
+      expect(infoRes.statusCode).toStrictEqual(400);
+      expect(infoRes.body).toStrictEqual({
+        error: expect.any(String),
+      });
+    });
+
+    test('Game in invalid state - LOBBY', () => {
+      const infoRes = get(`/v1/player/${playerId}/question/1`, {});
+      expect(infoRes.statusCode).toStrictEqual(400);
+      expect(infoRes.body).toStrictEqual({
+        error: expect.any(String),
+      });
+    });
+
+    test('Game in invalid state - QUESTION_COUNTDOWN', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      const infoRes = get(`/v1/player/${playerId}/question/1`, {});
+      expect(infoRes.statusCode).toStrictEqual(400);
+      expect(infoRes.body).toStrictEqual({
+        error: expect.any(String),
+      });
+    });
+
+    test('Game in invalid state - FINAL_RESULTS', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'GO_TO_FINAL_RESULTS' }
+      );
+      const infoRes = get(`/v1/player/${playerId}/question/2`, {});
+      expect(infoRes.statusCode).toStrictEqual(400);
+      expect(infoRes.body).toStrictEqual({
+        error: expect.any(String),
+      });
+    });
+
+    test('Game in invalid state - END', () => {
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'END' });
+      const infoRes = get(`/v1/player/${playerId}/question/1`, {});
+      expect(infoRes.statusCode).toStrictEqual(400);
+      expect(infoRes.body).toStrictEqual({
+        error: expect.any(String),
+      });
+    });
+  });
+});
+
 /*
 --------------------------------------
 Testing for adminPlayerQuestionResults
