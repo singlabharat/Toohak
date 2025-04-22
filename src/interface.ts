@@ -139,6 +139,7 @@ interface GameObj {
   players: string[];
   atQuestion: number;
   metadata: QuizObj;
+  music: boolean;
 }
 
 interface GameStatusObj {

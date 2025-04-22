@@ -18,4 +18,12 @@ const clear = (): EmptyObj => {
   return {};
 };
 
+/**
+ * Change the status of the music.
+ *
+ * @returns {Object}
+ */
+const changeMusicStatus = (status: string): EmptyObj => {
+  return {}
+} 
 export { clear };
