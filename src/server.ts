@@ -43,6 +43,7 @@ import {
   adminQuizGameView,
   adminQuizGameJoin,
   playerStatus,
+  playerQuestionInfo,
 } from './game';
 
 import { clear } from './other';
@@ -656,6 +657,19 @@ app.post('/v1/admin/quiz/:quizId/question/translate', (req: Request, res: Respon
     const error = e.message;
     if (error.includes('Session')) return res.status(401).json({ error });
     if (error.includes('Quiz')) return res.status(403).json({ error });
+    return res.status(400).json({ error });
+  }
+});
+
+app.get('/v1/player/:playerId/question/:quesPos', (req: Request, res: Response) => {
+  const playerId = parseInt(req.params.playerId);
+  const quesPos = parseInt(req.params.quesPos);
+
+  try {
+    const result = playerQuestionInfo(playerId, quesPos);
+    res.status(200).json(result);
+  } catch (e) {
+    const error = e.message;
     return res.status(400).json({ error });
   }
 });
