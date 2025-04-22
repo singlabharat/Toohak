@@ -105,6 +105,7 @@ interface PlayerObj {
   gameId: number;
   atQuestion: number;
 }
+
 interface PlayerIdObj {
   playerId: number;
 }
@@ -115,6 +116,20 @@ interface PlayerStatusObj {
   atQuestion: number;
 }
 
+interface PlayerQuestionInfoObj {
+  questionId: number;
+  question: string;
+  timeLimit: number;
+  points: number;
+  answerOptions: PlayerOptionObj[];
+  thumbnailUrl?: string;
+}
+
+interface PlayerOptionObj {
+  answerId: number;
+  answer: string;
+  colour: string;
+}
 interface GameObj {
   gameId: number;
   state: Game;
@@ -153,6 +168,7 @@ export {
   PlayerObj,
   PlayerIdObj,
   PlayerStatusObj,
+  PlayerQuestionInfoObj,
   GameObj,
   GameIdObj,
   GameStatusObj,
