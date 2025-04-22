@@ -1,4 +1,5 @@
 import { del, post, get, put } from './wrapper';
+import { OptionObj } from '../interface';
 
 beforeEach(() => {
   del('/v1/clear', {});
