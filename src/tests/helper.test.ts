@@ -746,7 +746,6 @@ describe('hashPassword', () => {
       const hash = hashPassword(password);
       expect(hash).not.toBe(password);
     });
-
   });
 
   describe('failure Cases', () => {

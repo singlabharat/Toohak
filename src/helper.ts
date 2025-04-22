@@ -6,7 +6,7 @@ import { UserObj, QuestionObj, QuizObj, OptionObj, GameObj, PlayerObj } from './
 import isEmail from 'validator/lib/isEmail';
 import { Game } from './enum';
 import request from 'sync-request-curl';
-import jsSHA from "jssha";
+import JsSHA from 'jssha';
 
 const HUGGINGFACE_API_TOKEN = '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';
 
@@ -440,9 +440,9 @@ const getPlayer = (playerId: number): PlayerObj | undefined => {
  */
 
 const hashPassword = (password: string): string => {
-  const shaObj = new jsSHA("SHA-256", "TEXT", { encoding: "UTF8" });
+  const shaObj = new JsSHA('SHA-256', 'TEXT', { encoding: 'UTF8' });
   shaObj.update(password);
-  return shaObj.getHash("HEX");
+  return shaObj.getHash('HEX');
 };
 
 export {
