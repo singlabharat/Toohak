@@ -1286,7 +1286,7 @@ describe('adminPlayerSubmission', () => {
   });
 });
 
-describe('playerQuestionInfo', () => {
+describe('adminPlayerQuestionInfo', () => {
   let session: string;
   let quizId: number;
   let gameId: number;

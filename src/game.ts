@@ -444,7 +444,10 @@ const adminPlayerSubmission = (
  *
  * @returns {object} PlayerQuestionInfoObj - Info about question
  */
-const playerQuestionInfo = (playerId: number, questionPosition: number): PlayerQuestionInfoObj => {
+const adminPlayerQuestionInfo = (
+  playerId: number,
+  questionPosition: number
+): PlayerQuestionInfoObj => {
   const player = getPlayer(playerId);
 
   if (!player) {
@@ -489,7 +492,7 @@ export {
   adminQuizGameStateUpdate,
   adminQuizGameView,
   adminQuizGameJoin,
-  playerQuestionInfo,
+  adminPlayerQuestionInfo,
   adminPlayerStatus,
   adminPlayerSubmission,
 };

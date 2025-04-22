@@ -42,7 +42,7 @@ import {
   adminQuizGameStateUpdate,
   adminQuizGameView,
   adminQuizGameJoin,
-  playerQuestionInfo,
+  adminPlayerQuestionInfo,
   adminPlayerStatus,
   adminPlayerSubmission,
 } from './game';
@@ -703,7 +703,7 @@ app.get('/v1/player/:playerId/question/:quesPos', (req: Request, res: Response) 
   const quesPos = parseInt(req.params.quesPos);
 
   try {
-    const result = playerQuestionInfo(playerId, quesPos);
+    const result = adminPlayerQuestionInfo(playerId, quesPos);
     res.status(200).json(result);
   } catch (e) {
     const error = e.message;
