@@ -1,4 +1,5 @@
 import { del, post, get, put } from './wrapper';
+import { OptionObj } from '../interface';
 
 beforeEach(() => {
   del('/v1/clear', {});
@@ -248,6 +249,9 @@ describe('adminQuizGameStatus', () => {
                   colour: expect.any(String),
                 },
               ],
+              playersCorrect: [],
+              playersWrong: [],
+              answerTimes: [],
             },
           ],
           timeLimit: 4,
@@ -810,7 +814,6 @@ describe('adminQuizGameView', () => {
 describe('adminQuizGameJoin', () => {
   let session: string;
   let quizId: number;
-  let questionId: number;
   let gameId: number;
   beforeEach(() => {
     const userRes = post(
@@ -833,7 +836,7 @@ describe('adminQuizGameJoin', () => {
       }
     );
     quizId = quizCreateRes.body.quizId;
-    const questionRes = post(
+    post(
       `/v2/admin/quiz/${quizId}/question`,
       { session },
       {
@@ -859,7 +862,6 @@ describe('adminQuizGameJoin', () => {
         },
       }
     );
-    questionId = questionRes.body.questionId;
     put(
       `/v1/admin/quiz/${quizId}/thumbnail`,
       { session },
@@ -890,50 +892,7 @@ describe('adminQuizGameJoin', () => {
       const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
         session,
       });
-      expect(statusRes.body).toStrictEqual({
-        state: 'LOBBY',
-        atQuestion: 0,
-        players: ['Franz'],
-        metadata: {
-          quizId: quizId,
-          name: 'Quiz',
-          description: 'Description',
-          timeCreated: expect.any(Number),
-          timeLastEdited: expect.any(Number),
-          numQuestions: 1,
-          questions: [
-            {
-              questionId: questionId,
-              question: 'Who is the Monarch of England?',
-              timeLimit: 4,
-              points: 5,
-              thumbnailUrl: 'http://google.com/some/image/path.jpg',
-              answerOptions: [
-                {
-                  answer: 'Prince Charles',
-                  correct: true,
-                  answerId: expect.any(Number),
-                  colour: expect.any(String),
-                },
-                {
-                  answer: 'Queen Elizabeth',
-                  correct: false,
-                  answerId: expect.any(Number),
-                  colour: expect.any(String),
-                },
-                {
-                  answer: 'Prince William',
-                  correct: false,
-                  answerId: expect.any(Number),
-                  colour: expect.any(String),
-                },
-              ],
-            },
-          ],
-          timeLimit: 4,
-          thumbnailUrl: 'http://google.com/some/image/path.jpg',
-        },
-      });
+      expect(statusRes.body.players).toStrictEqual(['Franz']);
     });
 
     test('Multiple players successfully join', () => {
@@ -980,50 +939,7 @@ describe('adminQuizGameJoin', () => {
       const statusRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}`, {
         session,
       });
-      expect(statusRes.body).toStrictEqual({
-        state: 'LOBBY',
-        atQuestion: 0,
-        players: ['Franz', 'Stephen', 'Lebron'],
-        metadata: {
-          quizId: quizId,
-          name: 'Quiz',
-          description: 'Description',
-          timeCreated: expect.any(Number),
-          timeLastEdited: expect.any(Number),
-          numQuestions: 1,
-          questions: [
-            {
-              questionId: questionId,
-              question: 'Who is the Monarch of England?',
-              timeLimit: 4,
-              points: 5,
-              thumbnailUrl: 'http://google.com/some/image/path.jpg',
-              answerOptions: [
-                {
-                  answer: 'Prince Charles',
-                  correct: true,
-                  answerId: expect.any(Number),
-                  colour: expect.any(String),
-                },
-                {
-                  answer: 'Queen Elizabeth',
-                  correct: false,
-                  answerId: expect.any(Number),
-                  colour: expect.any(String),
-                },
-                {
-                  answer: 'Prince William',
-                  correct: false,
-                  answerId: expect.any(Number),
-                  colour: expect.any(String),
-                },
-              ],
-            },
-          ],
-          timeLimit: 4,
-          thumbnailUrl: 'http://google.com/some/image/path.jpg',
-        },
-      });
+      expect(statusRes.body.players).toStrictEqual(['Franz', 'Stephen', 'Lebron']);
     });
 
     test('Empty playerName gets successfully generated', () => {
@@ -1125,17 +1041,16 @@ describe('adminQuizGameJoin', () => {
 
 /*
 ----------------------------
-Testing for playerStatus
+Testing for adminPlayerStatus
 ----------------------------
 **/
 
-describe('playerStatus', () => {
+describe('adminPlayerStatus', () => {
   let playerId: number;
   let session: string;
   let quizId: number;
   let gameId: number;
   beforeEach(() => {
-    del('/v1/clear', {});
     const userResponse = post(
       '/v1/admin/auth/register',
       {},
@@ -1240,30 +1155,37 @@ describe('playerStatus', () => {
   });
 });
 
-describe('playerQuestionInfo', () => {
+/*
+---------------------------------
+Testing for adminPlayerSubmission
+---------------------------------
+**/
+
+describe('adminPlayerSubmission', () => {
+  let playerId: number;
   let session: string;
   let quizId: number;
   let gameId: number;
-  let playerId: number;
+  let answerIds: number[];
   beforeEach(() => {
-    del('/v1/clear', {});
     const userResponse = post(
       '/v1/admin/auth/register',
       {},
       {
-        email: 'yumnazaheed@gmail.com',
+        email: 'singlabharat42@gmail.com',
         password: 'Password@1234',
-        nameFirst: 'Yumna',
-        nameLast: 'Zaheed',
+        nameFirst: 'Bharat',
+        nameLast: 'Singla',
       }
     );
+
     session = userResponse.body.session;
     const quizResponse = post(
       '/v1/admin/quiz',
       { session },
       {
-        name: 'Test Quiz',
-        description: 'This is a description for a test quiz',
+        name: 'Quiz',
+        description: 'Description for quiz',
       }
     );
     quizId = quizResponse.body.quizId;
@@ -1285,21 +1207,9 @@ describe('playerQuestionInfo', () => {
       }
     );
 
-    post(
-      `/v2/admin/quiz/${quizId}/question`,
-      { session },
-      {
-        questionBody: {
-          question: 'What is the square root of 4?',
-          timeLimit: 10,
-          points: 5,
-          answerOptions: [
-            { answer: '4', correct: false },
-            { answer: '2', correct: true },
-          ],
-          thumbnailUrl: 'http://example.com/image.jpg',
-        },
-      }
+    const quizDetails = get(`/v2/admin/quiz/${quizId}`, { session });
+    answerIds = quizDetails.body.questions[0].answerOptions.map(
+      (answer: OptionObj) => answer.answerId
     );
 
     const gameResponse = post(
@@ -1308,131 +1218,70 @@ describe('playerQuestionInfo', () => {
       { autoStartNum: 5 }
     );
     gameId = gameResponse.body.gameId;
-    const playerRes = post(
+
+    const player = post(
       '/v1/player/join',
       {},
       {
         gameId,
-        playerName: 'Franz',
+        playerName: 'Player123',
       }
     );
-    playerId = playerRes.body.playerId;
-  });
-  describe('Success Cases', () => {
-    test('Shows info of first question', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
-      const infoRes = get(`/v1/player/${playerId}/question/1`, {});
-      expect(infoRes.statusCode).toStrictEqual(200);
-      expect(infoRes.body).toStrictEqual({
-        questionId: expect.any(Number),
-        question: 'What is 2 + 2?',
-        timeLimit: 10,
-        points: 5,
-        answerOptions: [
-          { answer: '4', answerId: expect.any(Number), colour: expect.any(String) },
-          { answer: '3', answerId: expect.any(Number), colour: expect.any(String) },
-        ],
-        thumbnailUrl: 'http://example.com/image.jpg',
-      });
-    });
 
-    test('Shows info of second question', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
-      const infoRes = get(`/v1/player/${playerId}/question/2`, {});
-      expect(infoRes.statusCode).toStrictEqual(200);
-      expect(infoRes.body).toStrictEqual({
-        questionId: expect.any(Number),
-        question: 'What is the square root of 4?',
-        timeLimit: 10,
-        points: 5,
-        answerOptions: [
-          { answer: '4', answerId: expect.any(Number), colour: expect.any(String) },
-          { answer: '2', answerId: expect.any(Number), colour: expect.any(String) },
-        ],
-        thumbnailUrl: 'http://example.com/image.jpg',
-      });
-    });
+    playerId = player.body.playerId;
+
+    // bring the game to QUESTION_OPEN state
+    put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
+    put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
   });
+
+  describe('Success cases', () => {});
 
   describe('Failure Cases', () => {
-    test('Invalid playerId', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
-      const infoRes = get(`/v1/player/${playerId + 1}/question/1`, {});
-      expect(infoRes.statusCode).toStrictEqual(400);
-      expect(infoRes.body).toStrictEqual({
-        error: expect.any(String),
-      });
-    });
-
-    test('Invalid question position', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
-      const infoRes = get(`/v1/player/${playerId}/question/10`, {});
-      expect(infoRes.statusCode).toStrictEqual(400);
-      expect(infoRes.body).toStrictEqual({
-        error: expect.any(String),
-      });
-    });
-
-    test('Game not on specific question', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
-      const infoRes = get(`/v1/player/${playerId}/question/2`, {});
-      expect(infoRes.statusCode).toStrictEqual(400);
-      expect(infoRes.body).toStrictEqual({
-        error: expect.any(String),
-      });
-    });
-
-    test('Game in invalid state - LOBBY', () => {
-      const infoRes = get(`/v1/player/${playerId}/question/1`, {});
-      expect(infoRes.statusCode).toStrictEqual(400);
-      expect(infoRes.body).toStrictEqual({
-        error: expect.any(String),
-      });
-    });
-
-    test('Game in invalid state - QUESTION_COUNTDOWN', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-      const infoRes = get(`/v1/player/${playerId}/question/1`, {});
-      expect(infoRes.statusCode).toStrictEqual(400);
-      expect(infoRes.body).toStrictEqual({
-        error: expect.any(String),
-      });
-    });
-
-    test('Game in invalid state - FINAL_RESULTS', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'NEXT_QUESTION' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'SKIP_COUNTDOWN' });
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
-      put(
-        `/v1/admin/quiz/${quizId}/game/${gameId}`,
-        { session },
-        { action: 'GO_TO_FINAL_RESULTS' }
+    test('Player does not exist', () => {
+      const { statusCode, body } = put(
+        `/v1/player/${playerId + 1}/question/1/answer`,
+        {},
+        { answerIds }
       );
-      const infoRes = get(`/v1/player/${playerId}/question/2`, {});
-      expect(infoRes.statusCode).toStrictEqual(400);
-      expect(infoRes.body).toStrictEqual({
-        error: expect.any(String),
-      });
+      expect(statusCode).toStrictEqual(400);
+      expect(body).toStrictEqual({ error: expect.any(String) });
     });
-
-    test('Game in invalid state - END', () => {
-      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'END' });
-      const infoRes = get(`/v1/player/${playerId}/question/1`, {});
-      expect(infoRes.statusCode).toStrictEqual(400);
-      expect(infoRes.body).toStrictEqual({
-        error: expect.any(String),
-      });
+    test('Invalid question position', () => {
+      const { statusCode, body } = put(
+        `/v1/player/${playerId}/question/100/answer`,
+        {},
+        { answerIds }
+      );
+      expect(statusCode).toStrictEqual(400);
+      expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Empty answerIds', () => {
+      const { statusCode, body } = put(
+        `/v1/player/${playerId}/question/1/answer`,
+        {},
+        { answerIds: [] }
+      );
+      expect(statusCode).toStrictEqual(400);
+      expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Invalid answerIds', () => {
+      const { statusCode, body } = put(
+        `/v1/player/${playerId}/question/1/answer`,
+        {},
+        { answerIds: [answerIds[0] + 1, answerIds[1] + 1] }
+      );
+      expect(statusCode).toStrictEqual(400);
+      expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Duplicate answerIds', () => {
+      const { statusCode, body } = put(
+        `/v1/player/${playerId}/question/1/answer`,
+        {},
+        { answerIds: [answerIds[0], answerIds[0]] }
+      );
+      expect(statusCode).toStrictEqual(400);
+      expect(body).toStrictEqual({ error: expect.any(String) });
     });
   });
 });

@@ -15,9 +15,9 @@ tags:
     description: Iteration 2 routes that leverage work done in iteration 1
   - name: 'Iteration 2 (New)'
     description: Iteration 2 routes that are new
-  - name: "Iteration 3 (Modified)"
+  - name: 'Iteration 3 (Modified)'
     description: Iteration 3 routes are a modification of iteration 1 and iteration 2 routes
-  - name: "Iteration 3 (New)"
+  - name: 'Iteration 3 (New)'
     description: Iteration 3 routes that are a mix of new routes as well as slightly modified routes from iteration 1 and 2
 
 components:
@@ -729,7 +729,7 @@ components:
       properties:
         playerId:
           $ref: '#/components/prim/PlayerId'
-    PlayerStatus:
+    adminPlayerStatus:
       type: object
       properties:
         state:
@@ -993,7 +993,7 @@ paths:
       description: Given a particular quiz, delete a quiz
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 3 (Modified)"
+        - 'Iteration 3 (Modified)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/header/Session'
@@ -1019,7 +1019,7 @@ paths:
       description: Get all of the relevant information about the current quiz including questions
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 3 (Modified)"
+        - 'Iteration 3 (Modified)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/header/Session'
@@ -1102,7 +1102,7 @@ paths:
             - Description is more than 100 characters in length (note: empty strings are OK)
           schema:
             $ref: '#/components/return/Error'
-  
+
   /v1/admin/quiz/{quizid}/thumbnail:
     put:
       summary: Update the quiz thumbnail
@@ -1111,7 +1111,7 @@ paths:
         When this route is called, the timeLastEdited is updated.
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 3 (New)"
+        - 'Iteration 3 (New)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/header/Session'
@@ -1138,7 +1138,7 @@ paths:
             $ref: '#/components/return/Error'
       security:
         - Iteration 3 Session Authentication: []
-  
+
   /v1/admin/quiz/{quizid}/transfer:
     post:
       summary: Transfer the quiz to another owner
@@ -1171,14 +1171,14 @@ paths:
             - Quiz ID refers to a quiz that has a name that is already used by the target user
           schema:
             $ref: '#/components/return/Error'
-  
+
   /v2/admin/quiz/{quizid}/transfer:
     post:
       summary: Transfer the quiz to another owner
       description: Transfer ownership of a quiz to a different user based on their email
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 3 (Modified)"
+        - 'Iteration 3 (Modified)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/header/Session'
@@ -1207,7 +1207,7 @@ paths:
             $ref: '#/components/return/Error'
       security:
         - Iteration 3 Session Authentication: []
-  
+
   /v1/admin/quiz/{quizid}/question:
     post:
       summary: Create quiz question
@@ -1247,7 +1247,7 @@ paths:
             - There are no correct answers
           schema:
             $ref: '#/components/return/Error'
-  
+
   /v2/admin/quiz/{quizid}/question:
     post:
       summary: Create quiz question
@@ -1256,7 +1256,7 @@ paths:
         When this route is called, and a question is created, the timeLastEdited is set as the same as the created time, and the colours of all answers of that question are randomly generated.
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 3 (Modified)"
+        - 'Iteration 3 (Modified)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/header/Session'
@@ -1292,7 +1292,7 @@ paths:
             $ref: '#/components/return/Error'
       security:
         - Iteration 3 Session Authentication: []
-  
+
   /v1/admin/quiz/{quizid}/question/suggestion:
     get:
       summary: Get an LLM-generatied question suggestion.
@@ -1391,7 +1391,7 @@ paths:
             - Question Id does not refer to a valid question within this quiz
           schema:
             $ref: '#/components/return/Error'
-  
+
   /v2/admin/quiz/{quizid}/question/{questionid}:
     put:
       summary: Update quiz question
@@ -1400,7 +1400,7 @@ paths:
         When this route is called, the last edited time is updated, and the colours of all answers of that question are randomly generated.
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 3 (Modified)"
+        - 'Iteration 3 (Modified)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/path/QuestionId'
@@ -1443,7 +1443,7 @@ paths:
       description: Delete a particular question from a quiz
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 3 (Modified)"
+        - 'Iteration 3 (Modified)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/path/QuestionId'
@@ -1470,7 +1470,7 @@ paths:
             $ref: '#/components/return/Error'
       security:
         - Iteration 3 Session Authentication: []
-  
+
   /v1/admin/quiz/{quizid}/question/{questionid}/move:
     put:
       summary: Move a quiz question
@@ -1506,10 +1506,6 @@ paths:
             - NewPosition is the position of the current question
           schema:
             $ref: '#/components/return/Error'
-        
-
-
-
 
   /v1/admin/quiz/{quizid}/games:
     get:
@@ -1520,7 +1516,7 @@ paths:
         - Inactive games are games in the END state.
       tags:
         # - "By Topic: Quiz Management"
-        - "Iteration 3 (New)"
+        - 'Iteration 3 (New)'
       parameters:
         - $ref: '#/components/header/Session'
         - $ref: '#/components/path/QuizId'
@@ -1539,14 +1535,14 @@ paths:
             $ref: '#/components/return/Error'
       security:
         - Iteration 3 Session Authentication: []
-      
+
   /v1/admin/quiz/{quizid}/game/start:
     post:
       summary: Start a new game for a quiz
       description: This _copies_ the quiz, so that any edits whilst a game is running does not affect active game
       tags:
         # - "By Topic: Game Management"
-        - "Iteration 3 (New)"
+        - 'Iteration 3 (New)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/header/Session'
@@ -1580,7 +1576,7 @@ paths:
       description: Update the state of a particular quiz game by sending an action command
       tags:
         # - "By Topic: Game Management"
-        - "Iteration 3 (New)"
+        - 'Iteration 3 (New)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/path/GameId'
@@ -1614,7 +1610,7 @@ paths:
       description: Get the status of a particular quiz game
       tags:
         # - "By Topic: Game Management"
-        - "Iteration 3 (New)"
+        - 'Iteration 3 (New)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/path/GameId'
@@ -1640,14 +1636,14 @@ paths:
             $ref: '#/components/return/Error'
       security:
         - Iteration 3 Session Authentication: []
-      
+
   /v1/admin/quiz/{quizid}/game/{gameid}/results:
     get:
       summary: Get quiz game final results
       description: Get the final results for all players for a completed quiz game
       tags:
         # - "By Topic: Game Management"
-        - "Iteration 3 (New)"
+        - 'Iteration 3 (New)'
       parameters:
         - $ref: '#/components/path/QuizId'
         - $ref: '#/components/path/GameId'
@@ -1727,7 +1723,7 @@ paths:
       description: |
         If the name entered is an empty string, a name must be randomly generated that conforms to the structure "[5 letters][3 numbers]" (e.g. valid123, ifjru483, ofijr938) where there are no repetitions of numbers or characters within the same name
       tags:
-        - "Iteration 3 (New)"
+        - 'Iteration 3 (New)'
         # - "By Topic: Playing a game"
       parameters:
         - $ref: '#/components/body/PlayerJoin'
@@ -1751,14 +1747,14 @@ paths:
       description: Get the status of a guest player that has already joined a game
       tags:
         # - "By Topic: Playing a game"
-        - "Iteration 3 (New)"
+        - 'Iteration 3 (New)'
       parameters:
         - $ref: '#/components/path/PlayerId'
       responses:
         200:
           description: OK
           schema:
-            $ref: '#/components/return/PlayerStatus'
+            $ref: '#/components/return/adminPlayerStatus'
         400:
           description: |
             If any of the following are true:
@@ -1771,7 +1767,7 @@ paths:
       description: Get the information about a question that the guest player is on. Question position starts at 1
       tags:
         # - "By Topic: Playing a game"
-        - "Iteration 3 (New)"
+        - 'Iteration 3 (New)'
       parameters:
         - $ref: '#/components/path/PlayerId'
         - $ref: '#/components/path/QuestionPosition'
@@ -1797,7 +1793,7 @@ paths:
         Note: An answer can be re-submitted once first selection is made, as long as game is in the right state
       tags:
         # - "By Topic: Playing a game"
-        - "Iteration 3 (New)"
+        - 'Iteration 3 (New)'
       parameters:
         - $ref: '#/components/body/PlayerQuestionAnswer'
         - $ref: '#/components/path/PlayerId'
@@ -1825,7 +1821,7 @@ paths:
       description: Get the results for a particular question of the game a player is playing in. Question position starts at 1
       tags:
         # - "By Topic: Playing a game"
-        - "Iteration 3 (New)"
+        - 'Iteration 3 (New)'
       parameters:
         - $ref: '#/components/path/PlayerId'
         - $ref: '#/components/path/QuestionPosition'
@@ -1849,7 +1845,7 @@ paths:
       description: Get the final results for a whole game a player is playing in
       tags:
         # - "By Topic: Playing a game"
-        - "Iteration 3 (New)"
+        - 'Iteration 3 (New)'
       parameters:
         - $ref: '#/components/path/PlayerId'
       responses:

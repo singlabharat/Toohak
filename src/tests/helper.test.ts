@@ -471,6 +471,9 @@ describe('Helper Functions', () => {
               colour: expect.any(String),
             },
           ],
+          playersCorrect: [],
+          playersWrong: [],
+          answerTimes: [],
           thumbnailUrl: 'http://google.com/some/image/path.jpg',
         });
       });
@@ -656,6 +659,9 @@ describe('Helper Functions', () => {
                     colour: expect.any(String),
                   },
                 ],
+                playersCorrect: [],
+                playersWrong: [],
+                answerTimes: [],
               },
             ],
             timeLimit: 4,

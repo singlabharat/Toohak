@@ -42,8 +42,9 @@ import {
   adminQuizGameStateUpdate,
   adminQuizGameView,
   adminQuizGameJoin,
-  playerStatus,
   playerQuestionInfo,
+  adminPlayerStatus,
+  adminPlayerSubmission,
 } from './game';
 
 import { clear } from './other';
@@ -443,6 +444,27 @@ app.delete('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Re
 });
 
 // server function for adminQuizQuestionDelete
+app.delete('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Response) => {
+  const session = req.headers.session as string;
+  const quizId = parseInt(req.params.quizId);
+  const questionId = parseInt(req.params.questionId);
+
+  try {
+    adminQuizQuestionDelete(session, quizId, questionId);
+    res.status(200).json({});
+    saveData();
+  } catch (e) {
+    if (e.message.includes('Session')) {
+      res.status(401).json({ error: e.message });
+    } else if (e.message.includes('Quiz') || e.message.includes('owner')) {
+      res.status(403).json({ error: e.message });
+    } else {
+      res.status(400).json({ error: e.message });
+    }
+  }
+});
+
+// server function for adminQuizQuestionDelete
 app.delete('/v2/admin/quiz/:quizId/question/:questionId', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
@@ -636,7 +658,22 @@ app.get('/v1/player/:playerid', (req: Request, res: Response) => {
   const player = parseInt(req.params.playerid);
 
   try {
-    const result = playerStatus(player);
+    const result = adminPlayerStatus(player);
+    res.status(200).json(result);
+    saveData();
+  } catch (e) {
+    const error = e.message;
+    return res.status(400).json({ error });
+  }
+});
+
+// Server function for adminPlayerSubmission
+app.put('/v1/player/:playerid/question/:questionposition/answer', (req: Request, res: Response) => {
+  const playerId = parseInt(req.params.playerid);
+  const questionposition = parseInt(req.params.questionposition);
+  const answerIds = req.body.answerIds;
+  try {
+    const result = adminPlayerSubmission(playerId, questionposition, answerIds);
     res.status(200).json(result);
     saveData();
   } catch (e) {
