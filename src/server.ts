@@ -720,7 +720,7 @@ app.post('/v1/change/music/status/:gameId', (req: Request, res: Response) => {
     res.status(200).json(result);
   } catch (e) {
     const error = e.message;
-    if (error.includes('Game')) return res.status(400).json({ error });
+    if (error.includes('Game')) return res.status(403).json({ error });
     return res.status(400).json({ error });
   }
 });

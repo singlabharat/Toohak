@@ -35,8 +35,8 @@ const changeMusicStatus = (gameId: number, status: string): MusicStatusObj => {
   if (game.music.toLowerCase() === status) {
     throw new Error(`Music already in ${status} state`);
   }
-  if (status === 'on') game.music = 'Off';
-  else game.music = 'On';
+  if (status === 'on') game.music = 'On';
+  else game.music = 'Off';
   return {
     gameId: gameId,
     music: game.music,
