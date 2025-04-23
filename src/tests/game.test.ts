@@ -2255,3 +2255,226 @@ describe('adminGameFinalResults', () => {
     });
   });
 });
+
+describe('adminPlayerFinalResults', () => {
+  let playerId1: number;
+  let playerId2: number;
+  let session: string;
+  let quizId: number;
+  let questionId1: number;
+  let questionId2: number;
+  let gameId: number;
+  let answerIds1: number[];
+  let correctAnswerIds1: number[];
+  let correctAnswerIds2: number[];
+
+  beforeEach(() => {
+    const userResponse = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'vidumini@gmail.com',
+        password: 'Password@1234',
+        nameFirst: 'Vidumini',
+        nameLast: 'Malalagama',
+      }
+    );
+
+    session = userResponse.body.session;
+    const quizResponse = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'Quiz',
+        description: 'Description for quiz',
+      }
+    );
+    quizId = quizResponse.body.quizId;
+
+    const questionRes1 = post(
+      `/v2/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'What is 2 + 2?',
+          timeLimit: 10,
+          points: 5,
+          answerOptions: [
+            { answer: '4', correct: true },
+            { answer: '3', correct: false },
+          ],
+          thumbnailUrl: 'http://example.com/image.jpg',
+        },
+      }
+    );
+
+    questionId1 = questionRes1.body.questionId;
+
+    const questionRes2 = post(
+      `/v2/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'Select all mammals in the following:',
+          timeLimit: 10,
+          points: 5,
+          answerOptions: [
+            { answer: 'crocodile', correct: false },
+            { answer: 'lizard', correct: false },
+            { answer: 'whale', correct: true },
+            { answer: 'dolphin', correct: true },
+          ],
+          thumbnailUrl: 'http://example.com/image2.jpg',
+        },
+      }
+    );
+
+    questionId2 = questionRes2.body.questionId;
+
+    const quizDetails = get(`/v2/admin/quiz/${quizId}`, { session });
+
+    answerIds1 = quizDetails.body.questions[0].answerOptions.map(
+      (answer: OptionObj) => answer.answerId
+    );
+
+    correctAnswerIds1 = quizDetails.body.questions[0].answerOptions
+      .filter((answer: OptionObj) => answer.correct)
+      .map((answer: OptionObj) => answer.answerId);
+
+    correctAnswerIds2 = quizDetails.body.questions[1].answerOptions
+      .filter((answer: OptionObj) => answer.correct)
+      .map((answer: OptionObj) => answer.answerId);
+
+    const gameResponse = post(
+      `/v1/admin/quiz/${quizId}/game/start`,
+      { session },
+      { autoStartNum: 5 }
+    );
+    gameId = gameResponse.body.gameId;
+
+    const player1 = post(
+      '/v1/player/join',
+      {},
+      {
+        gameId,
+        playerName: 'Player 1',
+      }
+    );
+
+    playerId1 = player1.body.playerId;
+
+    const player2 = post(
+      '/v1/player/join',
+      {},
+      {
+        gameId,
+        playerName: 'Player 2',
+      }
+    );
+
+    playerId2 = player2.body.playerId;
+  });
+
+  describe('Success cases', () => {
+    test('Correctly shows final results', () => {
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'NEXT_QUESTION' }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'SKIP_COUNTDOWN' }
+      );
+
+      put(
+        `/v1/player/${playerId1}/question/1/answer`,
+        {},
+        { answerIds: correctAnswerIds1 }
+      );
+      put(
+        `/v1/player/${playerId2}/question/1/answer`,
+        {},
+        { answerIds: answerIds1 }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'GO_TO_ANSWER' }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'NEXT_QUESTION' }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'SKIP_COUNTDOWN' }
+      );
+
+      put(
+        `/v1/player/${playerId1}/question/2/answer`,
+        {},
+        { answerIds: correctAnswerIds2 }
+      );
+      put(
+        `/v1/player/${playerId2}/question/2/answer`,
+        {},
+        { answerIds: correctAnswerIds2 }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'GO_TO_ANSWER' }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: 'GO_TO_FINAL_RESULTS' }
+      );
+
+      const finalRes = get(`/v1/player/${playerId1}/results`, {});
+      expect(finalRes.statusCode).toStrictEqual(200);
+      expect(finalRes.body).toStrictEqual({
+        usersRankedByScore: [
+          {
+            playerName: 'Player 1',
+            score: expect.any(Number),
+          },
+          {
+            playerName: 'Player 2',
+            score: expect.any(Number),
+          },
+        ],
+        questionResults: [
+          {
+            questionId: questionId1,
+            playersCorrect: ['Player 1'],
+            averageAnswerTime: expect.any(Number),
+            percentCorrect: expect.any(Number),
+          },
+          {
+            questionId: questionId2,
+            playersCorrect: ['Player 1', 'Player 2'],
+            averageAnswerTime: expect.any(Number),
+            percentCorrect: expect.any(Number),
+          },
+        ],
+      });
+    });
+  });
+  describe('Failure cases', () => {
+    test('Player ID does not exist', () => {
+      const finalRes = get(`/v1/player/${playerId2 + 1}/results`, {});
+      expect(finalRes.statusCode).toStrictEqual(400);
+      expect(finalRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Game not in FINAL_RESULTS state', () => {
+      const finalRes = get(`/v1/player/${playerId2}/results`, {});
+      expect(finalRes.statusCode).toStrictEqual(400);
+      expect(finalRes.body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
+});

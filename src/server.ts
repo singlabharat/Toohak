@@ -47,6 +47,7 @@ import {
   adminPlayerSubmission,
   adminPlayerQuestionResults,
   adminGameFinalResults,
+  adminPlayerFinalResults,
 } from './game';
 
 import { clear } from './other';
@@ -807,6 +808,18 @@ app.get(
     }
   }
 );
+
+// Server function for adminPlayerFinalResults
+app.get('/v1/player/:playerid/results', (req: Request, res: Response) => {
+  const playerId = parseInt(req.params.playerid);
+  try {
+    const result = adminPlayerFinalResults(playerId);
+    res.status(200).json(result);
+  } catch (e) {
+    const error = e.message;
+    return res.status(400).json({ error });
+  }
+});
 
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
