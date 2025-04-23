@@ -1998,7 +1998,13 @@ describe("adminGameFinalResults", () => {
   let playerId2: number;
   let session: string;
   let quizId: number;
+  let questionId1: number;
+  let questionId2: number;
   let gameId: number;
+  let answerIds1: number[];
+  let correctAnswerIds1: number[];
+  let answerIds2: number[];
+  let correctAnswerIds2: number[];
 
   beforeEach(() => {
     const userResponse = post(
@@ -2011,6 +2017,7 @@ describe("adminGameFinalResults", () => {
         nameLast: "Malalagama",
       }
     );
+
     session = userResponse.body.session;
     const quizResponse = post(
       "/v1/admin/quiz",
@@ -2022,7 +2029,7 @@ describe("adminGameFinalResults", () => {
     );
     quizId = quizResponse.body.quizId;
 
-    post(
+    const questionRes1 = post(
       `/v2/admin/quiz/${quizId}/question`,
       { session },
       {
@@ -2039,7 +2046,9 @@ describe("adminGameFinalResults", () => {
       }
     );
 
-    post(
+    questionId1 = questionRes1.body.questionId;
+
+    const questionRes2 = post(
       `/v2/admin/quiz/${quizId}/question`,
       { session },
       {
@@ -2057,6 +2066,26 @@ describe("adminGameFinalResults", () => {
         },
       }
     );
+
+    questionId2 = questionRes2.body.questionId;
+
+    const quizDetails = get(`/v2/admin/quiz/${quizId}`, { session });
+
+    answerIds1 = quizDetails.body.questions[0].answerOptions.map(
+      (answer: OptionObj) => answer.answerId
+    );
+
+    correctAnswerIds1 = quizDetails.body.questions[0].answerOptions
+      .filter((answer: OptionObj) => answer.correct)
+      .map((answer: OptionObj) => answer.answerId);
+
+    answerIds2 = quizDetails.body.questions[1].answerOptions.map(
+      (answer: OptionObj) => answer.answerId
+    );
+
+    correctAnswerIds2 = quizDetails.body.questions[1].answerOptions
+      .filter((answer: OptionObj) => answer.correct)
+      .map((answer: OptionObj) => answer.answerId);
 
     const gameResponse = post(
       `/v1/admin/quiz/${quizId}/game/start`,
@@ -2085,11 +2114,100 @@ describe("adminGameFinalResults", () => {
       }
     );
 
-    playerId2 = player1.body.playerId;
+    playerId2 = player2.body.playerId;
   });
 
   describe("Success cases", () => {
-    test("", () => {});
+    test("Correctly shows final results", () => {
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: "NEXT_QUESTION" }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: "SKIP_COUNTDOWN" }
+      );
+
+      const player1Submit1 = put(
+        `/v1/player/${playerId1}/question/1/answer`,
+        {},
+        { answerId: correctAnswerIds1 }
+      );
+      const player2Submit1 = put(
+        `/v1/player/${playerId2}/question/1/answer`,
+        {},
+        { answerId: answerIds1 }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: "GO_TO_ANSWER" }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: "NEXT_QUESTION" }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: "SKIP_COUNTDOWN" }
+      );
+
+      const player1Submit2 = put(
+        `/v1/player/${playerId1}/question/1/answer`,
+        {},
+        { answerId: correctAnswerIds2 }
+      );
+      const player2Submit2 = put(
+        `/v1/player/${playerId2}/question/1/answer`,
+        {},
+        { answerId: correctAnswerIds2 }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: "GO_TO_ANSWER" }
+      );
+      put(
+        `/v1/admin/quiz/${quizId}/game/${gameId}`,
+        { session },
+        { action: "GO_TO_FINAL_RESULTS" }
+      );
+
+      const finalRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}/results`, {
+        session,
+      });
+      expect(finalRes.statusCode).toStrictEqual(200);
+      expect(finalRes.body).toStrictEqual({
+        usersRankedByScore: [
+          {
+            playerName: "Player 1",
+            score: expect.any(Number),
+          },
+          {
+            playerName: "Player 2",
+            score: expect.any(Number),
+          },
+        ],
+        questionResults: [
+          {
+            questionId: questionId1,
+            playersCorrect: ["Player 1"],
+            averageAnswerTime: expect.any(Number),
+            percentCorrect: expect.any(Number),
+          },
+          {
+            questionId: questionId2,
+            playersCorrect: ["Player 1", "Player 2"],
+            averageAnswerTime: expect.any(Number),
+            percentCorrect: expect.any(Number),
+          },
+        ],
+      });
+    });
   });
   describe("Failure cases", () => {
     test("Game ID does not refer to valid game within this quiz", () => {
