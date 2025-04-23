@@ -1945,5 +1945,77 @@ describe('adminQuizQuestionTranslate', () => {
       ]);
       expect(statusCode).toBe(200);
     });
+    test('succesfully translate the questions into spanish', () => {
+      const { body, statusCode } = post(
+        `/v1/admin/quiz/${quizId}/question/translate`,
+        {
+          session: session,
+        },
+        { language: 'spanish' }
+      );
+      expect(body).toStrictEqual([
+        {
+          questionId: quesId,
+          question: expect.any(String),
+          timeLimit: 4,
+          points: 5,
+          answerTimes: [],
+          playersCorrect: [],
+          playersWrong: [],
+          answerOptions: [
+            {
+              answerId: 0,
+              answer: expect.any(String),
+              colour: expect.any(String),
+              correct: true,
+            },
+            {
+              answerId: 1,
+              answer: expect.any(String),
+              colour: expect.any(String),
+              correct: false,
+            },
+          ],
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
+        },
+      ]);
+      expect(statusCode).toBe(200);
+    });
+    test('succesfully translate the questions into german', () => {
+      const { body, statusCode } = post(
+        `/v1/admin/quiz/${quizId}/question/translate`,
+        {
+          session: session,
+        },
+        { language: 'german' }
+      );
+      expect(body).toStrictEqual([
+        {
+          questionId: quesId,
+          question: expect.any(String),
+          timeLimit: 4,
+          points: 5,
+          answerTimes: [],
+          playersCorrect: [],
+          playersWrong: [],
+          answerOptions: [
+            {
+              answerId: 0,
+              answer: expect.any(String),
+              colour: expect.any(String),
+              correct: true,
+            },
+            {
+              answerId: 1,
+              answer: expect.any(String),
+              colour: expect.any(String),
+              correct: false,
+            },
+          ],
+          thumbnailUrl: 'http://google.com/some/image/path.jpg',
+        },
+      ]);
+      expect(statusCode).toBe(200);
+    });
   });
 });
