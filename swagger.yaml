@@ -1748,7 +1748,7 @@ paths:
                 $ref: '#/components/prim/GameId'
               music:
                 type: string
-                example: 'Off'
+                example: 'On'
         400:
           description: |
             If any of the following are true:

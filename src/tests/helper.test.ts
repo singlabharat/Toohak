@@ -12,7 +12,7 @@ import {
   isQuestionValid,
   getQuestionFromQuestionId,
   isNewPositionValid,
-  // generateQuestion,
+  generateQuestion,
   checkThumbnail,
   userOwnsQuiz,
   isAlphaNumSpace,
@@ -25,8 +25,9 @@ import {
 import { clear } from '../other';
 import { adminQuizCreate, adminQuizThumbnailUpdate } from '../quiz';
 import { adminQuizQuestionCreate } from '../question';
-import { adminQuizGameStart, adminQuizGameStateUpdate, adminQuizGameJoin } from '../game';
+import { adminQuizGameStart, adminQuizGameStateUpdate } from '../game';
 import { Actions } from '../enum';
+import { playerGameJoin } from '../player';
 
 beforeEach(() => {
   clear();
@@ -549,23 +550,23 @@ describe('Helper Functions', () => {
       });
     });
   });
-  //   describe('generateQuestion', () => {
-  //     describe('Success cases', () => {
-  //       test('Check correct return type', () => {
-  //         expect(generateQuestion('Roman Mythology', 'A quiz on Roman gods')).toStrictEqual(
-  //           expect.any(String)
-  //         );
-  //       });
-  //       test('Check if question is within length limits', () => {
-  //         const question = generateQuestion(
-  //           'Space Exploration',
-  //           'A quiz on space missions and astronauts'
-  //         );
-  //         expect(question.length).toBeGreaterThanOrEqual(5);
-  //         expect(question.length).toBeLessThanOrEqual(50);
-  //       });
-  //     });
-  //   });
+  describe('generateQuestion', () => {
+    describe('Success cases', () => {
+      test('Check correct return type', () => {
+        expect(generateQuestion('Roman Mythology', 'A quiz on Roman gods')).toStrictEqual(
+          expect.any(String)
+        );
+      });
+      test('Check if question is within length limits', () => {
+        const question = generateQuestion(
+          'Space Exploration',
+          'A quiz on space missions and astronauts'
+        );
+        expect(question.length).toBeGreaterThanOrEqual(5);
+        expect(question.length).toBeLessThanOrEqual(50);
+      });
+    });
+  });
 
   describe('isAlphaNumSpace', () => {
     describe('Success Cases', () => {
@@ -705,7 +706,7 @@ describe('Helper Functions', () => {
       adminQuizThumbnailUpdate(session, quizId, 'http://google.com/some/image/path.jpg');
       const game = adminQuizGameStart(session, quizId, 5);
       gameId = game.gameId;
-      adminQuizGameJoin('Franz', gameId);
+      playerGameJoin('Franz', gameId);
     });
 
     describe('Success Case', () => {

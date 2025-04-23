@@ -174,7 +174,6 @@ const adminQuizQuestionMove = (
 
   const oldIndex = quiz.questions.indexOf(question);
   quiz.questions.splice(oldIndex, 1);
-  if (newPosition < oldIndex) newPosition--;
   quiz.questions.splice(newPosition, 0, question);
   quiz.timeLastEdited = getCurrentTime();
 
