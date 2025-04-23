@@ -2,7 +2,16 @@
  */
 
 import { getData } from './dataStore';
-import { UserObj, QuestionObj, QuizObj, OptionObj, GameObj, PlayerObj } from './interface';
+import {
+  UserObj,
+  QuestionObj,
+  QuizObj,
+  OptionObj,
+  GameObj,
+  PlayerObj,
+  PlayerFinalScoreObj,
+  QuestionResultObj,
+} from './interface';
 import isEmail from 'validator/lib/isEmail';
 import { Game } from './enum';
 import request from 'sync-request-curl';
@@ -249,7 +258,11 @@ const isQuestionValid = (
  */
 const checkThumbnail = (thumbnail: string): boolean => {
   thumbnail = thumbnail.trim().toLowerCase();
-  if (!thumbnail.endsWith('jpg') && !thumbnail.endsWith('jpeg') && !thumbnail.endsWith('png')) {
+  if (
+    !thumbnail.endsWith('jpg') &&
+    !thumbnail.endsWith('jpeg') &&
+    !thumbnail.endsWith('png')
+  ) {
     return false;
   }
   if (!thumbnail.startsWith('http://') && !thumbnail.startsWith('https://')) {
@@ -272,7 +285,10 @@ const getUserFromEmail = (email: string): UserObj => {
  * @param {number} quesId
  * @returns {QuestionObj | undefined}
  */
-const getQuestionFromQuestionId = (quizId: number, quesId: number): QuestionObj | undefined => {
+const getQuestionFromQuestionId = (
+  quizId: number,
+  quesId: number
+): QuestionObj | undefined => {
   const quiz = getQuizFromQuizId(quizId);
   return quiz.questions.find((ques) => ques.questionId === quesId);
 };
@@ -283,10 +299,20 @@ const getQuestionFromQuestionId = (quizId: number, quesId: number): QuestionObj 
  * @param {number} newPosition
  * @returns {boolean}
  */
-const isNewPositionValid = (quizId: number, quesId: number, newPosition: number): boolean => {
+const isNewPositionValid = (
+  quizId: number,
+  quesId: number,
+  newPosition: number
+): boolean => {
   const quiz = getQuizFromQuizId(quizId);
-  const quesPosition = quiz.questions.findIndex((ques) => ques.questionId === quesId);
-  if (quesPosition === -1 || newPosition < 0 || newPosition > quiz.questions.length - 1) {
+  const quesPosition = quiz.questions.findIndex(
+    (ques) => ques.questionId === quesId
+  );
+  if (
+    quesPosition === -1 ||
+    newPosition < 0 ||
+    newPosition > quiz.questions.length - 1
+  ) {
     return false;
   }
   if (quesPosition === newPosition) return false;
@@ -299,17 +325,21 @@ const isNewPositionValid = (quizId: number, quesId: number, newPosition: number)
  * @returns {string} question
  */
 const generateQuestion = (title: string, description: string): string => {
-  const res = request('POST', 'https://api-inference.huggingface.co/models/google/flan-t5-large', {
-    headers: {
-      Authorization: `Bearer ${HUGGINGFACE_API_TOKEN}`,
-      'Content-Type': 'application/json',
-    },
-    json: {
-      inputs: `Generate one relevant question on the topic "${title}"
+  const res = request(
+    'POST',
+    'https://api-inference.huggingface.co/models/google/flan-t5-large',
+    {
+      headers: {
+        Authorization: `Bearer ${HUGGINGFACE_API_TOKEN}`,
+        'Content-Type': 'application/json',
+      },
+      json: {
+        inputs: `Generate one relevant question on the topic "${title}"
       based on the description "${description}".
       The question must strictly be shorter than 50 letters.`,
-    },
-  });
+      },
+    }
+  );
 
   const question = JSON.parse(res.body as string)[0].generated_text.trim();
   if (question.length >= 5 && question.length <= 50) return question;
@@ -565,6 +595,63 @@ const goToEndGame = (gameId: number) => {
 
   clearGameTimer(gameId);
   game.state = Game.END;
+}
+
+/*
+ * function to rank users by scores
+ * @param {number} gameId - The game id
+ * @returns {object[]} PlayerFinalScoreObj - array of player results
+ */
+
+const rankUsers = (gameId: number): PlayerFinalScoreObj[] => {
+  const game = getGameFromGameId(gameId);
+  // get players
+  const usersRankedByScore = [];
+  for (const nameGame of game.players) {
+    for (const nameData of data.players) {
+      if (nameData.playerName === nameGame) {
+        const player: PlayerFinalScoreObj = {
+          playerName: nameGame,
+          score: nameData.score,
+        };
+        usersRankedByScore.push(player);
+      }
+    }
+  }
+  // rank players
+  usersRankedByScore.sort((a, b) => b.score - a.score);
+  return usersRankedByScore;
+};
+
+/**
+ * function to rank users by scores
+ * @param {object} question QuestionObj - question object
+ * @returns {object} QuestionResultObj - question results
+ */
+
+const createQuesResult = (question: QuestionObj): QuestionResultObj => {
+  const totalPlayers =
+    question.playersCorrect.length + question.playersWrong.length;
+  const answerTimesSum = question.answerTimes.reduce(
+    (sum, time) => sum + time,
+    0
+  );
+  const averageAnswerTime =
+    question.answerTimes.length > 0
+      ? Math.round(answerTimesSum / question.answerTimes.length)
+      : 0;
+  const percentCorrect =
+    totalPlayers > 0
+      ? Math.round((question.playersCorrect.length / totalPlayers) * 100)
+      : 0;
+
+  const quesRes: QuestionResultObj = {
+    questionId: question.questionId,
+    playersCorrect: question.playersCorrect,
+    averageAnswerTime,
+    percentCorrect,
+  };
+  return quesRes;
 };
 
 export {
@@ -600,4 +687,6 @@ export {
   goToFinalResultsState,
   goToEndGame,
   skipCountdownState,
+  rankUsers,
+  createQuesResult,
 };

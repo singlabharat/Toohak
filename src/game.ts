@@ -9,6 +9,7 @@ import {
   PlayerStatusObj,
   PlayerQuestionInfoObj,
   QuestionResultObj,
+  GameFinalResultObj,
 } from './interface';
 import { Game, Actions } from './enum';
 import {
@@ -27,6 +28,8 @@ import {
   goToFinalResultsState,
   skipCountdownState,
   goToEndGame,
+  rankUsers,
+  createQuesResult,
 } from './helper';
 
 /**
@@ -39,7 +42,11 @@ import {
  * @returns {object} - an object containing the gameId
  */
 
-const adminQuizGameStart = (session: string, quizId: number, autoStartNum: number): GameIdObj => {
+const adminQuizGameStart = (
+  session: string,
+  quizId: number,
+  autoStartNum: number
+): GameIdObj => {
   const data = getData();
   const user = getUser(session);
 
@@ -96,7 +103,11 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
  *
  * @returns {object} GameStatusObj - Info about the current game
  */
-const adminQuizGameStatus = (session: string, quizId: number, gameId: number): GameStatusObj => {
+const adminQuizGameStatus = (
+  session: string,
+  quizId: number,
+  gameId: number
+): GameStatusObj => {
   const user = getUser(session);
   if (!user) {
     throw new Error('Session invalid');
@@ -110,7 +121,9 @@ const adminQuizGameStatus = (session: string, quizId: number, gameId: number): G
   }
 
   const data = getData();
-  const game = data.games.find((game) => game.gameId === gameId && game.metadata.quizId === quizId);
+  const game = data.games.find(
+    (game) => game.gameId === gameId && game.metadata.quizId === quizId
+  );
   if (!game) {
     throw new Error('Game does not exist');
   }
@@ -213,11 +226,15 @@ const adminQuizGameView = (
   }
 
   const activeGames = data.games
-    .filter((game) => game.metadata.quizId === quizId && game.state !== Game.END)
+    .filter(
+      (game) => game.metadata.quizId === quizId && game.state !== Game.END
+    )
     .map((game) => game.gameId);
 
   const inactiveGames = data.games
-    .filter((game) => game.metadata.quizId === quizId && game.state === Game.END)
+    .filter(
+      (game) => game.metadata.quizId === quizId && game.state === Game.END
+    )
     .map((game) => game.gameId);
 
   return { activeGames, inactiveGames };
@@ -358,14 +375,18 @@ const adminPlayerSubmission = (
   const wasWrong = question.playersWrong.includes(player.playerName);
 
   if (isCorrect) {
-    question.playersWrong = question.playersWrong.filter((name) => name !== player.playerName);
+    question.playersWrong = question.playersWrong.filter(
+      (name) => name !== player.playerName
+    );
     if (!wasCorrect) {
       question.playersCorrect.push(player.playerName);
       const scalingFactor = 1 / question.playersCorrect.length;
       player.score += Math.round(question.points * scalingFactor);
     }
   } else {
-    question.playersCorrect = question.playersCorrect.filter((name) => name !== player.playerName);
+    question.playersCorrect = question.playersCorrect.filter(
+      (name) => name !== player.playerName
+    );
     if (!wasWrong) {
       question.playersWrong.push(player.playerName);
     }
@@ -405,7 +426,10 @@ const adminPlayerQuestionInfo = (
     throw new Error('Invalid state');
   }
 
-  if (questionPosition < 1 || questionPosition > game.metadata.questions.length) {
+  if (
+    questionPosition < 1 ||
+    questionPosition > game.metadata.questions.length
+  ) {
     throw new Error('Invalid question position');
   }
 
@@ -414,7 +438,9 @@ const adminPlayerQuestionInfo = (
   }
 
   const question = game.metadata.questions[questionPosition - 1];
-  const answers = question.answerOptions.map(({ correct, ...answers }) => answers);
+  const answers = question.answerOptions.map(
+    ({ correct, ...answers }) => answers
+  );
   const quesInfo: PlayerQuestionInfoObj = {
     questionId: question.questionId,
     question: question.question,
@@ -457,19 +483,93 @@ const adminPlayerQuestionResults = (
   }
 
   const question = game.metadata.questions[questionposition - 1];
+  const quesRes = createQuesResult(question);
+  return quesRes;
+};
 
-  const totalPlayers = question.playersCorrect.length + question.playersWrong.length;
-  const answerTimesSum = question.answerTimes.reduce((sum, time) => sum + time, 0);
-  const averageAnswerTime =
-    question.answerTimes.length > 0 ? Math.round(answerTimesSum / question.answerTimes.length) : 0;
-  const percentCorrect =
-    totalPlayers > 0 ? Math.round((question.playersCorrect.length / totalPlayers) * 100) : 0;
+/**
+ * Get the results for a game
+ *
+ * @param {number} quizId - Id of the quiz
+ * @param {number} gameId - Id of the game
+ * @param {string} session - session ID of the user.
+ *
+ * @returns {object} GameFinalResultObj - Final results of the game
+ */
+
+const adminGameFinalResults = (
+  quizId: number,
+  gameId: number,
+  session: string
+): GameFinalResultObj => {
+  const user = getUser(session);
+
+  if (!user) {
+    throw new Error('Session is empty or invalid');
+  }
+
+  const quiz = getQuizFromQuizId(quizId);
+  if (!quiz) {
+    throw new Error('Quiz does not exist');
+  }
+
+  if (!userOwnsQuiz(user, quizId)) {
+    throw new Error('You are not an owner of this Quiz');
+  }
+
+  const game = getGameFromGameId(gameId);
+  if (!game) {
+    throw new Error('Game does not exist');
+  }
+
+  if (game.state !== Game.FINAL_RESULTS) {
+    throw new Error('Game not in FINAL_RESULTS state');
+  }
+
+  const usersRankedByScore = rankUsers(gameId);
+  const questionResults: QuestionResultObj[] = [];
+
+  for (const question of game.metadata.questions) {
+    const quesRes = createQuesResult(question);
+    questionResults.push(quesRes);
+  }
 
   return {
-    questionId: question.questionId,
-    playersCorrect: question.playersCorrect,
-    averageAnswerTime,
-    percentCorrect,
+    usersRankedByScore,
+    questionResults,
+  };
+};
+
+/**
+ * Get the results for a game as a player
+ *
+ * @param {number} playerId - Id of the player
+ *
+ * @returns {object} GameFinalResultObj - Final results of the game
+ */
+
+const adminPlayerFinalResults = (playerId: number): GameFinalResultObj => {
+  const player = getPlayer(playerId);
+  if (!player) {
+    throw new Error('Player does not exist');
+  }
+
+  const game = getGameFromGameId(player.gameId);
+  if (game.state !== Game.FINAL_RESULTS) {
+    throw new Error('Game not in FINAL_RESULTS state');
+  }
+
+  const usersRankedByScore = rankUsers(game.gameId);
+  const questionResults: QuestionResultObj[] = [];
+
+  for (const question of game.metadata.questions) {
+    const quesRes = createQuesResult(question);
+    questionResults.push(quesRes);
+  }
+
+  return {
+    usersRankedByScore,
+    questionResults,
   };
 };
 
@@ -483,4 +583,6 @@ export {
   adminPlayerStatus,
   adminPlayerSubmission,
   adminPlayerQuestionResults,
+  adminGameFinalResults,
+  adminPlayerFinalResults,
 };
