@@ -1,13 +1,13 @@
-import express, { json, Request, Response } from "express";
-import { echo } from "./newecho";
-import morgan from "morgan";
-import config from "./config.json";
-import cors from "cors";
-import YAML from "yaml";
-import sui from "swagger-ui-express";
-import fs from "fs";
-import path from "path";
-import process from "process";
+import express, { json, Request, Response } from 'express';
+import { echo } from './newecho';
+import morgan from 'morgan';
+import config from './config.json';
+import cors from 'cors';
+import YAML from 'yaml';
+import sui from 'swagger-ui-express';
+import fs from 'fs';
+import path from 'path';
+import process from 'process';
 import {
   adminAuthRegister,
   adminUserDetails,
@@ -15,7 +15,7 @@ import {
   adminAuthLogin,
   adminUserPasswordUpdate,
   adminAuthLogout,
-} from "./auth";
+} from './auth';
 import {
   adminQuizList,
   adminQuizRemove,
@@ -25,7 +25,7 @@ import {
   adminQuizDescriptionUpdate,
   adminQuizTransfer,
   adminQuizThumbnailUpdate,
-} from "./quiz";
+} from './quiz';
 
 import {
   adminQuizQuestionUpdate,
@@ -34,7 +34,7 @@ import {
   adminQuizQuestionSuggestion,
   adminQuizQuestionCreate,
   adminQuizQuestionTranslate,
-} from "./question";
+} from './question';
 
 import {
   adminQuizGameStatus,
@@ -47,15 +47,15 @@ import {
   adminPlayerSubmission,
   adminPlayerQuestionResults,
   adminGameFinalResults,
-} from "./game";
+} from './game';
 
-import { clear } from "./other";
-import { loadData, saveData } from "./dataStore";
+import { clear } from './other';
+import { loadData, saveData } from './dataStore';
 import {
   adminQuizQuestionCreateOld,
   adminQuizQuestionUpdateOld,
-} from "./oldFunctions";
-const database = __dirname + "/database.json";
+} from './oldFunctions';
+const database = __dirname + '/database.json';
 // Set up web app
 const app = express();
 // Use middleware that allows us to access the JSON body of requests
@@ -63,20 +63,20 @@ app.use(json());
 // Use middleware that allows for access from other domains
 app.use(cors());
 // for logging errors (print to terminal)
-app.use(morgan("dev"));
+app.use(morgan('dev'));
 // for producing the docs that define the API
-const file = fs.readFileSync(path.join(process.cwd(), "swagger.yaml"), "utf8");
-app.get("/", (req: Request, res: Response) => res.redirect("/docs"));
+const file = fs.readFileSync(path.join(process.cwd(), 'swagger.yaml'), 'utf8');
+app.get('/', (req: Request, res: Response) => res.redirect('/docs'));
 app.use(
-  "/docs",
+  '/docs',
   sui.serve,
   sui.setup(YAML.parse(file), {
-    swaggerOptions: { docExpansion: config.expandDocs ? "full" : "list" },
+    swaggerOptions: { docExpansion: config.expandDocs ? 'full' : 'list' },
   })
 );
 
 const PORT: number = parseInt(process.env.PORT || config.port);
-const HOST: string = process.env.IP || "127.0.0.1";
+const HOST: string = process.env.IP || '127.0.0.1';
 
 // ====================================================================
 //  ================= WORK IS DONE BELOW THIS LINE ===================
@@ -86,9 +86,9 @@ const HOST: string = process.env.IP || "127.0.0.1";
 loadData(database);
 
 // Example get request
-app.get("/echo", (req: Request, res: Response) => {
+app.get('/echo', (req: Request, res: Response) => {
   const result = echo(req.query.echo as string);
-  if ("error" in result) {
+  if ('error' in result) {
     res.status(400);
   }
 
@@ -97,7 +97,7 @@ app.get("/echo", (req: Request, res: Response) => {
 
 // Server function for adminAuthRegister
 
-app.post("/v1/admin/auth/register", (req: Request, res: Response) => {
+app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
   const { email, password, nameFirst, nameLast } = req.body;
   try {
     const result = adminAuthRegister(email, password, nameFirst, nameLast);
@@ -110,7 +110,7 @@ app.post("/v1/admin/auth/register", (req: Request, res: Response) => {
 
 // Server function for adminUserDetails
 
-app.get("/v1/admin/user/details", (req: Request, res: Response) => {
+app.get('/v1/admin/user/details', (req: Request, res: Response) => {
   const session = req.headers.session as string;
 
   try {
@@ -123,7 +123,7 @@ app.get("/v1/admin/user/details", (req: Request, res: Response) => {
 });
 
 // server function for adminAuthLogin
-app.post("/v1/admin/auth/login", (req: Request, res: Response) => {
+app.post('/v1/admin/auth/login', (req: Request, res: Response) => {
   const { email, password } = req.body;
 
   try {
@@ -137,7 +137,7 @@ app.post("/v1/admin/auth/login", (req: Request, res: Response) => {
 
 // Server function for adminUserDetailsUpdate
 
-app.put("/v1/admin/user/details", (req: Request, res: Response) => {
+app.put('/v1/admin/user/details', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const { email, nameFirst, nameLast } = req.body;
 
@@ -147,7 +147,7 @@ app.put("/v1/admin/user/details", (req: Request, res: Response) => {
     res.status(200).json(result);
   } catch (e) {
     const error = e.message;
-    if (error.includes("Session")) {
+    if (error.includes('Session')) {
       return res.status(401).json({ error });
     }
     return res.status(400).json({ error });
@@ -155,7 +155,7 @@ app.put("/v1/admin/user/details", (req: Request, res: Response) => {
 });
 
 // server function for adminUserPasswordUpdate
-app.put("/v1/admin/user/password", (req: Request, res: Response) => {
+app.put('/v1/admin/user/password', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const { oldPassword, newPassword } = req.body;
 
@@ -164,7 +164,7 @@ app.put("/v1/admin/user/password", (req: Request, res: Response) => {
     res.status(200).json({});
     saveData();
   } catch (e) {
-    if (e.message.includes("Session")) {
+    if (e.message.includes('Session')) {
       res.status(401).json({ error: e.message });
     } else {
       res.status(400).json({ error: e.message });
@@ -174,7 +174,7 @@ app.put("/v1/admin/user/password", (req: Request, res: Response) => {
 
 // Server function for clear
 
-app.delete("/v1/clear", (req: Request, res: Response) => {
+app.delete('/v1/clear', (req: Request, res: Response) => {
   const result = clear();
   res.status(200).json(result);
   saveData();
@@ -182,7 +182,7 @@ app.delete("/v1/clear", (req: Request, res: Response) => {
 
 // Server function for adminQuizList
 
-app.get("/v1/admin/quiz/list", (req: Request, res: Response) => {
+app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   try {
     const result = adminQuizList(session);
@@ -193,7 +193,7 @@ app.get("/v1/admin/quiz/list", (req: Request, res: Response) => {
 });
 
 // Server function for adminQuizRemove
-app.delete("/v1/admin/quiz/:quizId", (req: Request, res: Response) => {
+app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
 
@@ -203,13 +203,13 @@ app.delete("/v1/admin/quiz/:quizId", (req: Request, res: Response) => {
     saveData();
   } catch (e) {
     const error = e.message;
-    if (error.includes("Session")) return res.status(401).json({ error });
+    if (error.includes('Session')) return res.status(401).json({ error });
     return res.status(403).json({ error });
   }
 });
 
 // Server function for adminQuizRemove
-app.delete("/v2/admin/quiz/:quizId", (req: Request, res: Response) => {
+app.delete('/v2/admin/quiz/:quizId', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
 
@@ -219,14 +219,14 @@ app.delete("/v2/admin/quiz/:quizId", (req: Request, res: Response) => {
     saveData();
   } catch (e) {
     const error = e.message;
-    if (error.includes("Session")) return res.status(401).json({ error });
-    if (error.includes("Quiz")) return res.status(403).json({ error });
+    if (error.includes('Session')) return res.status(401).json({ error });
+    if (error.includes('Quiz')) return res.status(403).json({ error });
     return res.status(400).json({ error });
   }
 });
 
 // Server function for adminQuizInfo
-app.get("/v1/admin/quiz/:quizId", (req: Request, res: Response) => {
+app.get('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
 
@@ -236,13 +236,13 @@ app.get("/v1/admin/quiz/:quizId", (req: Request, res: Response) => {
     res.status(200).json(result);
   } catch (e) {
     const error = e.message;
-    if (error.includes("Session")) return res.status(401).json({ error });
+    if (error.includes('Session')) return res.status(401).json({ error });
     return res.status(403).json({ error });
   }
 });
 
 // Server function for adminQuizInfo
-app.get("/v2/admin/quiz/:quizId", (req: Request, res: Response) => {
+app.get('/v2/admin/quiz/:quizId', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
 
@@ -251,13 +251,13 @@ app.get("/v2/admin/quiz/:quizId", (req: Request, res: Response) => {
     res.status(200).json(result);
   } catch (e) {
     const error = e.message;
-    if (error.includes("Session")) return res.status(401).json({ error });
+    if (error.includes('Session')) return res.status(401).json({ error });
     return res.status(403).json({ error });
   }
 });
 
 // Server function for adminQuizCreate
-app.post("/v1/admin/quiz", (req: Request, res: Response) => {
+app.post('/v1/admin/quiz', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const { name, description } = req.body;
 
@@ -266,7 +266,7 @@ app.post("/v1/admin/quiz", (req: Request, res: Response) => {
     res.status(200).json(result);
     saveData();
   } catch (e) {
-    if (e.message.includes("Session")) {
+    if (e.message.includes('Session')) {
       return res.status(401).json({ error: e.message });
     } else {
       res.status(400).json({ error: e.message });
@@ -275,7 +275,7 @@ app.post("/v1/admin/quiz", (req: Request, res: Response) => {
 });
 
 // Server function for adminQuizNameUpdate
-app.put("/v1/admin/quiz/:quizId/name", (req: Request, res: Response) => {
+app.put('/v1/admin/quiz/:quizId/name', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
   const name = req.body.name;
@@ -286,14 +286,14 @@ app.put("/v1/admin/quiz/:quizId/name", (req: Request, res: Response) => {
     saveData();
   } catch (e) {
     const error = e.message;
-    if (error.includes("Session")) return res.status(401).json({ error });
-    if (error.includes("Quiz")) return res.status(403).json({ error });
+    if (error.includes('Session')) return res.status(401).json({ error });
+    if (error.includes('Quiz')) return res.status(403).json({ error });
     return res.status(400).json({ error });
   }
 });
 
 // Server function for adminQuizDescriptionUpdate
-app.put("/v1/admin/quiz/:quizId/description", (req: Request, res: Response) => {
+app.put('/v1/admin/quiz/:quizId/description', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
   const description = req.body.description;
@@ -303,10 +303,10 @@ app.put("/v1/admin/quiz/:quizId/description", (req: Request, res: Response) => {
     res.status(200).json(result);
     saveData();
   } catch (e) {
-    if (e.message.includes("Session")) {
+    if (e.message.includes('Session')) {
       return res.status(401).json({ error: e.message });
     }
-    if (e.message.includes("Quiz")) {
+    if (e.message.includes('Quiz')) {
       return res.status(403).json({ error: e.message });
     }
     return res.status(400).json({ error: e.message });
@@ -314,7 +314,7 @@ app.put("/v1/admin/quiz/:quizId/description", (req: Request, res: Response) => {
 });
 
 // Server function for adminQuizQuestionCreate
-app.post("/v1/admin/quiz/:quizId/question", (req: Request, res: Response) => {
+app.post('/v1/admin/quiz/:quizId/question', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
   const questionBody = req.body.questionBody;
@@ -324,10 +324,10 @@ app.post("/v1/admin/quiz/:quizId/question", (req: Request, res: Response) => {
     res.status(200).json(result);
   } catch (e) {
     const error = e.message;
-    if (error.includes("Session")) {
+    if (error.includes('Session')) {
       return res.status(401).json({ error });
     }
-    if (error.includes("Quiz")) {
+    if (error.includes('Quiz')) {
       return res.status(403).json({ error });
     }
     return res.status(400).json({ error });
@@ -335,7 +335,7 @@ app.post("/v1/admin/quiz/:quizId/question", (req: Request, res: Response) => {
 });
 
 // Server function for adminQuizQuestionCreate
-app.post("/v2/admin/quiz/:quizId/question", (req: Request, res: Response) => {
+app.post('/v2/admin/quiz/:quizId/question', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
   const questionBody = req.body.questionBody;
@@ -345,10 +345,10 @@ app.post("/v2/admin/quiz/:quizId/question", (req: Request, res: Response) => {
     res.status(200).json(result);
   } catch (e) {
     const error = e.message;
-    if (error.includes("Session")) {
+    if (error.includes('Session')) {
       return res.status(401).json({ error });
     }
-    if (error.includes("Quiz")) {
+    if (error.includes('Quiz')) {
       return res.status(403).json({ error });
     }
     return res.status(400).json({ error });
@@ -357,7 +357,7 @@ app.post("/v2/admin/quiz/:quizId/question", (req: Request, res: Response) => {
 
 // Server function for adminQuizQuestionUpdate
 app.put(
-  "/v1/admin/quiz/:quizId/question/:questionId",
+  '/v1/admin/quiz/:quizId/question/:questionId',
   (req: Request, res: Response) => {
     const session = req.headers.session as string;
     const quizId = parseInt(req.params.quizId);
@@ -375,8 +375,8 @@ app.put(
       res.status(200).json(result);
     } catch (e) {
       const error = e.message;
-      if (error.includes("Session")) return res.status(401).json({ error });
-      if (error.includes("Quiz")) return res.status(403).json({ error });
+      if (error.includes('Session')) return res.status(401).json({ error });
+      if (error.includes('Quiz')) return res.status(403).json({ error });
       return res.status(400).json({ error });
     }
   }
@@ -384,7 +384,7 @@ app.put(
 
 // Server function for adminQuizQuestionUpdate
 app.put(
-  "/v2/admin/quiz/:quizId/question/:questionId",
+  '/v2/admin/quiz/:quizId/question/:questionId',
   (req: Request, res: Response) => {
     const session = req.headers.session as string;
     const quizId = parseInt(req.params.quizId);
@@ -402,8 +402,8 @@ app.put(
       res.status(200).json(result);
     } catch (e) {
       const error = e.message;
-      if (error.includes("Session")) return res.status(401).json({ error });
-      if (error.includes("Quiz")) return res.status(403).json({ error });
+      if (error.includes('Session')) return res.status(401).json({ error });
+      if (error.includes('Quiz')) return res.status(403).json({ error });
       return res.status(400).json({ error });
     }
   }
@@ -411,7 +411,7 @@ app.put(
 
 // Server function for adminQuizQuestionMove
 app.put(
-  "/v1/admin/quiz/:quizId/question/:questionId/move",
+  '/v1/admin/quiz/:quizId/question/:questionId/move',
   (req: Request, res: Response) => {
     const session = req.headers.session as string;
     const quizId = parseInt(req.params.quizId);
@@ -428,10 +428,10 @@ app.put(
       res.status(200).json(result);
     } catch (e) {
       const error = e.message;
-      if (error.includes("Session")) {
+      if (error.includes('Session')) {
         return res.status(401).json({ error });
       }
-      if (error.includes("Quiz")) {
+      if (error.includes('Quiz')) {
         return res.status(403).json({ error });
       }
       return res.status(400).json({ error });
@@ -440,7 +440,7 @@ app.put(
 );
 
 // server function for adminAuthLogout
-app.post("/v1/admin/auth/logout", (req: Request, res: Response) => {
+app.post('/v1/admin/auth/logout', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   try {
     adminAuthLogout(session);
@@ -453,7 +453,7 @@ app.post("/v1/admin/auth/logout", (req: Request, res: Response) => {
 
 // server function for adminQuizQuestionDelete
 app.delete(
-  "/v1/admin/quiz/:quizId/question/:questionId",
+  '/v1/admin/quiz/:quizId/question/:questionId',
   (req: Request, res: Response) => {
     const session = req.headers.session as string;
     const quizId = parseInt(req.params.quizId);
@@ -464,9 +464,9 @@ app.delete(
       res.status(200).json({});
       saveData();
     } catch (e) {
-      if (e.message.includes("Session")) {
+      if (e.message.includes('Session')) {
         res.status(401).json({ error: e.message });
-      } else if (e.message.includes("Quiz") || e.message.includes("owner")) {
+      } else if (e.message.includes('Quiz') || e.message.includes('owner')) {
         res.status(403).json({ error: e.message });
       } else {
         res.status(400).json({ error: e.message });
@@ -477,7 +477,7 @@ app.delete(
 
 // server function for adminQuizQuestionDelete v1
 app.delete(
-  "/v1/admin/quiz/:quizId/question/:questionId",
+  '/v1/admin/quiz/:quizId/question/:questionId',
   (req: Request, res: Response) => {
     const session = req.headers.session as string;
     const quizId = parseInt(req.params.quizId);
@@ -488,9 +488,9 @@ app.delete(
       res.status(200).json({});
       saveData();
     } catch (e) {
-      if (e.message.includes("Session")) {
+      if (e.message.includes('Session')) {
         res.status(401).json({ error: e.message });
-      } else if (e.message.includes("Quiz") || e.message.includes("owner")) {
+      } else if (e.message.includes('Quiz') || e.message.includes('owner')) {
         res.status(403).json({ error: e.message });
       } else {
         res.status(400).json({ error: e.message });
@@ -501,7 +501,7 @@ app.delete(
 
 // server function for adminQuizQuestionDelete v2
 app.delete(
-  "/v2/admin/quiz/:quizId/question/:questionId",
+  '/v2/admin/quiz/:quizId/question/:questionId',
   (req: Request, res: Response) => {
     const session = req.headers.session as string;
     const quizId = parseInt(req.params.quizId);
@@ -512,9 +512,9 @@ app.delete(
       res.status(200).json({});
       saveData();
     } catch (e) {
-      if (e.message.includes("Session")) {
+      if (e.message.includes('Session')) {
         res.status(401).json({ error: e.message });
-      } else if (e.message.includes("Quiz") || e.message.includes("owner")) {
+      } else if (e.message.includes('Quiz') || e.message.includes('owner')) {
         res.status(403).json({ error: e.message });
       } else {
         res.status(400).json({ error: e.message });
@@ -523,7 +523,7 @@ app.delete(
   }
 );
 // server function for adminQuizTransfer
-app.post("/v1/admin/quiz/:quizId/transfer", (req: Request, res: Response) => {
+app.post('/v1/admin/quiz/:quizId/transfer', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
   const { userEmail } = req.body;
@@ -533,9 +533,9 @@ app.post("/v1/admin/quiz/:quizId/transfer", (req: Request, res: Response) => {
     res.status(200).json(result);
     saveData();
   } catch (e) {
-    if (e.message.includes("Session")) {
+    if (e.message.includes('Session')) {
       res.status(401).json({ error: e.message });
-    } else if (e.message.includes("own") || e.message.includes("exist")) {
+    } else if (e.message.includes('own') || e.message.includes('exist')) {
       res.status(403).json({ error: e.message });
     } else {
       res.status(400).json({ error: e.message });
@@ -544,7 +544,7 @@ app.post("/v1/admin/quiz/:quizId/transfer", (req: Request, res: Response) => {
 });
 
 // server function for adminQuizTransfer
-app.post("/v2/admin/quiz/:quizId/transfer", (req: Request, res: Response) => {
+app.post('/v2/admin/quiz/:quizId/transfer', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
   const { userEmail } = req.body;
@@ -554,9 +554,9 @@ app.post("/v2/admin/quiz/:quizId/transfer", (req: Request, res: Response) => {
     res.status(200).json(result);
     saveData();
   } catch (e) {
-    if (e.message.includes("Session")) {
+    if (e.message.includes('Session')) {
       res.status(401).json({ error: e.message });
-    } else if (e.message.includes("own") || e.message.includes("exist")) {
+    } else if (e.message.includes('own') || e.message.includes('exist')) {
       res.status(403).json({ error: e.message });
     } else {
       res.status(400).json({ error: e.message });
@@ -566,7 +566,7 @@ app.post("/v2/admin/quiz/:quizId/transfer", (req: Request, res: Response) => {
 
 // Server function for adminQuizQuestionSuggestion
 app.get(
-  "/v1/admin/quiz/:quizId/question/suggestion",
+  '/v1/admin/quiz/:quizId/question/suggestion',
   (req: Request, res: Response) => {
     const session = req.headers.session as string;
     const quizId = parseInt(req.params.quizId);
@@ -576,14 +576,14 @@ app.get(
       res.status(200).json(result);
     } catch (e) {
       const error = e.message;
-      if (error.includes("Session")) return res.status(401).json({ error });
+      if (error.includes('Session')) return res.status(401).json({ error });
       return res.status(403).json({ error });
     }
   }
 );
 
 // Server function for adminQuizThumbnailUpdate
-app.put("/v1/admin/quiz/:quizId/thumbnail", (req: Request, res: Response) => {
+app.put('/v1/admin/quiz/:quizId/thumbnail', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
   const thumbnail = req.body.thumbnailUrl as string;
@@ -593,14 +593,14 @@ app.put("/v1/admin/quiz/:quizId/thumbnail", (req: Request, res: Response) => {
     saveData();
   } catch (e) {
     const error = e.message;
-    if (error.includes("Session")) return res.status(401).json({ error });
-    if (error.includes("Quiz")) return res.status(403).json({ error });
+    if (error.includes('Session')) return res.status(401).json({ error });
+    if (error.includes('Quiz')) return res.status(403).json({ error });
     return res.status(400).json({ error });
   }
 });
 
 // server function for adminQuizGameStart
-app.post("/v1/admin/quiz/:quizId/game/start", (req: Request, res: Response) => {
+app.post('/v1/admin/quiz/:quizId/game/start', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
   const { autoStartNum } = req.body;
@@ -611,10 +611,10 @@ app.post("/v1/admin/quiz/:quizId/game/start", (req: Request, res: Response) => {
     saveData();
   } catch (e) {
     const error = e.message;
-    if (error.includes("Session")) {
+    if (error.includes('Session')) {
       return res.status(401).json({ error });
     }
-    if (error.includes("Quiz")) {
+    if (error.includes('Quiz')) {
       return res.status(403).json({ error });
     }
     return res.status(400).json({ error });
@@ -623,7 +623,7 @@ app.post("/v1/admin/quiz/:quizId/game/start", (req: Request, res: Response) => {
 
 // Server function for adminQuizGameStatus
 app.get(
-  "/v1/admin/quiz/:quizId/game/:gameId",
+  '/v1/admin/quiz/:quizId/game/:gameId',
   (req: Request, res: Response) => {
     const session = req.headers.session as string;
     const quizId = parseInt(req.params.quizId);
@@ -634,10 +634,10 @@ app.get(
       res.status(200).json(result);
     } catch (e) {
       const error = e.message;
-      if (error.includes("Session")) {
+      if (error.includes('Session')) {
         return res.status(401).json({ error });
       }
-      if (error.includes("Quiz")) {
+      if (error.includes('Quiz')) {
         return res.status(403).json({ error });
       }
       return res.status(400).json({ error });
@@ -647,7 +647,7 @@ app.get(
 
 // Server function for adminQuizGameStateUpdate
 app.put(
-  "/v1/admin/quiz/:quizId/game/:gameId",
+  '/v1/admin/quiz/:quizId/game/:gameId',
   (req: Request, res: Response) => {
     const session = req.headers.session as string;
     const quizId = parseInt(req.params.quizId);
@@ -660,10 +660,10 @@ app.put(
       res.status(200).json(result);
     } catch (e) {
       const error = e.message;
-      if (error.includes("Session")) {
+      if (error.includes('Session')) {
         return res.status(401).json({ error });
       }
-      if (error.includes("Quiz")) {
+      if (error.includes('Quiz')) {
         return res.status(403).json({ error });
       }
       return res.status(400).json({ error });
@@ -672,7 +672,7 @@ app.put(
 );
 
 // server function for adminQuizGameView
-app.get("/v1/admin/quiz/:quizId/games", (req: Request, res: Response) => {
+app.get('/v1/admin/quiz/:quizId/games', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
   try {
@@ -680,7 +680,7 @@ app.get("/v1/admin/quiz/:quizId/games", (req: Request, res: Response) => {
     res.status(200).json(result);
   } catch (e) {
     const error = e.message;
-    if (error.includes("Session")) {
+    if (error.includes('Session')) {
       return res.status(401).json({ error });
     }
     return res.status(403).json({ error });
@@ -688,7 +688,7 @@ app.get("/v1/admin/quiz/:quizId/games", (req: Request, res: Response) => {
 });
 
 // Server function for adminQuizGameJoin
-app.post("/v1/player/join", (req: Request, res: Response) => {
+app.post('/v1/player/join', (req: Request, res: Response) => {
   const playerName = req.body.playerName;
   const gameId = parseInt(req.body.gameId);
   try {
@@ -701,7 +701,7 @@ app.post("/v1/player/join", (req: Request, res: Response) => {
   }
 });
 
-app.get("/v1/player/:playerid", (req: Request, res: Response) => {
+app.get('/v1/player/:playerid', (req: Request, res: Response) => {
   const player = parseInt(req.params.playerid);
 
   try {
@@ -716,7 +716,7 @@ app.get("/v1/player/:playerid", (req: Request, res: Response) => {
 
 // Server function for playerQuestionInfo
 app.get(
-  "/v1/player/:playerId/question/:questionposition",
+  '/v1/player/:playerId/question/:questionposition',
   (req: Request, res: Response) => {
     const playerId = parseInt(req.params.playerId);
     const quesPos = parseInt(req.params.questionposition);
@@ -733,7 +733,7 @@ app.get(
 
 // Server function for adminPlayerSubmission
 app.put(
-  "/v1/player/:playerid/question/:questionposition/answer",
+  '/v1/player/:playerid/question/:questionposition/answer',
   (req: Request, res: Response) => {
     const playerId = parseInt(req.params.playerid);
     const questionposition = parseInt(req.params.questionposition);
@@ -755,7 +755,7 @@ app.put(
 
 // Server function for playerQuestionResults
 app.get(
-  "/v1/player/:playerid/question/:questionposition/results",
+  '/v1/player/:playerid/question/:questionposition/results',
   (req: Request, res: Response) => {
     const playerId = parseInt(req.params.playerid);
     const quesPos = parseInt(req.params.questionposition);
@@ -772,7 +772,7 @@ app.get(
 
 // Server function for adminQuizQuestionTranslate
 app.post(
-  "/v1/admin/quiz/:quizId/question/translate",
+  '/v1/admin/quiz/:quizId/question/translate',
   (req: Request, res: Response) => {
     const session = req.headers.session as string;
     const quizId = parseInt(req.params.quizId);
@@ -782,8 +782,8 @@ app.post(
       res.status(200).json(result);
     } catch (e) {
       const error = e.message;
-      if (error.includes("Session")) return res.status(401).json({ error });
-      if (error.includes("Quiz")) return res.status(403).json({ error });
+      if (error.includes('Session')) return res.status(401).json({ error });
+      if (error.includes('Quiz')) return res.status(403).json({ error });
       return res.status(400).json({ error });
     }
   }
@@ -791,7 +791,7 @@ app.post(
 
 // Server function for adminGameFinalResults
 app.get(
-  "/v1/admin/quiz/:quizid/game/:gameid/results",
+  '/v1/admin/quiz/:quizid/game/:gameid/results',
   (req: Request, res: Response) => {
     const session = req.headers.session as string;
     const quizId = parseInt(req.params.quizid);
@@ -801,8 +801,8 @@ app.get(
       res.status(200).json(result);
     } catch (e) {
       const error = e.message;
-      if (error.includes("Session")) return res.status(401).json({ error });
-      if (error.includes("Quiz")) return res.status(403).json({ error });
+      if (error.includes('Session')) return res.status(401).json({ error });
+      if (error.includes('Quiz')) return res.status(403).json({ error });
       return res.status(400).json({ error });
     }
   }
@@ -835,9 +835,9 @@ const server = app.listen(PORT, HOST, () => {
 });
 
 // For coverage, handle Ctrl+C gracefully
-process.on("SIGINT", () => {
+process.on('SIGINT', () => {
   server.close(() => {
-    console.log("Shutting down server gracefully.");
+    console.log('Shutting down server gracefully.');
     process.exit();
   });
 });
