@@ -423,33 +423,12 @@ app.post('/v1/admin/auth/logout', (req: Request, res: Response) => {
   }
 });
 
-// server function for adminQuizQuestionDelete
-app.delete('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Response) => {
-  const session = req.headers.session as string;
-  const quizId = parseInt(req.params.quizId);
-  const questionId = parseInt(req.params.questionId);
-
-  try {
-    adminQuizQuestionDelete(session, quizId, questionId);
-    res.status(200).json({});
-    saveData();
-  } catch (e) {
-    if (e.message.includes('Session')) {
-      res.status(401).json({ error: e.message });
-    } else if (e.message.includes('Quiz') || e.message.includes('owner')) {
-      res.status(403).json({ error: e.message });
-    } else {
-      res.status(400).json({ error: e.message });
-    }
-  }
-});
-
 // server function for adminQuizQuestionDelete v1
 app.delete('/v1/admin/quiz/:quizId/question/:questionId', (req: Request, res: Response) => {
   const session = req.headers.session as string;
   const quizId = parseInt(req.params.quizId);
   const questionId = parseInt(req.params.questionId);
-  
+
   try {
     adminQuizQuestionDelete(session, quizId, questionId);
     res.status(200).json({});
