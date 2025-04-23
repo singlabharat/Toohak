@@ -561,28 +561,8 @@ const adminPlayerQuestionResults = (
   }
 
   const question = game.metadata.questions[questionposition - 1];
-
-  const totalPlayers =
-    question.playersCorrect.length + question.playersWrong.length;
-  const answerTimesSum = question.answerTimes.reduce(
-    (sum, time) => sum + time,
-    0
-  );
-  const averageAnswerTime =
-    question.answerTimes.length > 0
-      ? Math.round(answerTimesSum / question.answerTimes.length)
-      : 0;
-  const percentCorrect =
-    totalPlayers > 0
-      ? Math.round((question.playersCorrect.length / totalPlayers) * 100)
-      : 0;
-
-  return {
-    questionId: question.questionId,
-    playersCorrect: question.playersCorrect,
-    averageAnswerTime,
-    percentCorrect,
-  };
+  const quesRes = createQuesResult(question);
+  return quesRes;
 };
 
 /**
