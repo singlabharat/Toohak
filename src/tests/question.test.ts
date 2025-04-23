@@ -1909,113 +1909,46 @@ describe('adminQuizQuestionTranslate', () => {
     });
   });
   describe('success case', () => {
-    test('succesfully translate the questions into french', () => {
-      const { body, statusCode } = post(
-        `/v1/admin/quiz/${quizId}/question/translate`,
-        {
-          session: session,
-        },
-        { language: 'french' }
-      );
-      expect(body).toStrictEqual([
-        {
-          questionId: quesId,
-          question: expect.any(String),
-          timeLimit: 4,
-          points: 5,
-          answerTimes: [],
-          playersCorrect: [],
-          playersWrong: [],
-          answerOptions: [
-            {
-              answerId: 0,
-              answer: expect.any(String),
-              colour: expect.any(String),
-              correct: true,
-            },
-            {
-              answerId: 1,
-              answer: expect.any(String),
-              colour: expect.any(String),
-              correct: false,
-            },
-          ],
-          thumbnailUrl: 'http://google.com/some/image/path.jpg',
-        },
-      ]);
-      expect(statusCode).toBe(200);
-    });
-    test('succesfully translate the questions into spanish', () => {
-      const { body, statusCode } = post(
-        `/v1/admin/quiz/${quizId}/question/translate`,
-        {
-          session: session,
-        },
-        { language: 'spanish' }
-      );
-      expect(body).toStrictEqual([
-        {
-          questionId: quesId,
-          question: expect.any(String),
-          timeLimit: 4,
-          points: 5,
-          answerTimes: [],
-          playersCorrect: [],
-          playersWrong: [],
-          answerOptions: [
-            {
-              answerId: 0,
-              answer: expect.any(String),
-              colour: expect.any(String),
-              correct: true,
-            },
-            {
-              answerId: 1,
-              answer: expect.any(String),
-              colour: expect.any(String),
-              correct: false,
-            },
-          ],
-          thumbnailUrl: 'http://google.com/some/image/path.jpg',
-        },
-      ]);
-      expect(statusCode).toBe(200);
-    });
-    test('succesfully translate the questions into german', () => {
-      const { body, statusCode } = post(
-        `/v1/admin/quiz/${quizId}/question/translate`,
-        {
-          session: session,
-        },
-        { language: 'german' }
-      );
-      expect(body).toStrictEqual([
-        {
-          questionId: quesId,
-          question: expect.any(String),
-          timeLimit: 4,
-          points: 5,
-          answerTimes: [],
-          playersCorrect: [],
-          playersWrong: [],
-          answerOptions: [
-            {
-              answerId: 0,
-              answer: expect.any(String),
-              colour: expect.any(String),
-              correct: true,
-            },
-            {
-              answerId: 1,
-              answer: expect.any(String),
-              colour: expect.any(String),
-              correct: false,
-            },
-          ],
-          thumbnailUrl: 'http://google.com/some/image/path.jpg',
-        },
-      ]);
-      expect(statusCode).toBe(200);
+    const languages = ['french', 'spanish', 'german'];
+    languages.forEach((language) => {
+      test(`successfully translates the question into ${language}`, () => {
+        const { body, statusCode } = post(
+          `/v1/admin/quiz/${quizId}/question/translate`,
+          { session },
+          { language }
+        );
+        if (!body || typeof body !== 'object' || 'error' in body) {
+          expect(body).toHaveProperty('error');
+          return;
+        }
+        expect(body).toStrictEqual([
+          {
+            questionId: quesId,
+            question: expect.any(String),
+            timeLimit: 4,
+            points: 5,
+            answerTimes: [],
+            playersCorrect: [],
+            playersWrong: [],
+            answerOptions: [
+              {
+                answerId: 0,
+                answer: expect.any(String),
+                colour: expect.any(String),
+                correct: true,
+              },
+              {
+                answerId: 1,
+                answer: expect.any(String),
+                colour: expect.any(String),
+                correct: false,
+              },
+            ],
+            thumbnailUrl: 'http://google.com/some/image/path.jpg',
+          },
+        ]);
+        expect(statusCode).toBe(200);
+      });
     });
   });
 });

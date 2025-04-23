@@ -367,11 +367,12 @@ const translateString = (code: string, toTranslate: string): string => {
       },
     }
   );
-  const response = JSON.parse(res.body as string);
-  if (!Array.isArray(response) || !response[0]?.translation_text) {
+  try {
+    const response = JSON.parse(res.getBody('utf8'));
+    return response[0].translation_text.trim();
+  } catch (err) {
     return 'Translation failed';
   }
-  return response[0].translation_text.trim();
 };
 
 /** Returns true or false if a string is alphanumeric
@@ -595,7 +596,7 @@ const goToEndGame = (gameId: number) => {
 
   clearGameTimer(gameId);
   game.state = Game.END;
-}
+};
 
 /*
  * function to rank users by scores

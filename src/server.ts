@@ -758,7 +758,7 @@ app.post(
       const result = adminQuizQuestionTranslate(session, quizId, language);
       res.status(200).json(result);
     } catch (e) {
-      const error = e.message;
+      const error = (e instanceof Error) ? e.message : String(e);
       if (error.includes('Session')) return res.status(401).json({ error });
       if (error.includes('Quiz')) return res.status(403).json({ error });
       return res.status(400).json({ error });

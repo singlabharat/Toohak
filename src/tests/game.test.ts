@@ -1264,7 +1264,7 @@ describe('adminQuizGameJoin', () => {
       expect(playerRes.body).toStrictEqual({
         error: expect.any(String),
       });
-    })
+    });
   });
 });
 
@@ -1851,7 +1851,7 @@ describe('adminPlayerSubmission', () => {
         percentCorrect: 100,
       });
     });
-    test.only('Player resubmits correct answer after wrong one', () => {
+    test('Player resubmits correct answer after wrong one', () => {
       const wrongAnswerId = answerIds.find(id => !correctAnswerIds.includes(id));
       const wrongRes = put(
         `/v1/player/${playerId}/question/1/answer`,
@@ -1869,7 +1869,7 @@ describe('adminPlayerSubmission', () => {
       const results = get(`/v1/player/${playerId}/question/1/results`, {});
       expect(results.body.playersCorrect).toContain('Player123');
       expect(results.body.percentCorrect).toBe(100);
-    });    
+    });
   });
   describe('Failure Cases', () => {
     test('Player does not exist', () => {
