@@ -8,7 +8,7 @@ The feature uses a simple language map and safely deep-copies all quiz question 
 
 I chose this feature because it was easy to implement and reliably integrates with Hugging Face’s API. It adds real value for users by improving accessibility without compromising quiz content or structure.
 
-## Open-Ended Feature: Change Music Status
+## Open-Ended Feature: Change Music Status (Part B)
 
 This feature allows the host to control background music during a quiz game by toggling its status between "On" and "Off". The route `/v1/change/music/status/{gameId}` accepts a game ID and a music status string ("on" or "off") in the request body.
 
