@@ -869,7 +869,7 @@ describe('adminQuizGameJoin', () => {
         thumbnailUrl: 'http://google.com/some/image/path.jpg',
       }
     );
-    const gameRes = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 5 });
+    const gameRes = post(`/v1/admin/quiz/${quizId}/game/start`, { session }, { autoStartNum: 3 });
     gameId = gameRes.body.gameId;
   });
 
@@ -895,7 +895,7 @@ describe('adminQuizGameJoin', () => {
       expect(statusRes.body.players).toStrictEqual(['Franz']);
     });
 
-    test('Multiple players successfully join', () => {
+    test('Game autostarts when autoStartNum players join', () => {
       const player1Res = post(
         '/v1/player/join',
         {},
@@ -940,6 +940,7 @@ describe('adminQuizGameJoin', () => {
         session,
       });
       expect(statusRes.body.players).toStrictEqual(['Franz', 'Stephen', 'Lebron']);
+      expect(statusRes.body.state).toStrictEqual('QUESTION_COUNTDOWN');
     });
 
     test('Empty playerName gets successfully generated', () => {
@@ -1036,6 +1037,44 @@ describe('adminQuizGameJoin', () => {
         error: expect.any(String),
       });
     });
+    test('Already maximum number of players', () => {
+      post(
+        '/v1/player/join',
+        {},
+        {
+          gameId,
+          playerName: 'Franz',
+        }
+      );
+      post(
+        '/v1/player/join',
+        {},
+        {
+          gameId,
+          playerName: 'Stephen',
+        }
+      );
+      post(
+        '/v1/player/join',
+        {},
+        {
+          gameId,
+          playerName: 'Lebron',
+        }
+      );
+      const playerRes = post(
+        '/v1/player/join',
+        {},
+        {
+          gameId,
+          playerName: 'Michael',
+        }
+      );
+      expect(playerRes.statusCode).toStrictEqual(400);
+      expect(playerRes.body).toStrictEqual({
+        error: expect.any(String),
+      });
+    })
   });
 });
 
@@ -1410,7 +1449,22 @@ describe('adminPlayerSubmission', () => {
         },
       }
     );
-
+    post(
+      `/v2/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'What is 2 + 2?',
+          timeLimit: 10,
+          points: 5,
+          answerOptions: [
+            { answer: '4', correct: true },
+            { answer: '3', correct: false },
+          ],
+          thumbnailUrl: 'http://example.com/image.jpg',
+        },
+      }
+    );
     questionId = questionRes.body.questionId;
 
     const quizDetails = get(`/v2/admin/quiz/${quizId}`, { session });
@@ -1542,6 +1596,15 @@ describe('adminPlayerSubmission', () => {
       expect(statusCode).toStrictEqual(400);
       expect(body).toStrictEqual({ error: expect.any(String) });
     });
+    test('Question position is within limits but not the correct position', () => {
+      const { statusCode, body } = put(
+        `/v1/player/${playerId}/question/2/answer`,
+        {},
+        { answerIds: [answerIds[0]] }
+      );
+      expect(body).toStrictEqual({ error: expect.any(String) });
+      expect(statusCode).toStrictEqual(400);
+    });
   });
 });
 
@@ -1595,7 +1658,22 @@ describe('adminPlayerQuestionResults', () => {
         },
       }
     );
-
+    post(
+      `/v2/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'What is my name?',
+          timeLimit: 10,
+          points: 5,
+          answerOptions: [
+            { answer: 'Bharat', correct: true },
+            { answer: 'Leanne', correct: false },
+          ],
+          thumbnailUrl: 'http://example.com/image.jpg',
+        },
+      }
+    );
     const gameResponse = post(
       `/v1/admin/quiz/${quizId}/game/start`,
       { session },
@@ -1638,6 +1716,11 @@ describe('adminPlayerQuestionResults', () => {
       const { statusCode, body } = get(`/v1/player/${playerId}/question/1/results`, {});
       expect(statusCode).toStrictEqual(400);
       expect(body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Question position is within limits but not the correct position', () => {
+      const { statusCode, body } = get(`/v1/player/${playerId}/question/2/results`, {});
+      expect(body).toStrictEqual({ error: expect.any(String) });
+      expect(statusCode).toStrictEqual(400);
     });
   });
 });

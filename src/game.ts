@@ -253,9 +253,7 @@ const adminQuizGameJoin = (playerName: string, gameId: number): PlayerIdObj => {
   if (isPlayerInGame(playerName, gameId)) {
     throw new Error('Player name not unique');
   }
-  if (game.players.length >= game.autoStartNum) {
-    throw new Error('Already maximum number of players');
-  }
+  
   // Using similar logic to quizzes to assign player Id's assuming (like Kahoot) players
   // can leave and join prior to the game starting
   const data = getData();

@@ -9,7 +9,8 @@
     "posttest": "npm run cleanup-sync-request || true",
     "ts-node-dev": "ts-node-dev -T src/server.ts",
     "start-dev": "ts-node-dev src/server.ts",
-    "ts-node-coverage": "nyc --reporter=text --reporter=lcov ts-node src/server.ts"
+    "ts-node-coverage": "nyc --reporter=text --reporter=lcov ts-node src/server.ts",
+    "start-coverage": "nyc --reporter=text --reporter=lcov ts-node src/server.ts"
   },
   "dependencies": {
     "cors": "^2.8.5",
