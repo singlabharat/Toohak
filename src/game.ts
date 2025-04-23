@@ -8,6 +8,7 @@ import {
   PlayerObj,
   PlayerStatusObj,
   PlayerQuestionInfoObj,
+  QuestionResultObj,
 } from './interface';
 import { Game, Actions } from './enum';
 import {
@@ -368,8 +369,8 @@ const adminPlayerStatus = (playerId: number): PlayerStatusObj => {
  * Allow the current player to submit answer(s) to the currently active question
  *
  * @param {number} playerId - Id of the player
- * @param {number[]} answerIds -
- * @param {number} questionposition
+ * @param {number[]} answerIds - answer options selected by player
+ * @param {number} questionposition - index of the question in the game (starts at 1)
  *
  * @returns {object} empty object
  */
@@ -422,13 +423,22 @@ const adminPlayerSubmission = (
     correctAnswerIds.length === answerIds.length &&
     correctAnswerIds.every((id) => answerIds.includes(id));
 
-  // re-submission by same player is allowed, not accounted for that yet
+  // Handle resubmission by the same player
+  const wasCorrect = question.playersCorrect.includes(player.playerName);
+  const wasWrong = question.playersWrong.includes(player.playerName);
+
   if (isCorrect) {
-    question.playersCorrect.push(player.playerName);
-    const scalingFactor = 1 / question.playersCorrect.length;
-    player.score += Math.round(question.points * scalingFactor);
+    question.playersWrong = question.playersWrong.filter((name) => name !== player.playerName);
+    if (!wasCorrect) {
+      question.playersCorrect.push(player.playerName);
+      const scalingFactor = 1 / question.playersCorrect.length;
+      player.score += Math.round(question.points * scalingFactor);
+    }
   } else {
-    question.playersWrong.push(player.playerName);
+    question.playersCorrect = question.playersCorrect.filter((name) => name !== player.playerName);
+    if (!wasWrong) {
+      question.playersWrong.push(player.playerName);
+    }
   }
 
   question.answerTimes.push(getCurrentTime() - question.startTime);
@@ -486,6 +496,53 @@ const adminPlayerQuestionInfo = (
   return quesInfo;
 };
 
+/**
+ * Get the results for a particular question of the game a player is playing in
+ *
+ * @param {number} playerId - Id of the player
+ * @param {number} questionposition - index of the question in the game (starts at 1)
+ *
+ * @returns {object} empty object
+ */
+const adminPlayerQuestionResults = (
+  playerId: number,
+  questionposition: number
+): QuestionResultObj => {
+  const player = getPlayer(playerId);
+  if (!player) {
+    throw new Error('Player does not exist');
+  }
+
+  const game = getGameFromGameId(player.gameId);
+  if (questionposition < 1 || questionposition > game.metadata.numQuestions) {
+    throw new Error('Invalid question position');
+  }
+
+  if (game.state !== Game.ANSWER_SHOW) {
+    throw new Error('Game not in ANSWER_SHOW state');
+  }
+
+  if (game.atQuestion !== questionposition) {
+    throw new Error('Game not at this question');
+  }
+
+  const question = game.metadata.questions[questionposition - 1];
+
+  const totalPlayers = question.playersCorrect.length + question.playersWrong.length;
+  const answerTimesSum = question.answerTimes.reduce((sum, time) => sum + time, 0);
+  const averageAnswerTime =
+    question.answerTimes.length > 0 ? Math.round(answerTimesSum / question.answerTimes.length) : 0;
+  const percentCorrect =
+    totalPlayers > 0 ? Math.round((question.playersCorrect.length / totalPlayers) * 100) : 0;
+
+  return {
+    questionId: question.questionId,
+    playersCorrect: question.playersCorrect,
+    averageAnswerTime,
+    percentCorrect,
+  };
+};
+
 export {
   adminQuizGameStart,
   adminQuizGameStatus,
@@ -495,4 +552,5 @@ export {
   adminPlayerQuestionInfo,
   adminPlayerStatus,
   adminPlayerSubmission,
+  adminPlayerQuestionResults,
 };

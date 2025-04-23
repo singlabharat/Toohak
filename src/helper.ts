@@ -472,5 +472,5 @@ export {
   areQuizGamesEnded,
   getPlayer,
   translateString,
-  hashPassword
+  hashPassword,
 };
