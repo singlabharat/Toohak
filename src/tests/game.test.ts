@@ -2003,7 +2003,6 @@ describe("adminGameFinalResults", () => {
   let gameId: number;
   let answerIds1: number[];
   let correctAnswerIds1: number[];
-  let answerIds2: number[];
   let correctAnswerIds2: number[];
 
   beforeEach(() => {
@@ -2079,10 +2078,6 @@ describe("adminGameFinalResults", () => {
       .filter((answer: OptionObj) => answer.correct)
       .map((answer: OptionObj) => answer.answerId);
 
-    answerIds2 = quizDetails.body.questions[1].answerOptions.map(
-      (answer: OptionObj) => answer.answerId
-    );
-
     correctAnswerIds2 = quizDetails.body.questions[1].answerOptions
       .filter((answer: OptionObj) => answer.correct)
       .map((answer: OptionObj) => answer.answerId);
@@ -2130,15 +2125,15 @@ describe("adminGameFinalResults", () => {
         { action: "SKIP_COUNTDOWN" }
       );
 
-      const player1Submit1 = put(
+      put(
         `/v1/player/${playerId1}/question/1/answer`,
         {},
-        { answerId: correctAnswerIds1 }
+        { answerIds: correctAnswerIds1 }
       );
-      const player2Submit1 = put(
+      put(
         `/v1/player/${playerId2}/question/1/answer`,
         {},
-        { answerId: answerIds1 }
+        { answerIds: answerIds1 }
       );
       put(
         `/v1/admin/quiz/${quizId}/game/${gameId}`,
@@ -2156,15 +2151,15 @@ describe("adminGameFinalResults", () => {
         { action: "SKIP_COUNTDOWN" }
       );
 
-      const player1Submit2 = put(
-        `/v1/player/${playerId1}/question/1/answer`,
+      put(
+        `/v1/player/${playerId1}/question/2/answer`,
         {},
-        { answerId: correctAnswerIds2 }
+        { answerIds: correctAnswerIds2 }
       );
-      const player2Submit2 = put(
-        `/v1/player/${playerId2}/question/1/answer`,
+      put(
+        `/v1/player/${playerId2}/question/2/answer`,
         {},
-        { answerId: correctAnswerIds2 }
+        { answerIds: correctAnswerIds2 }
       );
       put(
         `/v1/admin/quiz/${quizId}/game/${gameId}`,
@@ -2216,21 +2211,21 @@ describe("adminGameFinalResults", () => {
         { session }
       );
       expect(finalRes.statusCode).toStrictEqual(400);
-      expect(finalRes.body).toStrictEqual({ error: "error" });
+      expect(finalRes.body).toStrictEqual({ error: expect.any(String) });
     });
     test("Game not in FINAL_RESULTS state", () => {
       const finalRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}/results`, {
         session,
       });
       expect(finalRes.statusCode).toStrictEqual(400);
-      expect(finalRes.body).toStrictEqual({ error: "error" });
+      expect(finalRes.body).toStrictEqual({ error: expect.any(String) });
     });
     test("Session empty", () => {
       const finalRes = get(`/v1/admin/quiz/${quizId}/game/${gameId}/results`, {
         session: "",
       });
       expect(finalRes.statusCode).toStrictEqual(401);
-      expect(finalRes.body).toStrictEqual({ error: "error" });
+      expect(finalRes.body).toStrictEqual({ error: expect.any(String) });
     });
     test("Quiz does not exist", () => {
       const finalRes = get(
@@ -2238,7 +2233,7 @@ describe("adminGameFinalResults", () => {
         { session }
       );
       expect(finalRes.statusCode).toStrictEqual(403);
-      expect(finalRes.body).toStrictEqual({ error: "error" });
+      expect(finalRes.body).toStrictEqual({ error: expect.any(String) });
     });
     test("User does not own quiz", () => {
       const userResponse = post(
@@ -2256,7 +2251,7 @@ describe("adminGameFinalResults", () => {
         session: newSession,
       });
       expect(finalRes.statusCode).toStrictEqual(403);
-      expect(finalRes.body).toStrictEqual({ error: "error" });
+      expect(finalRes.body).toStrictEqual({ error: expect.any(String) });
     });
   });
 });
