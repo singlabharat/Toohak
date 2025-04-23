@@ -75,7 +75,7 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
     players: [],
     atQuestion: 0,
     metadata: quizCopy,
-    music: false,
+    music: 'Off',
   };
   data.games.push(newGame);
   return { gameId: newGameId };
