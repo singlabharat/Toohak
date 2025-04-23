@@ -618,6 +618,39 @@ const adminGameFinalResults = (
   };
 };
 
+/**
+ * Get the results for a game as a player
+ *
+ * @param {number} playerId - Id of the player
+ *
+ * @returns {object} GameFinalResultObj - Final results of the game
+ */
+
+const adminPlayerFinalResults = (playerId: number): GameFinalResultObj => {
+  const player = getPlayer(playerId);
+  if (!player) {
+    throw new Error('Player does not exist');
+  }
+
+  const game = getGameFromGameId(player.gameId);
+  if (game.state !== Game.FINAL_RESULTS) {
+    throw new Error('Game not in FINAL_RESULTS state');
+  }
+
+  const usersRankedByScore = rankUsers(game.gameId);
+  const questionResults: QuestionResultObj[] = [];
+
+  for (const question of game.metadata.questions) {
+    const quesRes = createQuesResult(question);
+    questionResults.push(quesRes);
+  }
+
+  return {
+    usersRankedByScore,
+    questionResults,
+  };
+};
+
 export {
   adminQuizGameStart,
   adminQuizGameStatus,
@@ -629,4 +662,5 @@ export {
   adminPlayerSubmission,
   adminPlayerQuestionResults,
   adminGameFinalResults,
+  adminPlayerFinalResults,
 };
