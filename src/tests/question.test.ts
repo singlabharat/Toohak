@@ -1775,7 +1775,7 @@ describe('adminQuizQuestionSuggestion', () => {
     });
   });
   describe('success cases', () => {
-    test.skip('generates a valid question', () => {
+    test('generates a valid question', () => {
       const { body, statusCode } = get(`/v1/admin/quiz/${quizId}/question/suggestion`, { session });
       expect(statusCode).toBe(200);
       expect(body).toStrictEqual({ question: expect.any(String) });
@@ -1909,7 +1909,7 @@ describe('adminQuizQuestionTranslate', () => {
     });
   });
   describe('success case', () => {
-    test.skip('succesfully translate the questions into french', () => {
+    test('succesfully translate the questions into french', () => {
       const { body, statusCode } = post(
         `/v1/admin/quiz/${quizId}/question/translate`,
         {
@@ -1923,6 +1923,9 @@ describe('adminQuizQuestionTranslate', () => {
           question: expect.any(String),
           timeLimit: 4,
           points: 5,
+          answerTimes: [],
+          playersCorrect: [],
+          playersWrong: [],
           answerOptions: [
             {
               answerId: 0,

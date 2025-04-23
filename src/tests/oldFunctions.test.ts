@@ -1656,7 +1656,6 @@ describe('adminQuizQuestionDelete', () => {
       }
     );
     session = userRes.body.session;
-
     const quizRes = post(
       '/v1/admin/quiz',
       { session },
