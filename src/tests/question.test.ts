@@ -1794,8 +1794,8 @@ describe('adminQuizQuestionTranslate', () => {
   let session: string;
   let quizId: number;
   let quesId: number;
-  beforeEach(() => {
-    const userResponse = post(
+  beforeEach(async () => {
+    const userResponse = await post(
       '/v1/admin/auth/register',
       {},
       {
@@ -1806,7 +1806,7 @@ describe('adminQuizQuestionTranslate', () => {
       }
     );
     session = userResponse.body.session;
-    const quizResponse = post(
+    const quizResponse = await post(
       '/v1/admin/quiz',
       { session },
       {
@@ -1815,7 +1815,7 @@ describe('adminQuizQuestionTranslate', () => {
       }
     );
     quizId = quizResponse.body.quizId;
-    const ques = post(
+    const ques = await post(
       `/v2/admin/quiz/${quizId}/question`,
       { session },
       {

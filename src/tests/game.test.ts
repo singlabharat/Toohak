@@ -1851,8 +1851,26 @@ describe('adminPlayerSubmission', () => {
         percentCorrect: 100,
       });
     });
+    test.only('Player resubmits correct answer after wrong one', () => {
+      const wrongAnswerId = answerIds.find(id => !correctAnswerIds.includes(id));
+      const wrongRes = put(
+        `/v1/player/${playerId}/question/1/answer`,
+        {},
+        { answerIds: [wrongAnswerId] }
+      );
+      expect(wrongRes.statusCode).toBe(200);
+      const correctRes = put(
+        `/v1/player/${playerId}/question/1/answer`,
+        {},
+        { answerIds: correctAnswerIds }
+      );
+      expect(correctRes.statusCode).toBe(200);
+      put(`/v1/admin/quiz/${quizId}/game/${gameId}`, { session }, { action: 'GO_TO_ANSWER' });
+      const results = get(`/v1/player/${playerId}/question/1/results`, {});
+      expect(results.body.playersCorrect).toContain('Player123');
+      expect(results.body.percentCorrect).toBe(100);
+    });    
   });
-
   describe('Failure Cases', () => {
     test('Player does not exist', () => {
       const { statusCode, body } = put(
