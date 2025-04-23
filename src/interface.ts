@@ -140,6 +140,7 @@ interface GameObj {
   atQuestion: number;
   metadata: QuizObj;
   music: string;
+  autoStartNum: number;
 }
 
 interface MusicStatusObj {

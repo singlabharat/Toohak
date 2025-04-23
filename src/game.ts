@@ -21,8 +21,12 @@ import {
   generatePlayerName,
   getPlayer,
   getCurrentTime,
+  goToAnswerState,
+  goToCountdownState,
+  goToFinalResultsState,
+  skipCountdownState,
+  goToEndGame,
 } from './helper';
-import { getGameTimer, clearGameTimer } from './gameTimers';
 
 /**
  * Starts a new game for a quiz.
@@ -76,6 +80,7 @@ const adminQuizGameStart = (session: string, quizId: number, autoStartNum: numbe
     atQuestion: 0,
     metadata: quizCopy,
     music: 'Off',
+    autoStartNum: autoStartNum,
   };
   data.games.push(newGame);
   return { gameId: newGameId };
@@ -159,97 +164,21 @@ const adminQuizGameStateUpdate = (
   const actionEnum = action as Actions;
 
   switch (actionEnum) {
-    case Actions.NEXT_QUESTION: {
-      if (
-        game.state !== Game.LOBBY &&
-        game.state !== Game.ANSWER_SHOW &&
-        game.state !== Game.QUESTION_CLOSE
-      ) {
-        throw new Error('Cannot move to the next question from the current state!');
-      }
-      if (game.atQuestion >= game.metadata.questions.length) {
-        throw new Error('No more questions are available!');
-      }
-
-      const timer = getGameTimer(gameId);
-      // if (timer.countdownTimer) {
-      //   clearTimeout(timer.countdownTimer);
-      //   timer.countdownTimer = null;
-      // }
-
-      game.atQuestion += 1;
-      game.state = Game.QUESTION_COUNTDOWN;
-
-      timer.countdownTimer = setTimeout(() => {
-        if (game.state === Game.QUESTION_COUNTDOWN) {
-          game.state = Game.QUESTION_OPEN;
-
-          const question = game.metadata.questions[game.atQuestion - 1];
-          question.startTime = getCurrentTime();
-
-          timer.questionOpenTimer = setTimeout(() => {
-            if (game.state === Game.QUESTION_OPEN) {
-              game.state = Game.QUESTION_CLOSE;
-            }
-          }, game.metadata.questions[game.atQuestion - 1].timeLimit * 1000);
-        }
-      }, 3000);
+    case Actions.NEXT_QUESTION:
+      goToCountdownState(gameId);
       break;
-    }
-
-    case Actions.SKIP_COUNTDOWN: {
-      if (game.state !== Game.QUESTION_COUNTDOWN) {
-        throw new Error('Cannot skip countdown from the current state!');
-      }
-      const timer = getGameTimer(gameId);
-      if (timer.countdownTimer) {
-        clearTimeout(timer.countdownTimer);
-        timer.countdownTimer = null;
-      }
-      game.state = Game.QUESTION_OPEN;
-
-      const question = game.metadata.questions[game.atQuestion - 1];
-      question.startTime = getCurrentTime();
-
-      timer.questionOpenTimer = setTimeout(() => {
-        if (game.state === Game.QUESTION_OPEN) {
-          game.state = Game.QUESTION_CLOSE;
-        }
-      }, question.timeLimit * 1000);
-
+    case Actions.SKIP_COUNTDOWN:
+      skipCountdownState(gameId);
       break;
-    }
-
-    case Actions.GO_TO_ANSWER: {
-      if (game.state === Game.ANSWER_SHOW) {
-        throw new Error('Already in ANSWER_SHOW state!');
-      }
-      if (game.state !== Game.QUESTION_OPEN && game.state !== Game.QUESTION_CLOSE) {
-        throw new Error('Cannot go to answer from the current state!');
-      }
-      game.state = Game.ANSWER_SHOW;
+    case Actions.GO_TO_ANSWER:
+      goToAnswerState(gameId);
       break;
-    }
-
-    case Actions.GO_TO_FINAL_RESULTS: {
-      if (game.state === Game.FINAL_RESULTS) {
-        throw new Error('Already in FINAL_RESULTS state!');
-      }
-      if (game.state !== Game.ANSWER_SHOW && game.state !== Game.QUESTION_CLOSE) {
-        throw new Error('Cannot go to final results from the current state!');
-      }
-      if (game.atQuestion < game.metadata.questions.length) {
-        throw new Error('Cannot go to final results before the last question!');
-      }
-      game.state = Game.FINAL_RESULTS;
+    case Actions.GO_TO_FINAL_RESULTS:
+      goToFinalResultsState(gameId);
       break;
-    }
-
-    case Actions.END: {
-      clearGameTimer(gameId);
-      game.state = Game.END;
+    case Actions.END:
+      goToEndGame(gameId);
       break;
-    }
   }
   return {};
 };
@@ -323,7 +252,9 @@ const adminQuizGameJoin = (playerName: string, gameId: number): PlayerIdObj => {
   if (isPlayerInGame(playerName, gameId)) {
     throw new Error('Player name not unique');
   }
-
+  if (game.players.length >= game.autoStartNum) {
+    throw new Error('Already maximum number of players');
+  }
   // Using similar logic to quizzes to assign player Id's assuming (like Kahoot) players
   // can leave and join prior to the game starting
   const data = getData();
@@ -338,7 +269,7 @@ const adminQuizGameJoin = (playerName: string, gameId: number): PlayerIdObj => {
   };
   data.players.push(newPlayer);
   game.players.push(playerName);
-
+  if (game.players.length === game.autoStartNum) goToCountdownState(gameId);
   return { playerId: playerId };
 };
 
