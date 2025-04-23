@@ -47,7 +47,7 @@ import {
   adminPlayerSubmission,
 } from './game';
 
-import { clear } from './other';
+import { changeMusicStatus, clear } from './other';
 import { loadData, saveData } from './dataStore';
 import { adminQuizQuestionCreateOld, adminQuizQuestionUpdateOld } from './oldFunctions';
 const database = __dirname + '/database.json';
@@ -711,6 +711,19 @@ app.get('/v1/player/:playerId/question/:quesPos', (req: Request, res: Response) 
   }
 });
 
+// Server function for changeMusicStatus
+app.post('/v1/change/music/status/:gameId', (req: Request, res: Response) => {
+  const gameId = parseInt(req.params.gameId);
+  const status = req.body.music;
+  try {
+    const result = changeMusicStatus(gameId, status);
+    res.status(200).json(result);
+  } catch (e) {
+    const error = e.message;
+    if (error.includes('Game')) return res.status(400).json({ error });
+    return res.status(400).json({ error });
+  }
+});
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
 // ====================================================================
