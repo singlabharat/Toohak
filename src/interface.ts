@@ -139,6 +139,13 @@ interface GameObj {
   players: string[];
   atQuestion: number;
   metadata: QuizObj;
+  music: string;
+  autoStartNum: number;
+}
+
+interface MusicStatusObj {
+  gameId: number;
+  music: string;
 }
 
 interface GameStatusObj {
@@ -192,6 +199,7 @@ export {
   GameObj,
   GameIdObj,
   GameStatusObj,
+  MusicStatusObj,
   QuestionResultObj,
   PlayerFinalScoreObj,
   GameFinalResultObj,

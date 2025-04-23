@@ -16,6 +16,7 @@ import isEmail from 'validator/lib/isEmail';
 import { Game } from './enum';
 import request from 'sync-request-curl';
 import JsSHA from 'jssha';
+import { getGameTimer, clearGameTimer } from './gameTimers';
 
 const HUGGINGFACE_API_TOKEN = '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';
 
@@ -203,10 +204,7 @@ const randomColor = (numOptions: number): string[] => {
     'yellow',
     'orange',
     'purple',
-    'teal',
     'pink',
-    'indigo',
-    'lime',
   ];
   const shuffled = [...quizColors];
   for (let i = shuffled.length - 1; i > 0; i--) {
@@ -368,11 +366,12 @@ const translateString = (code: string, toTranslate: string): string => {
       },
     }
   );
-  const response = JSON.parse(res.body as string);
-  if (!Array.isArray(response) || !response[0]?.translation_text) {
+  try {
+    const response = JSON.parse(res.getBody('utf8'));
+    return response[0].translation_text.trim();
+  } catch (err) {
     return 'Translation failed';
   }
-  return response[0].translation_text.trim();
 };
 
 /** Returns true or false if a string is alphanumeric
@@ -476,6 +475,129 @@ const hashPassword = (password: string): string => {
 };
 
 /**
+ * Changes game state to QUESTION_COUNTDOWN
+ * @param {number} gameId
+ */
+const goToCountdownState = (gameId: number) => {
+  const game = getGameFromGameId(gameId);
+  if (!game) throw new Error('Game does not exist');
+
+  if (
+    game.state !== Game.LOBBY &&
+    game.state !== Game.ANSWER_SHOW &&
+    game.state !== Game.QUESTION_CLOSE
+  ) {
+    throw new Error('Cannot go to countdown from current state');
+  }
+
+  if (game.atQuestion >= game.metadata.questions.length) {
+    throw new Error('No more questions available');
+  }
+
+  const timer = getGameTimer(gameId);
+  game.atQuestion += 1;
+  game.state = Game.QUESTION_COUNTDOWN;
+
+  timer.countdownTimer = setTimeout(() => {
+    if (game.state === Game.QUESTION_COUNTDOWN) {
+      game.state = Game.QUESTION_OPEN;
+      const question = game.metadata.questions[game.atQuestion - 1];
+      question.startTime = getCurrentTime();
+
+      timer.questionOpenTimer = setTimeout(() => {
+        if (game.state === Game.QUESTION_OPEN) {
+          game.state = Game.QUESTION_CLOSE;
+        }
+      }, question.timeLimit * 1000);
+    }
+  }, 3000);
+};
+
+/**
+ * Changes game state to QUESTION_OPEN by skipping countdown
+ * @param {number} gameId
+ */
+const skipCountdownState = (gameId: number) => {
+  const game = getGameFromGameId(gameId);
+  if (!game) throw new Error('Game does not exist');
+
+  if (game.state !== Game.QUESTION_COUNTDOWN) {
+    throw new Error('Cannot skip countdown in current state');
+  }
+
+  const timer = getGameTimer(gameId);
+  if (timer.countdownTimer) {
+    clearTimeout(timer.countdownTimer);
+    timer.countdownTimer = null;
+  }
+
+  game.state = Game.QUESTION_OPEN;
+
+  const question = game.metadata.questions[game.atQuestion - 1];
+  question.startTime = getCurrentTime();
+
+  timer.questionOpenTimer = setTimeout(() => {
+    if (game.state === Game.QUESTION_OPEN) {
+      game.state = Game.QUESTION_CLOSE;
+    }
+  }, question.timeLimit * 1000);
+};
+
+/**
+ * Changes game state to ANSWER_SHOW
+ * @param {number} gameId
+ */
+const goToAnswerState = (gameId: number) => {
+  const game = getGameFromGameId(gameId);
+  if (!game) throw new Error('Game does not exist');
+
+  if (game.state === Game.ANSWER_SHOW) {
+    throw new Error('Already in ANSWER_SHOW state');
+  }
+
+  if (game.state !== Game.QUESTION_OPEN && game.state !== Game.QUESTION_CLOSE) {
+    throw new Error('Cannot go to answer from current state');
+  }
+
+  game.state = Game.ANSWER_SHOW;
+};
+
+/**
+ * Changes game state to FINAL_RESULTS
+ * @param {number} gameId
+ */
+const goToFinalResultsState = (gameId: number) => {
+  const game = getGameFromGameId(gameId);
+  if (!game) throw new Error('Game does not exist');
+
+  if (game.state === Game.FINAL_RESULTS) {
+    throw new Error('Already in FINAL_RESULTS state');
+  }
+
+  if (game.state !== Game.ANSWER_SHOW && game.state !== Game.QUESTION_CLOSE) {
+    throw new Error('Cannot go to final results from current state');
+  }
+
+  if (game.atQuestion < game.metadata.questions.length) {
+    throw new Error('Final results only after last question');
+  }
+
+  game.state = Game.FINAL_RESULTS;
+};
+
+/**
+ * Changes game state to END_GAME
+ * @param {number} gameId
+ */
+const goToEndGame = (gameId: number) => {
+  const game = getGameFromGameId(gameId);
+  if (!game) throw new Error('Game does not exist');
+
+  clearGameTimer(gameId);
+  game.state = Game.END;
+};
+
+/*
  * function to rank users by scores
  * @param {number} gameId - The game id
  * @returns {object[]} PlayerFinalScoreObj - array of player results
@@ -560,6 +682,11 @@ export {
   getPlayer,
   translateString,
   hashPassword,
+  goToAnswerState,
+  goToCountdownState,
+  goToFinalResultsState,
+  goToEndGame,
+  skipCountdownState,
   rankUsers,
   createQuesResult,
 };

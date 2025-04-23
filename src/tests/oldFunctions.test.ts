@@ -1538,6 +1538,15 @@ describe('adminQuizTransfer', () => {
   });
 
   describe('failure cases', () => {
+    test('returns error if session is not valid', () => {
+      const res = post(
+        `/v1/admin/quiz/${quizId}/transfer`,
+        { session: '' },
+        { userEmail: 'janedoe@gmail.com' }
+      );
+      expect(res.statusCode).toStrictEqual(401);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
     test('returns error if the userEmail is not valid', () => {
       const res = post(
         `/v1/admin/quiz/${quizId}/transfer`,
@@ -1656,7 +1665,6 @@ describe('adminQuizQuestionDelete', () => {
       }
     );
     session = userRes.body.session;
-
     const quizRes = post(
       '/v1/admin/quiz',
       { session },

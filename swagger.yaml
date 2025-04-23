@@ -1716,6 +1716,50 @@ paths:
             $ref: '#/components/return/Error'
       security:
         - Iteration 3 Session Authentication: []
+  /v1/change/music/status/{gameId}:
+    post:
+      summary: Change the music status of a game
+      description: |
+        Update the current music state for a particular quiz game.
+        Music can only be set to "on" or "off". The status is case-insensitive.
+      tags:
+        - 'Iteration 3 (New)'
+      parameters:
+        - $ref: '#/components/path/GameId'
+        - in: body
+          name: body
+          required: true
+          schema:
+            type: object
+            required:
+              - music
+            properties:
+              music:
+                type: string
+                example: 'On'
+                description: The desired music state, must be either "on" or "off" (case-insensitive).
+      responses:
+        200:
+          description: Successfully changed music status
+          schema:
+            type: object
+            properties:
+              gameId:
+                $ref: '#/components/prim/GameId'
+              music:
+                type: string
+                example: 'Off'
+        400:
+          description: |
+            If any of the following are true:
+            - Status is not 'on' or 'off'
+            - Music is already in the desired state
+          schema:
+            $ref: '#/components/return/Error'
+        403:
+          description: Game ID does not refer to a valid game
+          schema:
+            $ref: '#/components/return/Error'
 
   /v1/player/join:
     post:

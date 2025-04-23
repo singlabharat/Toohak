@@ -50,7 +50,7 @@ import {
   adminPlayerFinalResults,
 } from './game';
 
-import { clear } from './other';
+import { changeMusicStatus, clear } from './other';
 import { loadData, saveData } from './dataStore';
 import {
   adminQuizQuestionCreateOld,
@@ -452,30 +452,6 @@ app.post('/v1/admin/auth/logout', (req: Request, res: Response) => {
   }
 });
 
-// server function for adminQuizQuestionDelete
-app.delete(
-  '/v1/admin/quiz/:quizId/question/:questionId',
-  (req: Request, res: Response) => {
-    const session = req.headers.session as string;
-    const quizId = parseInt(req.params.quizId);
-    const questionId = parseInt(req.params.questionId);
-
-    try {
-      adminQuizQuestionDelete(session, quizId, questionId);
-      res.status(200).json({});
-      saveData();
-    } catch (e) {
-      if (e.message.includes('Session')) {
-        res.status(401).json({ error: e.message });
-      } else if (e.message.includes('Quiz') || e.message.includes('owner')) {
-        res.status(403).json({ error: e.message });
-      } else {
-        res.status(400).json({ error: e.message });
-      }
-    }
-  }
-);
-
 // server function for adminQuizQuestionDelete v1
 app.delete(
   '/v1/admin/quiz/:quizId/question/:questionId',
@@ -490,11 +466,11 @@ app.delete(
       saveData();
     } catch (e) {
       if (e.message.includes('Session')) {
-        res.status(401).json({ error: e.message });
+        return res.status(401).json({ error: e.message });
       } else if (e.message.includes('Quiz') || e.message.includes('owner')) {
-        res.status(403).json({ error: e.message });
+        return res.status(403).json({ error: e.message });
       } else {
-        res.status(400).json({ error: e.message });
+        return res.status(400).json({ error: e.message });
       }
     }
   }
@@ -782,7 +758,7 @@ app.post(
       const result = adminQuizQuestionTranslate(session, quizId, language);
       res.status(200).json(result);
     } catch (e) {
-      const error = e.message;
+      const error = (e instanceof Error) ? e.message : String(e);
       if (error.includes('Session')) return res.status(401).json({ error });
       if (error.includes('Quiz')) return res.status(403).json({ error });
       return res.status(400).json({ error });
@@ -821,6 +797,19 @@ app.get('/v1/player/:playerid/results', (req: Request, res: Response) => {
   }
 });
 
+// Server function for changeMusicStatus
+app.post('/v1/change/music/status/:gameId', (req: Request, res: Response) => {
+  const gameId = parseInt(req.params.gameId);
+  const status = req.body.music;
+  try {
+    const result = changeMusicStatus(gameId, status);
+    res.status(200).json(result);
+  } catch (e) {
+    const error = e.message;
+    if (error.includes('Game')) return res.status(403).json({ error });
+    return res.status(400).json({ error });
+  }
+});
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
 // ====================================================================

@@ -19,7 +19,7 @@ import {
   getGameFromGameId,
   isPlayerInGame,
   areQuizGamesEnded,
-  hashPassword
+  hashPassword,
 } from '../helper';
 
 import { clear } from '../other';
@@ -627,6 +627,8 @@ describe('Helper Functions', () => {
           state: 'LOBBY',
           atQuestion: 0,
           players: [],
+          music: 'Off',
+          autoStartNum: 5,
           metadata: {
             quizId: quizId,
             name: 'Quiz',

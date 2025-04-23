@@ -168,3 +168,146 @@ describe('clear', () => {
     expect(res.body).toStrictEqual({ quizzes: [] });
   });
 });
+
+describe('changeMusicStatus', () => {
+  let session: string;
+  let quizId: number;
+  let gameId: number;
+
+  beforeEach(() => {
+    del('/v1/clear', {});
+    const userResponse = post(
+      '/v1/admin/auth/register',
+      {},
+      {
+        email: 'yumnazaheed@gmail.com',
+        password: 'Password@1234',
+        nameFirst: 'Yumna',
+        nameLast: 'Zaheed',
+      }
+    );
+    session = userResponse.body.session;
+    const quizResponse = post(
+      '/v1/admin/quiz',
+      { session },
+      {
+        name: 'Test Quiz',
+        description: 'This is a description for a test quiz',
+      }
+    );
+    quizId = quizResponse.body.quizId;
+
+    post(
+      `/v2/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'What is 2 + 2?',
+          timeLimit: 10,
+          points: 5,
+          answerOptions: [
+            { answer: '4', correct: true },
+            { answer: '3', correct: false },
+          ],
+          thumbnailUrl: 'http://example.com/image.jpg',
+        },
+      }
+    );
+
+    post(
+      `/v2/admin/quiz/${quizId}/question`,
+      { session },
+      {
+        questionBody: {
+          question: 'What is the square root of 4?',
+          timeLimit: 10,
+          points: 5,
+          answerOptions: [
+            { answer: '4', correct: false },
+            { answer: '2', correct: true },
+          ],
+          thumbnailUrl: 'http://example.com/image.jpg',
+        },
+      }
+    );
+
+    const gameResponse = post(
+      `/v1/admin/quiz/${quizId}/game/start`,
+      { session },
+      { autoStartNum: 5 }
+    );
+    gameId = gameResponse.body.gameId;
+  });
+  describe('Successful cases', () => {
+    test('Succesfully changes the status of music from off to on', () => {
+      const res = post(
+        `/v1/change/music/status/${gameId}`,
+        {},
+        {
+          music: 'On',
+        }
+      );
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toStrictEqual({
+        gameId: gameId,
+        music: 'On',
+      });
+    });
+    test('Successfully changeds the status of music from on to off', () => {
+      post(
+        `/v1/change/music/status/${gameId}`,
+        {},
+        {
+          music: 'On',
+        }
+      );
+      const res = post(
+        `/v1/change/music/status/${gameId}`,
+        {},
+        {
+          music: 'Off',
+        }
+      );
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toStrictEqual({
+        gameId: gameId,
+        music: 'Off',
+      });
+    });
+  });
+  describe('Failure Cases', () => {
+    test("Game id doesn't exists", () => {
+      const res = post(
+        `/v1/change/music/status/${gameId + 1}`,
+        {},
+        {
+          music: 'On',
+        }
+      );
+      expect(res.statusCode).toBe(403);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Music status is already the one that is provided in input', () => {
+      const res = post(
+        `/v1/change/music/status/${gameId}`,
+        {},
+        {
+          music: 'Off',
+        }
+      );
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+    test('Input is something other than on/off', () => {
+      const res = post(
+        `/v1/change/music/status/${gameId}`,
+        {},
+        {
+          music: 'Fan',
+        }
+      );
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toStrictEqual({ error: expect.any(String) });
+    });
+  });
+});
