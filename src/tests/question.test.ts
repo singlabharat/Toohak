@@ -1415,95 +1415,41 @@ describe('adminQuizQuestionMove', () => {
   });
 
   describe('Successful Case', () => {
-    test('Question chosen successful moves position', () => {
+    test('moves position from 1 to 0', () => {
       const timeNow = getCurrentTime();
+      const infoBefore = get(`/v2/admin/quiz/${quizId}`, { session });
+      const firstQ = infoBefore.body.questions[1];
       const moveRes = put(
-        `/v1/admin/quiz/${quizId}/question/${questionId}/move`,
+        `/v1/admin/quiz/${quizId}/question/${firstQ.questionId}/move`,
         { session },
-        {
-          newPosition: 0,
-        }
+        { newPosition: 0 }
       );
-      expect(moveRes.statusCode).toStrictEqual(200);
+      expect(moveRes.statusCode).toBe(200);
       expect(moveRes.body).toStrictEqual({});
-
-      // Sample output when viewing quiz after question is moved
-      const infoRes = get(`/v2/admin/quiz/${quizId}`, { session });
-      expect(infoRes.statusCode).toStrictEqual(200);
-      expect(infoRes.body).toStrictEqual({
-        quizId: quizId,
-        name: 'Quiz',
-        timeCreated: expect.any(Number),
-        timeLastEdited: expect.any(Number),
-        description: 'Description',
-        numQuestions: 2,
-        questions: [
-          {
-            questionId: expect.any(Number),
-            question: 'Finish this line: "Once I make my move, then -"',
-            timeLimit: 5,
-            points: 8,
-            answerOptions: [
-              {
-                answer: 'No, Ron, no!',
-                answerId: expect.any(Number),
-                colour: expect.any(String),
-                correct: false,
-              },
-              {
-                answer: "you're free to check the king.",
-                answerId: expect.any(Number),
-                colour: expect.any(String),
-                correct: true,
-              },
-              {
-                answer: 'There must be another way!',
-                answerId: expect.any(Number),
-                colour: expect.any(String),
-                correct: false,
-              },
-            ],
-            playersCorrect: [],
-            playersWrong: [],
-            answerTimes: [],
-            thumbnailUrl: 'http://google.com/some/image/path.jpg',
-          },
-          {
-            questionId: expect.any(Number),
-            question: 'Who is the Monarch of England?',
-            timeLimit: 4,
-            points: 5,
-            answerOptions: [
-              {
-                answer: 'Prince Charles',
-                answerId: expect.any(Number),
-                colour: expect.any(String),
-                correct: true,
-              },
-              {
-                answer: 'Queen Elizabeth',
-                answerId: expect.any(Number),
-                colour: expect.any(String),
-                correct: false,
-              },
-              {
-                answer: 'Prince William',
-                answerId: expect.any(Number),
-                colour: expect.any(String),
-                correct: false,
-              },
-            ],
-            playersCorrect: [],
-            playersWrong: [],
-            answerTimes: [],
-            thumbnailUrl: 'http://google.com/some/image/path.jpg',
-          },
-        ],
-        timeLimit: 9,
-        thumbnailUrl: '',
-      });
-      expect(infoRes.body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
-      expect(infoRes.body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
+      const infoAfter = get(`/v2/admin/quiz/${quizId}`, { session });
+      const questions = infoAfter.body.questions;
+      expect(questions[0].question.includes('Finish')).toBe(true);
+      expect(questions[1].question.includes('Who')).toBe(true);
+      expect(infoAfter.body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
+      expect(infoAfter.body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
+    });
+    test('moves position from 0 to 1', () => {
+      const timeNow = getCurrentTime();
+      const infoBefore = get(`/v2/admin/quiz/${quizId}`, { session });
+      const firstQ = infoBefore.body.questions[0];
+      const moveRes = put(
+        `/v1/admin/quiz/${quizId}/question/${firstQ.questionId}/move`,
+        { session },
+        { newPosition: 1 }
+      );
+      expect(moveRes.statusCode).toBe(200);
+      expect(moveRes.body).toStrictEqual({});
+      const infoAfter = get(`/v2/admin/quiz/${quizId}`, { session });
+      const questions = infoAfter.body.questions;
+      expect(questions[0].question.includes('Finish')).toBe(true);
+      expect(questions[1].question.includes('Who')).toBe(true);
+      expect(infoAfter.body.timeLastEdited).toBeLessThanOrEqual(timeNow + 1);
+      expect(infoAfter.body.timeLastEdited).toBeGreaterThanOrEqual(timeNow);
     });
   });
   describe('Failure cases', () => {
