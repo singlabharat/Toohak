@@ -352,7 +352,6 @@ const generateQuestion = (title: string, description: string): string => {
  * @returns {string}
  */
 const translateString = (code: string, toTranslate: string): string => {
-  console.log(toTranslate);
   const toLine = `opus-mt-en-${code}`;
   const res = request(
     'POST',
