@@ -159,6 +159,16 @@ interface QuestionResultObj {
   percentCorrect: number;
 }
 
+interface PlayerFinalScoreObj {
+  playerName: string;
+  score: number;
+}
+
+interface GameFinalResultObj {
+  usersRankedByScore: PlayerFinalScoreObj[];
+  questionResults: QuestionResultObj[];
+}
+
 export {
   EmptyObj,
   ErrorObj,
@@ -183,4 +193,6 @@ export {
   GameIdObj,
   GameStatusObj,
   QuestionResultObj,
+  PlayerFinalScoreObj,
+  GameFinalResultObj,
 };
