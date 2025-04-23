@@ -45,6 +45,7 @@ import {
   adminPlayerQuestionInfo,
   adminPlayerStatus,
   adminPlayerSubmission,
+  adminPlayerQuestionResults,
 } from './game';
 
 import { changeMusicStatus, clear } from './other';
@@ -667,6 +668,20 @@ app.get('/v1/player/:playerid', (req: Request, res: Response) => {
   }
 });
 
+// Server function for playerQuestionInfo
+app.get('/v1/player/:playerId/question/:questionposition', (req: Request, res: Response) => {
+  const playerId = parseInt(req.params.playerId);
+  const quesPos = parseInt(req.params.questionposition);
+
+  try {
+    const result = adminPlayerQuestionInfo(playerId, quesPos);
+    res.status(200).json(result);
+  } catch (e) {
+    const error = e.message;
+    return res.status(400).json({ error });
+  }
+});
+
 // Server function for adminPlayerSubmission
 app.put('/v1/player/:playerid/question/:questionposition/answer', (req: Request, res: Response) => {
   const playerId = parseInt(req.params.playerid);
@@ -682,6 +697,23 @@ app.put('/v1/player/:playerid/question/:questionposition/answer', (req: Request,
   }
 });
 
+// Server function for playerQuestionResults
+app.get(
+  '/v1/player/:playerid/question/:questionposition/results',
+  (req: Request, res: Response) => {
+    const playerId = parseInt(req.params.playerid);
+    const quesPos = parseInt(req.params.questionposition);
+
+    try {
+      const result = adminPlayerQuestionResults(playerId, quesPos);
+      res.status(200).json(result);
+    } catch (e) {
+      const error = e.message;
+      return res.status(400).json({ error });
+    }
+  }
+);
+
 // Server function for adminQuizQuestionTranslate
 app.post('/v1/admin/quiz/:quizId/question/translate', (req: Request, res: Response) => {
   const session = req.headers.session as string;
@@ -694,19 +726,6 @@ app.post('/v1/admin/quiz/:quizId/question/translate', (req: Request, res: Respon
     const error = e.message;
     if (error.includes('Session')) return res.status(401).json({ error });
     if (error.includes('Quiz')) return res.status(403).json({ error });
-    return res.status(400).json({ error });
-  }
-});
-
-app.get('/v1/player/:playerId/question/:quesPos', (req: Request, res: Response) => {
-  const playerId = parseInt(req.params.playerId);
-  const quesPos = parseInt(req.params.quesPos);
-
-  try {
-    const result = adminPlayerQuestionInfo(playerId, quesPos);
-    res.status(200).json(result);
-  } catch (e) {
-    const error = e.message;
     return res.status(400).json({ error });
   }
 });

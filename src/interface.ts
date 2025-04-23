@@ -159,6 +159,13 @@ interface GameIdObj {
   gameId: number;
 }
 
+interface QuestionResultObj {
+  questionId: number;
+  playersCorrect: string[];
+  averageAnswerTime: number;
+  percentCorrect: number;
+}
+
 export {
   EmptyObj,
   ErrorObj,
@@ -183,4 +190,5 @@ export {
   GameIdObj,
   GameStatusObj,
   MusicStatusObj,
+  QuestionResultObj,
 };
